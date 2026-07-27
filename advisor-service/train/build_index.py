@@ -19,6 +19,26 @@ MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "models"
 
 
+def is_undergrad(catalog_number: str) -> bool:
+    """600-and-up is graduate-only at UW.
+
+    The planner is an undergraduate tool — profiles run 1A through 5B — and
+    graduate courses carry no parsed prerequisites, so they pass the client's
+    eligibility filter untouched and would surface as recommendations no
+    undergrad can take. Excluding them here also stops them crowding search:
+    "introduction to statistics" otherwise returns STAT 946 over STAT 231.
+    """
+    digits = ""
+    for ch in catalog_number:
+        if ch.isdigit():
+            digits += ch
+        else:
+            break
+    if not digits:
+        return False
+    return int(digits) < 600
+
+
 def fetch(path: str, key: str):
     res = httpx.get(
         f"{BASE}{path}",
@@ -45,10 +65,14 @@ def main() -> int:
 
     # One row per course code; the API repeats codes across components.
     by_code: dict[str, dict] = {}
+    skipped_grad = 0
     for row in raw:
         subject = (row.get("subjectCode") or "").strip().upper()
         catalog = (row.get("catalogNumber") or "").strip().upper()
         if not subject or not catalog:
+            continue
+        if not is_undergrad(catalog):
+            skipped_grad += 1
             continue
         code = f"{subject} {catalog}"
         if code in by_code:
@@ -65,7 +89,7 @@ def main() -> int:
         }
 
     courses = sorted(by_code.values(), key=lambda c: c["code"])
-    print(f"{len(courses)} unique courses")
+    print(f"{len(courses)} undergraduate courses ({skipped_grad} graduate rows skipped)")
 
     texts = [f"{c['code']} {c['title']}. {c['description']}" for c in courses]
 
