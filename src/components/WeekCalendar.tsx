@@ -5,16 +5,12 @@ import type { TimetableEntry } from "../lib/timetable"
 const START = 8 * 60 // 8:00am
 const END = 21 * 60 // 9:00pm
 
-// Base hexes match --color-cal-1..6 in src/index.css (facc15/60a5fa/34d399/f472b6/a78bfa/fb923c) —
-// kept as literal rgba() here since inline styles can't reference the theme's hex tokens as rgb triplets.
-const PALETTE = [
-  { bg: "rgba(250,204,21,0.14)", border: "rgba(250,204,21,0.55)", text: "#fde68a" },
-  { bg: "rgba(96,165,250,0.14)", border: "rgba(96,165,250,0.55)", text: "#bfdbfe" },
-  { bg: "rgba(52,211,153,0.14)", border: "rgba(52,211,153,0.55)", text: "#a7f3d0" },
-  { bg: "rgba(244,114,182,0.14)", border: "rgba(244,114,182,0.55)", text: "#fbcfe8" },
-  { bg: "rgba(167,139,250,0.14)", border: "rgba(167,139,250,0.55)", text: "#ddd6fe" },
-  { bg: "rgba(251,146,60,0.14)", border: "rgba(251,146,60,0.55)", text: "#fed7aa" },
-]
+// Event colors share the same roles in both themes; CSS controls text contrast.
+const PALETTE = Array.from({ length: 6 }, (_, index) => ({
+  bg: `color-mix(in srgb, var(--color-cal-${index + 1}) 14%, var(--card))`,
+  border: `color-mix(in srgb, var(--color-cal-${index + 1}) 55%, var(--card))`,
+  text: `var(--cal-text-${index + 1})`,
+}))
 
 type Color = (typeof PALETTE)[number]
 
@@ -108,11 +104,11 @@ export default function WeekCalendar({
         </div>
 
         {DAY_LABELS.map((_, dayIndex) => (
-          <div key={dayIndex} className="relative border-l border-white/[0.05]">
+          <div key={dayIndex} className="relative border-l border-border">
             {HOURS.map((h) => (
               <div
                 key={h}
-                className="absolute left-0 right-0 border-t border-white/[0.04]"
+                className="absolute left-0 right-0 border-t border-border"
                 style={{ top: (h * 60 - START) * pxPerMin }}
               />
             ))}
@@ -150,7 +146,7 @@ export default function WeekCalendar({
                     }}
                     title={`${e.code} · ${e.location}`}
                   >
-                    <p className={`truncate font-medium ${labelSize}`} style={{ color: e.conflict ? "#fecaca" : e.color.text }}>
+                    <p className={`truncate font-medium ${labelSize}`} style={{ color: e.conflict ? "var(--destructive)" : e.color.text }}>
                       {e.code}
                     </p>
                     {!compact && (

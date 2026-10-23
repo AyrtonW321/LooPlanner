@@ -17,12 +17,12 @@ function ProgressBar({ value, max, label }: { value: number; max: number; label:
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="text-zinc-400">{label}</span>
-        <span className="text-zinc-500">
+        <span className="text-fog">{label}</span>
+        <span className="text-fog">
           {fmtUnits(value)} / {fmtUnits(max)} units
         </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full bg-gold transition-all duration-700"
           style={{ width: `${pct}%` }}
@@ -35,9 +35,9 @@ function ProgressBar({ value, max, label }: { value: number; max: number; label:
 function GroupCard({ group, have }: { group: ReqGroup; have: Set<string> }) {
   if (group.kind === "choose") {
     return (
-      <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3">
-        <p className="text-sm text-zinc-300">{group.label}</p>
-        <p className="mt-0.5 text-xs text-zinc-600">Tracked manually</p>
+      <div className="rounded-lg border border-border bg-muted px-4 py-3">
+        <p className="text-sm text-mist">{group.label}</p>
+        <p className="mt-0.5 text-xs text-ash">Tracked manually</p>
       </div>
     )
   }
@@ -48,14 +48,14 @@ function GroupCard({ group, have }: { group: ReqGroup; have: Set<string> }) {
       : group.courses.some((c) => have.has(c.code))
 
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+    <div className="rounded-lg border border-border bg-muted px-4 py-3">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm font-medium text-zinc-300">{group.label}</p>
+        <p className="text-sm font-medium text-mist">{group.label}</p>
         <span
           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
             done
               ? "border border-green-500/30 bg-green-500/10 text-green-400"
-              : "border border-white/[0.08] bg-white/[0.03] text-zinc-500"
+              : "border border-border bg-muted text-fog"
           }`}
         >
           {done ? "Complete" : group.kind === "all" ? "All required" : "Choose one"}
@@ -66,10 +66,10 @@ function GroupCard({ group, have }: { group: ReqGroup; have: Set<string> }) {
           const has = have.has(c.code)
           return (
             <li key={c.code} className="flex items-center gap-2 text-sm">
-              <span className={has ? "text-green-400" : "text-zinc-600"}>{has ? "✓" : "○"}</span>
-              <span className="font-mono text-xs font-bold text-yellow-400">{c.code}</span>
-              <span className="truncate text-xs text-zinc-500">{c.name}</span>
-              {c.credit && <span className="ml-auto text-[10px] text-zinc-600">{c.credit}</span>}
+              <span className={has ? "text-green-400" : "text-ash"}>{has ? "✓" : "○"}</span>
+              <span className="font-mono text-xs font-bold text-gold">{c.code}</span>
+              <span className="truncate text-xs text-fog">{c.name}</span>
+              {c.credit && <span className="ml-auto text-[10px] text-ash">{c.credit}</span>}
             </li>
           )
         })}
@@ -107,20 +107,20 @@ export default function MyDegree() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-bone">
           {meta?.program || "My Degree"}
         </h1>
-        {req && <p className="mt-1 text-sm text-zinc-500">{req.degree}</p>}
+        {req && <p className="mt-1 text-sm text-fog">{req.degree}</p>}
       </div>
 
       {!req ? (
         <div className={`${cardSurface} p-8 text-center`}>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-fog">
             Structured requirements for{" "}
-            <span className="text-white">{meta?.program || "your program"}</span> haven't
+            <span className="text-bone">{meta?.program || "your program"}</span> haven't
             been added yet.
           </p>
-          <p className="mt-2 text-xs text-zinc-600">
+          <p className="mt-2 text-xs text-ash">
             The Bachelor of Mathematics degree-level requirements below still apply.
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function MyDegree() {
         <>
           {/* Graduation progress */}
           <div className={`${cardSurface} space-y-4 p-5`}>
-            <h2 className="text-sm font-semibold text-white">Graduation Requirements</h2>
+            <h2 className="text-sm font-semibold text-bone">Graduation Requirements</h2>
             <ProgressBar value={mathUnits} max={req.mathUnits} label="Math units" />
             <ProgressBar value={nonMathUnits} max={req.nonMathUnits} label="Non-math units" />
             <ProgressBar
@@ -138,15 +138,15 @@ export default function MyDegree() {
             />
             <ul className="mt-2 space-y-1">
               {req.graduationRequirements.map((g, i) => (
-                <li key={i} className="flex gap-2 text-xs text-zinc-500">
-                  <span className="text-zinc-600">•</span>
+                <li key={i} className="flex gap-2 text-xs text-fog">
+                  <span className="text-ash">•</span>
                   {g}
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-ash">
               Units are estimated from your{" "}
-              <Link to="/app/planner" className="text-yellow-400 hover:text-yellow-300">
+              <Link to="/app/planner" className="text-gold hover:text-gold">
                 planned courses
               </Link>
               .
@@ -156,19 +156,19 @@ export default function MyDegree() {
           {/* Systems of study + averages */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className={`${cardSurface} p-5`}>
-              <h2 className="mb-2 text-sm font-semibold text-white">Systems of Study</h2>
-              <ul className="space-y-1 text-sm text-zinc-400">
+              <h2 className="mb-2 text-sm font-semibold text-bone">Systems of Study</h2>
+              <ul className="space-y-1 text-sm text-fog">
                 {req.systemsOfStudy.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
               </ul>
             </div>
             <div className={`${cardSurface} p-5`}>
-              <h2 className="mb-2 text-sm font-semibold text-white">Minimum Averages</h2>
-              <ul className="space-y-1 text-sm text-zinc-400">
+              <h2 className="mb-2 text-sm font-semibold text-bone">Minimum Averages</h2>
+              <ul className="space-y-1 text-sm text-fog">
                 {req.minAverages.map((a, i) => (
                   <li key={i} className="flex gap-2">
-                    <span className="text-zinc-600">•</span>
+                    <span className="text-ash">•</span>
                     {a}
                   </li>
                 ))}
@@ -178,7 +178,7 @@ export default function MyDegree() {
 
           {/* Required courses */}
           <div className={`${cardSurface} p-5`}>
-            <h2 className="mb-3 text-sm font-semibold text-white">Required Courses</h2>
+            <h2 className="mb-3 text-sm font-semibold text-bone">Required Courses</h2>
             <div className="space-y-3">
               {req.groups.map((g, i) => (
                 <GroupCard key={i} group={g} have={have} />
@@ -190,13 +190,13 @@ export default function MyDegree() {
 
       {/* Degree-level requirements (always shown) */}
       <div className={`${cardSurface} p-5`}>
-        <h2 className="mb-3 text-sm font-semibold text-white">
+        <h2 className="mb-3 text-sm font-semibold text-bone">
           Bachelor of Mathematics — Degree-Level Requirements
         </h2>
         <ul className="space-y-1.5">
           {BMATH_DEGREE_LEVEL.map((r, i) => (
-            <li key={i} className="flex gap-2 text-sm text-zinc-400">
-              <span className="text-zinc-600">•</span>
+            <li key={i} className="flex gap-2 text-sm text-fog">
+              <span className="text-ash">•</span>
               {r}
             </li>
           ))}

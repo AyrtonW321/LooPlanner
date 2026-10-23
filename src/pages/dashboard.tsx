@@ -91,22 +91,22 @@ export default function Dashboard() {
             <h2 className="text-sm font-medium text-bone">Degree Progress</h2>
             <span className="text-xs text-fog">{pct}%</span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-gold transition-all duration-700"
               style={{ width: `${pct}%` }}
             />
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
-            <div className="rounded-lg bg-white/[0.03] py-3">
+            <div className="rounded-lg bg-muted py-3">
               <p className="text-lg font-medium text-bone">{currentTerm || "—"}</p>
               <p className="text-xs text-fog">Current term</p>
             </div>
-            <div className="rounded-lg bg-white/[0.03] py-3">
+            <div className="rounded-lg bg-muted py-3">
               <p className="text-lg font-medium text-bone">{termsDone}</p>
               <p className="text-xs text-fog">Terms completed</p>
             </div>
-            <div className="rounded-lg bg-white/[0.03] py-3">
+            <div className="rounded-lg bg-muted py-3">
               <p className="text-lg font-medium text-bone">{termsLeft}</p>
               <p className="text-xs text-fog">Terms remaining</p>
             </div>
@@ -163,7 +163,7 @@ export default function Dashboard() {
                     ? "border border-gold/30 bg-gold/10 text-gold"
                     : slot.type === "work"
                     ? "border border-work-term/30 bg-work-term/10 text-work-term"
-                    : "border border-white/[0.1] bg-white/[0.04] text-fog"
+                    : "border border-border bg-muted text-fog"
                 }`}
               >
                 {slot.label}
@@ -191,7 +191,7 @@ export default function Dashboard() {
               .
             </p>
           ) : (
-            <ul className="divide-y divide-white/[0.05]">
+            <ul className="divide-y divide-border">
               {timetableCourses.map((c) => (
                 <li key={c.code} className="flex items-center gap-3 py-2.5">
                   <span className="h-2 w-2 flex-shrink-0 rounded-full bg-gold" />
@@ -216,7 +216,7 @@ export default function Dashboard() {
               <Link
                 key={a.label}
                 to={a.to}
-                className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-2.5 text-sm text-fog transition hover:border-gold/30 hover:bg-white/[0.05] hover:text-bone"
+                className="flex items-center justify-between rounded-lg border border-border bg-muted px-4 py-2.5 text-sm text-fog transition hover:border-gold/30 hover:bg-muted hover:text-bone"
               >
                 {a.label}
                 <span className="text-ash">→</span>

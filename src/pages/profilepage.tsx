@@ -50,7 +50,7 @@ function EditableField({
           <button
             type="button"
             onClick={onEdit}
-            className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.06] p-1.5 text-mist opacity-0 backdrop-blur-md transition hover:text-gold group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+            className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md border border-border bg-muted p-1.5 text-mist opacity-0 backdrop-blur-md transition hover:text-gold group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
             aria-label={`Edit ${label}`}
             title={`Edit ${label}`}
           >
@@ -67,7 +67,7 @@ function EditableField({
 /** A read-only labelled row used in the collapsed settings summary. */
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-white/[0.05] py-3 last:border-0">
+    <div className="flex items-center justify-between border-b border-border py-3 last:border-0">
       <span className="text-sm text-ash">{label}</span>
       <span className="text-sm font-medium text-bone">{value || "—"}</span>
     </div>
@@ -141,7 +141,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/[0.1] border-t-gold" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
   }
@@ -299,7 +299,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[240px_1fr]">
           {/* Avatar */}
           <div className="flex flex-col items-center">
-            <div className="group relative h-36 w-36 overflow-hidden rounded-full border border-white/[0.1]">
+            <div className="group relative h-36 w-36 overflow-hidden rounded-full border border-border">
               <img
                 src={avatarSrc}
                 alt="Profile"
@@ -347,7 +347,7 @@ export default function ProfilePage() {
               {saving ? "Saving…" : "Save profile"}
             </button>
 
-            <div className="h-px bg-white/[0.06]" />
+            <div className="h-px bg-muted" />
 
             <EditableField label="Email" editing={editEmail} onEdit={() => setEditEmail(true)}>
               <input
@@ -472,7 +472,7 @@ export default function ProfilePage() {
                     className={`rounded-[var(--radius-input)] border py-2.5 text-sm font-medium transition ${
                       draft.coop === opt
                         ? "border-gold/60 bg-gold/10 text-gold"
-                        : "border-white/[0.08] bg-white/[0.04] text-mist hover:bg-white/[0.08]"
+                        : "border-border bg-muted text-mist hover:bg-muted"
                     }`}
                   >
                     {opt === "yes" ? "Co-op" : "Regular"}

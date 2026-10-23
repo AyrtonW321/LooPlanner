@@ -46,8 +46,13 @@ export default function CourseSearch({ placeholder = "Add course…", onPick }: 
   return (
     <Popover open={open && matches.length > 0} onOpenChange={setOpen}>
       <PopoverTrigger
+        nativeButton={false}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open && matches.length > 0}
         render={
           <input
+            type="text"
             aria-label={placeholder}
             value={query}
             onChange={(e) => {
@@ -59,13 +64,13 @@ export default function CourseSearch({ placeholder = "Add course…", onPick }: 
               if (e.key === "Escape") setOpen(false)
             }}
             placeholder={placeholder}
-            className="w-full rounded-[var(--radius-input)] border border-white/[0.1] bg-white/[0.04] px-4 py-1.5 text-xs text-bone outline-none placeholder:text-ash focus:border-gold/60 focus:ring-2 focus:ring-gold/15"
+            className="w-full rounded-[var(--radius-input)] border border-border bg-muted px-4 py-1.5 text-xs text-bone outline-none placeholder:text-ash focus:border-gold/60 focus:ring-2 focus:ring-gold/15"
           />
         }
       />
       <PopoverContent
         align="start"
-        className="glass-pop w-[--anchor-width] rounded-[var(--radius-input)] p-0"
+        className="glass-pop w-(--anchor-width) rounded-[var(--radius-input)] p-0"
       >
         <Command shouldFilter={false}>
           <CommandList>
@@ -76,7 +81,7 @@ export default function CourseSearch({ placeholder = "Add course…", onPick }: 
                   key={c.code}
                   value={c.code}
                   onSelect={() => pick(c)}
-                  className="data-selected:bg-white/[0.06]"
+                  className="data-selected:bg-muted"
                 >
                   <span className="font-mono font-bold text-gold">{c.code}</span>
                   <span className="ml-2 text-ash">{c.name}</span>

@@ -11,7 +11,7 @@ function GradeBadge({ grade }: { grade: number | null | undefined }) {
   if (grade === undefined)
     return <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">No grade</span>
   if (grade === null)
-    return <span className="rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-400">CR</span>
+    return <span className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-fog">CR</span>
   return isFailing(grade) ? (
     <span className="rounded border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-red-300">Fail</span>
   ) : (
@@ -37,14 +37,14 @@ export default function CompletedPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20 text-zinc-400">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-700 border-t-yellow-400" />
+      <div className="flex justify-center py-20 text-fog">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-yellow-400" />
       </div>
     )
   }
 
   const gradeCls =
-    "w-16 rounded-lg border border-white/[0.08] bg-white/[0.05] px-2 py-1 text-center text-sm text-white outline-none focus:border-yellow-500/60"
+    "w-16 rounded-lg border border-border bg-muted px-2 py-1 text-center text-sm text-bone outline-none focus:border-yellow-500/60"
 
   // Planned occurrence grade (independent per term).
   const planGradeInput = (term: string, code: string, grade: number | null | undefined) => (
@@ -78,8 +78,8 @@ export default function CompletedPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Grades &amp; Completed Courses</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-bold tracking-tight text-bone">Grades &amp; Completed Courses</h1>
+          <p className="mt-1 text-sm text-fog">
             Enter grades for terms you've finished. Below 50% is a fail and must be retaken.
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function CompletedPage() {
       {/* Transcript import */}
       {showImport && (
         <div className={`${cardSurface} space-y-3 p-5`}>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-fog">
             Paste your unofficial transcript (from Quest). We'll pull out course codes and grades.
           </p>
           <textarea
@@ -121,15 +121,15 @@ export default function CompletedPage() {
             )}
           </div>
           {parsed && (
-            <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-3">
+            <div className="rounded-lg border border-border bg-muted p-3">
               {parsed.length === 0 ? (
-                <p className="text-sm text-zinc-500">No courses detected.</p>
+                <p className="text-sm text-fog">No courses detected.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {parsed.map((c) => (
-                    <span key={c.code} className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs">
-                      <span className="font-mono font-bold text-yellow-400">{c.code}</span>
-                      <span className="ml-1.5 text-zinc-400">{c.grade ?? "CR"}</span>
+                    <span key={c.code} className="rounded-full border border-border bg-muted px-2.5 py-1 text-xs">
+                      <span className="font-mono font-bold text-gold">{c.code}</span>
+                      <span className="ml-1.5 text-fog">{c.grade ?? "CR"}</span>
                     </span>
                   ))}
                 </div>
@@ -141,13 +141,13 @@ export default function CompletedPage() {
 
       {/* Term-by-term grade entry */}
       {!meta?.currentTerm ? (
-        <div className={`${cardSurface} p-6 text-sm text-zinc-400`}>
+        <div className={`${cardSurface} p-6 text-sm text-fog`}>
           Set your current term in{" "}
-          <Link to="/app/profile" className="text-yellow-400 hover:text-yellow-300">your profile</Link>{" "}
+          <Link to="/app/profile" className="text-gold hover:text-gold">your profile</Link>{" "}
           so we know which terms you've completed.
         </div>
       ) : done.length === 0 ? (
-        <div className={`${cardSurface} p-6 text-sm text-zinc-500`}>
+        <div className={`${cardSurface} p-6 text-sm text-fog`}>
           You're in your first term — no completed terms yet.
         </div>
       ) : (
@@ -156,15 +156,15 @@ export default function CompletedPage() {
             const courses = plan[term] ?? []
             return (
               <div key={term} className={`${cardSurface} p-5`}>
-                <h2 className="mb-3 font-mono text-sm font-bold text-white">{term}</h2>
+                <h2 className="mb-3 font-mono text-sm font-bold text-bone">{term}</h2>
                 {courses.length === 0 ? (
-                  <p className="text-xs text-zinc-600">No courses planned for this term.</p>
+                  <p className="text-xs text-ash">No courses planned for this term.</p>
                 ) : (
-                  <ul className="divide-y divide-white/[0.05]">
+                  <ul className="divide-y divide-border">
                     {courses.map((c) => (
                       <li key={c.code} className="flex items-center gap-3 py-2.5">
-                        <span className="font-mono text-sm font-bold text-yellow-400">{c.code}</span>
-                        <span className="min-w-0 flex-1 truncate text-sm text-zinc-500">{c.name}</span>
+                        <span className="font-mono text-sm font-bold text-gold">{c.code}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm text-fog">{c.name}</span>
                         <GradeBadge grade={c.grade} />
                         {planGradeInput(term, c.code, c.grade)}
                       </li>
@@ -179,19 +179,19 @@ export default function CompletedPage() {
 
       {/* Courses not in your plan (e.g. transcript imports) */}
       <div className={`${cardSurface} p-5`}>
-        <h2 className="mb-1 text-sm font-semibold text-white">Other completed courses</h2>
-        <p className="mb-3 text-xs text-zinc-500">Courses you've finished that aren't in a completed term of your plan.</p>
+        <h2 className="mb-1 text-sm font-semibold text-bone">Other completed courses</h2>
+        <p className="mb-3 text-xs text-fog">Courses you've finished that aren't in a completed term of your plan.</p>
         <div className="mb-3">
           <CourseSearch placeholder="Add a completed course…" onPick={(c) => add({ code: c.code, name: c.name, grade: null })} />
         </div>
         {others.length === 0 ? (
-          <p className="text-sm text-zinc-500">Nothing here.</p>
+          <p className="text-sm text-fog">Nothing here.</p>
         ) : (
-          <ul className="divide-y divide-white/[0.05]">
+          <ul className="divide-y divide-border">
             {others.map((c) => (
               <li key={c.code} className="flex items-center gap-3 py-2.5">
-                <span className="font-mono text-sm font-bold text-yellow-400">{c.code}</span>
-                <span className="min-w-0 flex-1 truncate text-sm text-zinc-500">{c.name ?? ""}</span>
+                <span className="font-mono text-sm font-bold text-gold">{c.code}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-fog">{c.name ?? ""}</span>
                 <GradeBadge grade={c.grade} />
                 <input
                   type="number"
@@ -204,7 +204,7 @@ export default function CompletedPage() {
                   title="Final grade (%)"
                   aria-label={`Final grade for ${c.code} (%)`}
                 />
-                <button onClick={() => remove(c.code)} className="flex-shrink-0 text-xs text-zinc-600 transition hover:text-red-400" aria-label={`Remove ${c.code}`}>✕</button>
+                <button onClick={() => remove(c.code)} className="flex-shrink-0 text-xs text-ash transition hover:text-red-400" aria-label={`Remove ${c.code}`}>✕</button>
               </li>
             ))}
           </ul>

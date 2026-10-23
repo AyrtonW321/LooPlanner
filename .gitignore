@@ -29,3 +29,7 @@ dist-ssr
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Local visual review artifacts
+.ui-review/
+.playwright-cli/

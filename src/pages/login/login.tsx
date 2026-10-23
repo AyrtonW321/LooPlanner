@@ -136,7 +136,7 @@ export default function Login() {
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
               disabled={loading}
-              className="h-4 w-4 rounded border-white/[0.2] accent-gold"
+              className="h-4 w-4 rounded border-border accent-gold"
             />
             <span className="text-sm text-ash">Remember me</span>
           </label>
@@ -147,9 +147,9 @@ export default function Login() {
         </form>
 
         <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/[0.08]" />
+          <div className="h-px flex-1 bg-muted" />
           <span className="text-xs text-ash">or</span>
-          <div className="h-px flex-1 bg-white/[0.08]" />
+          <div className="h-px flex-1 bg-muted" />
         </div>
 
         <button

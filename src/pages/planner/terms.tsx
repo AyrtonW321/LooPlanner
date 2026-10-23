@@ -19,7 +19,7 @@ import RequirementsAside from "./RequirementsAside"
 
 const STATUS_DOT: Record<PrereqStatus, string> = {
   met: "bg-green-400",
-  grade: "bg-yellow-400",
+  grade: "bg-primary",
   missing: "bg-red-400",
 }
 
@@ -77,8 +77,8 @@ export default function PlannerTerms() {
 
   if (loading || coop.loading) {
     return (
-      <div className="flex justify-center py-20 text-zinc-400">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-700 border-t-yellow-400" />
+      <div className="flex justify-center py-20 text-fog">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-yellow-400" />
       </div>
     )
   }
@@ -122,21 +122,21 @@ export default function PlannerTerms() {
       >
         <div className="mb-2 flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold text-white">{slot.label}</span>
+            <span className="font-mono text-sm font-bold text-bone">{slot.label}</span>
             {slot.label === meta?.currentTerm && (
-              <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-1.5 text-[10px] font-semibold text-yellow-400">
+              <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-1.5 text-[10px] font-semibold text-gold">
                 Current
               </span>
             )}
           </span>
           <span className="flex items-center gap-2">
-            <span className="text-xs text-zinc-600">
+            <span className="text-xs text-ash">
               {fmtUnits(courses.reduce((u, c) => u + estimateCredit(c.code), 0))} units
             </span>
             <button
               onClick={() => toggleLock(slot.label)}
               title={locked ? "Unlock term" : "Lock term (no more courses)"}
-              className={`text-xs transition ${locked ? "text-yellow-400" : "text-zinc-600 hover:text-zinc-300"}`}
+              className={`text-xs transition ${locked ? "text-gold" : "text-ash hover:text-mist"}`}
               aria-label={locked ? "Unlock term" : "Lock term"}
             >
               {locked ? "🔒" : "🔓"}
@@ -147,7 +147,7 @@ export default function PlannerTerms() {
         {courses.length === 0 ? (
           <ul>
             {indicator(slot.label, 0)}
-            <li className="py-2 text-xs text-zinc-600">Drag or search to add courses.</li>
+            <li className="py-2 text-xs text-ash">Drag or search to add courses.</li>
           </ul>
         ) : (
           <ul>
@@ -185,7 +185,7 @@ export default function PlannerTerms() {
                       const before = e.clientY < r.top + r.height / 2
                       setHover({ term: slot.label, index: before ? i : i + 1 })
                     }}
-                    className="relative flex cursor-grab items-center gap-2 rounded-md px-1 py-1.5 transition hover:bg-white/[0.04] active:cursor-grabbing"
+                    className="relative flex cursor-grab items-center gap-2 rounded-md px-1 py-1.5 transition hover:bg-muted active:cursor-grabbing"
                   >
                     <span className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${STATUS_DOT[status]}`} title={tip} />
                     <button
@@ -194,8 +194,8 @@ export default function PlannerTerms() {
                       aria-expanded={menuKey === `${slot.label}:${crs.code}`}
                       className="flex min-w-0 flex-1 items-center gap-2 text-left"
                     >
-                      <span className="font-mono text-xs font-bold text-yellow-400">{crs.code}</span>
-                      <span className="truncate text-xs text-zinc-500">{crs.name}</span>
+                      <span className="font-mono text-xs font-bold text-gold">{crs.code}</span>
+                      <span className="truncate text-xs text-fog">{crs.name}</span>
                     </button>
 
                     {/* Grade / pass-fail for this occurrence, in completed terms */}
@@ -203,7 +203,7 @@ export default function PlannerTerms() {
                       crs.grade === undefined ? (
                         <span className="flex-shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 text-[10px] text-amber-300">grade?</span>
                       ) : crs.grade === null ? (
-                        <span className="flex-shrink-0 rounded border border-white/[0.1] bg-white/[0.04] px-1.5 text-[10px] text-zinc-400">CR</span>
+                        <span className="flex-shrink-0 rounded border border-border bg-muted px-1.5 text-[10px] text-fog">CR</span>
                       ) : isFailing(crs.grade) ? (
                         <span className="flex-shrink-0 rounded border border-red-500/40 bg-red-500/10 px-1.5 text-[10px] font-semibold text-red-300">{crs.grade}% · Fail</span>
                       ) : (
@@ -214,7 +214,7 @@ export default function PlannerTerms() {
                     {lt.length > 0 && <LeadsToPopover codes={lt} />}
                     <button
                       onClick={() => removeCourse(slot.label, crs.code)}
-                      className="flex-shrink-0 text-xs text-zinc-600 transition hover:text-red-400"
+                      className="flex-shrink-0 text-xs text-ash transition hover:text-red-400"
                       aria-label={`Remove ${crs.code}`}
                     >
                       ✕
@@ -229,14 +229,14 @@ export default function PlannerTerms() {
                           <button
                             role="menuitem"
                             onClick={() => { setMenuKey(null); open(crs.code) }}
-                            className="block w-full px-3 py-2 text-left text-xs text-zinc-200 transition hover:bg-white/[0.06]"
+                            className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
                           >
                             Info
                           </button>
                           <button
                             role="menuitem"
                             onClick={() => { setMenuKey(null); navigate("/app/planner/completed") }}
-                            className="block w-full px-3 py-2 text-left text-xs text-zinc-200 transition hover:bg-white/[0.06]"
+                            className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
                           >
                             Edit grade
                           </button>
@@ -245,7 +245,7 @@ export default function PlannerTerms() {
                             <button
                               role="menuitem"
                               onClick={() => { setMenuKey(null); moveCourse(slot.label, prevTerm, crs.code) }}
-                              className="block w-full px-3 py-2 text-left text-xs text-zinc-200 transition hover:bg-white/[0.06]"
+                              className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
                             >
                               Move to {prevTerm}
                             </button>
@@ -254,7 +254,7 @@ export default function PlannerTerms() {
                             <button
                               role="menuitem"
                               onClick={() => { setMenuKey(null); moveCourse(slot.label, nextTerm, crs.code) }}
-                              className="block w-full px-3 py-2 text-left text-xs text-zinc-200 transition hover:bg-white/[0.06]"
+                              className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
                             >
                               Move to {nextTerm}
                             </button>
@@ -272,7 +272,7 @@ export default function PlannerTerms() {
 
         <div className="mt-2">
           {locked ? (
-            <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-center text-xs text-zinc-600">
+            <p className="rounded-lg border border-border bg-muted px-3 py-2 text-center text-xs text-ash">
               🔒 Locked — unlock to add courses
             </p>
           ) : (
@@ -295,24 +295,24 @@ export default function PlannerTerms() {
       <div key={slot.id} className={`${cardSurface} border-sky-500/20 p-4`}>
         <div className="mb-1 flex items-center justify-between">
           <span className="font-mono text-sm font-bold text-sky-300">{slot.label}</span>
-          <span className="text-[10px] uppercase tracking-wide text-zinc-600">Work term</span>
+          <span className="text-[10px] uppercase tracking-wide text-ash">Work term</span>
         </div>
-        <p className="mb-2 text-xs text-zinc-500">
+        <p className="mb-2 text-xs text-fog">
           {record?.status === "employed" ? record.employer || "Employed" : "Online courses"}
         </p>
 
         {online.length > 0 && (
           <ul className="mb-2 space-y-1">
             {online.map((crs) => (
-              <li key={crs.code} className="flex items-center gap-2 rounded-md px-1 py-1.5 hover:bg-white/[0.04]">
+              <li key={crs.code} className="flex items-center gap-2 rounded-md px-1 py-1.5 hover:bg-muted">
                 <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-sky-400/70" title="Online course" />
                 <button onClick={() => open(crs.code)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className="font-mono text-xs font-bold text-yellow-400">{crs.code}</span>
-                  <span className="truncate text-xs text-zinc-500">{crs.name}</span>
+                  <span className="font-mono text-xs font-bold text-gold">{crs.code}</span>
+                  <span className="truncate text-xs text-fog">{crs.name}</span>
                 </button>
                 <button
                   onClick={() => coop.removeOnlineCourse(slot.id, crs.code)}
-                  className="flex-shrink-0 text-xs text-zinc-600 transition hover:text-red-400"
+                  className="flex-shrink-0 text-xs text-ash transition hover:text-red-400"
                   aria-label={`Remove ${crs.code}`}
                 >
                   ✕
@@ -339,19 +339,19 @@ export default function PlannerTerms() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Planner</h1>
-            <p className="mt-1 text-sm text-zinc-500">
+            <h1 className="text-2xl font-bold tracking-tight text-bone">Planner</h1>
+            <p className="mt-1 text-sm text-fog">
               Drag courses to reorder or move terms · click a course for details
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-zinc-500">
+          <div className="flex items-center gap-4 text-xs text-fog">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-green-400" /> Met</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /> Needs grade</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> Needs grade</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-red-400" /> Missing</span>
             {hasProgram && !asideOpen && (
               <button
                 onClick={() => setAsideOpen(true)}
-                className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 font-medium text-zinc-300 transition hover:border-yellow-500/30 hover:text-yellow-300"
+                className="rounded-lg border border-border bg-muted px-3 py-1.5 font-medium text-mist transition hover:border-yellow-500/30 hover:text-gold"
               >
                 Show My Degree
               </button>
@@ -359,7 +359,7 @@ export default function PlannerTerms() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {slots.map((slot) =>
             slot.type === "study"
               ? renderStudy(slot)

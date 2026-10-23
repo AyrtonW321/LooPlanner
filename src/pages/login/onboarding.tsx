@@ -52,7 +52,7 @@ export default function Onboarding() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-void text-ash">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/[0.1] border-t-gold" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
   }
@@ -68,7 +68,7 @@ export default function Onboarding() {
       subtitle: "Let's set up your academic profile. Takes 30 seconds.",
       valid: true,
       body: (
-        <div className="rounded-[var(--radius-input)] border border-white/[0.08] bg-white/[0.03] p-5 text-sm leading-relaxed text-fog">
+        <div className="rounded-[var(--radius-input)] border border-border bg-muted p-5 text-sm leading-relaxed text-fog">
           We'll use this to track your degree requirements, validate prerequisites,
           and recommend courses. You can change any of it later in Profile Settings.
         </div>
@@ -137,7 +137,7 @@ export default function Onboarding() {
               className={`rounded-[var(--radius-input)] border px-4 py-6 text-center transition ${
                 draft.coop === opt
                   ? "border-gold/60 bg-gold/10 text-gold"
-                  : "border-white/[0.08] bg-white/[0.03] text-mist hover:bg-white/[0.06]"
+                  : "border-border bg-muted text-mist hover:bg-muted"
               }`}
             >
               <span className="text-lg font-medium">
@@ -167,7 +167,7 @@ export default function Onboarding() {
                     className={`w-full rounded-[var(--radius-input)] border px-4 py-3 text-left transition ${
                       seqId === s.id
                         ? "border-gold/60 bg-gold/10"
-                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        : "border-border bg-muted hover:bg-muted"
                     }`}
                   >
                     <span
@@ -250,7 +250,7 @@ export default function Onboarding() {
             <div
               key={i}
               className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                i <= step ? "bg-gold" : "bg-white/[0.08]"
+                i <= step ? "bg-gold" : "bg-muted"
               }`}
             />
           ))}

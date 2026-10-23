@@ -70,7 +70,7 @@ export default function CourseInfoPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/10 border-t-gold" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
   }
@@ -93,7 +93,7 @@ export default function CourseInfoPage() {
   const chipClass = (pcode: string, minGrade: number | undefined, clauseSatisfied: boolean) => {
     if (have.has(pcode) && !minGrade) return "border-green-500/40 bg-green-500/10 text-green-300"
     if (minGrade) return "border-gold/40 bg-gold/10 text-gold"
-    if (clauseSatisfied) return "border-white/[0.1] bg-white/[0.04] text-fog"
+    if (clauseSatisfied) return "border-border bg-muted text-fog"
     return "border-red-500/40 bg-red-500/10 text-red-300"
   }
 
@@ -174,7 +174,7 @@ export default function CourseInfoPage() {
                     <Link
                       key={lc}
                       to={`/app/courses/${encodeURIComponent(lc)}`}
-                      className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 font-mono text-xs font-medium text-fog transition hover:border-gold/40 hover:text-gold"
+                      className="rounded-full border border-border bg-muted px-2.5 py-1 font-mono text-xs font-medium text-fog transition hover:border-gold/40 hover:text-gold"
                     >
                       {lc}
                     </Link>

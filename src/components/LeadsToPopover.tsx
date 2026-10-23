@@ -19,13 +19,13 @@ export default function LeadsToPopover({ codes }: Props) {
         className={`flex-shrink-0 rounded-full border px-1.5 text-[10px] transition ${
           open
             ? "border-gold/40 bg-gold/10 text-gold"
-            : "border-white/[0.08] bg-white/[0.03] text-ash hover:border-gold/30 hover:text-gold"
+            : "border-border bg-muted text-ash hover:border-gold/30 hover:text-gold"
         }`}
       >
         →{codes.length}
       </PopoverTrigger>
       <PopoverContent align="start" className="glass-pop w-auto min-w-[8rem] rounded-[var(--radius-input)] p-0">
-        <p className="border-b border-white/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-ash">
+        <p className="border-b border-border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-ash">
           Leads to
         </p>
         {codes.map((c) => (
@@ -36,7 +36,7 @@ export default function LeadsToPopover({ codes }: Props) {
               setOpen(false)
               navigate(`/app/courses/${encodeURIComponent(c)}`)
             }}
-            className="block w-full px-3 py-1.5 text-left font-mono text-xs font-bold text-gold transition hover:bg-white/[0.06]"
+            className="block w-full px-3 py-1.5 text-left font-mono text-xs font-bold text-gold transition hover:bg-muted"
           >
             {c}
           </button>

@@ -85,7 +85,7 @@ export default function AdvisorPage() {
       </div>
 
       {/* Transcript */}
-      <div className={`${cardSurface} flex-1 overflow-y-auto p-4`}>
+      <div className={`${cardSurface} min-h-[360px] flex-1 overflow-y-auto p-4 sm:p-6`}>
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/10 text-lg font-medium text-gold">
@@ -100,7 +100,7 @@ export default function AdvisorPage() {
                 <button
                   key={s}
                   onClick={() => send(s)}
-                  className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs text-fog transition hover:border-gold/30 hover:text-gold"
+                  className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs text-fog transition hover:border-gold/30 hover:text-gold"
                 >
                   {s}
                 </button>
@@ -114,8 +114,8 @@ export default function AdvisorPage() {
                 <div
                   className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm ${
                     m.role === "user"
-                      ? "bg-gold text-black"
-                      : "border border-white/[0.08] bg-white/[0.04] text-mist"
+                      ? "bg-primary text-primary-foreground"
+                      : "border border-border bg-muted text-mist"
                   }`}
                 >
                   {m.text}
@@ -124,7 +124,7 @@ export default function AdvisorPage() {
             ))}
             {busy && (
               <li className="flex justify-start">
-                <div className="flex items-center gap-1.5 rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-3">
+                <div className="flex items-center gap-1.5 rounded-2xl border border-border bg-muted px-4 py-3">
                   <span className="sr-only">Advisor is typing…</span>
                   <span aria-hidden="true" className="h-1.5 w-1.5 animate-bounce rounded-full bg-ash [animation-delay:-0.2s]" />
                   <span aria-hidden="true" className="h-1.5 w-1.5 animate-bounce rounded-full bg-ash [animation-delay:-0.1s]" />

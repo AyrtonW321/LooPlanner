@@ -1,209 +1,79 @@
-import { useMemo, useRef, useState, useEffect } from "react"
-import { Link, NavLink, useNavigate } from "react-router-dom"
-import { signOut } from "firebase/auth"
-import { Menu } from "lucide-react"
+import { useState } from "react"
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom"
+import { signOut, type User } from "firebase/auth"
+import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, Sparkles } from "lucide-react"
 import { auth } from "../lib/firebase"
-import { pageContainer } from "../lib/ui"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "./ui/sheet"
-import type { User } from "firebase/auth"
-
-type NavBarProps = {
-  user: User
-}
+import ThemeToggle from "./ThemeToggle"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
 
 const NAV_LINKS = [
-  { to: "/app", label: "Dashboard" },
-  { to: "/app/courses", label: "Courses" },
-  { to: "/app/planner", label: "Degree Planner" },
-  { to: "/app/advisor", label: "Advisor" },
+  { to: "/app", label: "Overview", icon: LayoutDashboard },
+  { to: "/app/courses", label: "Course catalog", icon: BookOpen },
+  { to: "/app/planner", label: "Degree planner", icon: GraduationCap },
+  { to: "/app/timetable", label: "Timetable", icon: CalendarDays },
+  { to: "/app/advisor", label: "Academic advisor", icon: Sparkles },
 ]
 
-export default function NavBar({ user }: NavBarProps) {
-  const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+export default function NavBar({ user }: { user: User }) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement | null>(null)
+  const [query, setQuery] = useState("")
+  const [logoutError, setLogoutError] = useState(false)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const displayName = user.displayName || user.email?.split("@")[0] || "Student"
+  const current = NAV_LINKS.find((link) => link.to === "/app" ? pathname === link.to : pathname.startsWith(link.to))
+  const title = current?.label || "Profile settings"
 
-  const displayName = useMemo(() => {
-    return user.displayName || user.email?.split("@")[0] || "User"
-  }, [user.displayName, user.email])
-
-  const photoUrl = user.photoURL || "/default.jpg"
-
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (!menuRef.current) return
-      if (!menuRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false)
-    }
-    document.addEventListener("mousedown", onDocClick)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("mousedown", onDocClick)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [])
-
-  const handleLogout = async () => {
-    await signOut(auth)
-    navigate("/")
+  async function logout() {
+    try { await signOut(auth); navigate("/") } catch { setLogoutError(true) }
   }
 
-  return (
-    <header className="sticky top-3 z-50">
-      <div className={pageContainer}>
-        <div className="glass-bar flex h-14 items-center justify-between rounded-full pl-5 pr-2">
-          {/* Left: logo + name */}
-          <Link to="/app" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-gold/10 text-sm font-medium text-gold">
-              W
-            </span>
-            <span className="hidden font-medium text-bone lg:block">UW Course Planner</span>
-          </Link>
-
-          {/* Middle: nav */}
-          <div className="hidden flex-1 items-center justify-center gap-1 text-[13px] md:flex">
-            {NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === "/app"}
-                className="rounded-full px-3.5 py-1.5 text-fog transition hover:text-bone aria-[current=page]:bg-white/[0.06] aria-[current=page]:text-bone"
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </div>
-
-          {/* Right: mobile hamburger + avatar dropdown */}
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-fog transition hover:bg-white/[0.06] hover:text-bone md:hidden"
-              aria-label="Open menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-1 transition hover:bg-white/[0.06]"
-                aria-label="Open user menu"
-                aria-haspopup="menu"
-                aria-expanded={open}
-              >
-                <img
-                  src={photoUrl}
-                  alt="Profile"
-                  className="h-8 w-8 rounded-full object-cover"
-                  onError={(e) => {
-                    ;(e.currentTarget as HTMLImageElement).src = "/default.jpg"
-                  }}
-                />
-                <span className="hidden text-sm text-mist sm:block">
-                  {displayName}
-                </span>
-                <span className="text-ash">▾</span>
-              </button>
-
-              {open && (
-                <div className="glass-pop absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl">
-                  <div className="px-4 py-3">
-                    <p className="truncate text-sm font-medium text-bone">{displayName}</p>
-                    <p className="truncate text-xs text-ash">{user.email}</p>
-                  </div>
-
-                  <div className="h-px bg-white/[0.06]" />
-
-                  <Link
-                    to="/app/profile"
-                    onClick={() => setOpen(false)}
-                    className="block px-4 py-2 text-sm text-fog transition hover:bg-white/[0.05] hover:text-bone"
-                  >
-                    Profile Settings
-                  </Link>
-                  <Link
-                    to="/app/timetable"
-                    onClick={() => setOpen(false)}
-                    className="block px-4 py-2 text-sm text-fog transition hover:bg-white/[0.05] hover:text-bone"
-                  >
-                    Timetable
-                  </Link>
-
-                  <div className="h-px bg-white/[0.06]" />
-
-                  <button
-                    onClick={handleLogout}
-                    className="w-full px-4 py-2 text-left text-sm text-red-400 transition hover:bg-white/[0.05]"
-                  >
-                    Log out
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+  const navigation = (
+    <>
+      <Link to="/app" className="workspace-brand" onClick={() => setMobileOpen(false)}>
+        <span className="brand-mark">W<span>.</span></span>
+        <span>UW Planner<small>Your degree, thoughtfully planned.</small></span>
+      </Link>
+      <div className="sidebar-label">WORKSPACE</div>
+      <nav className="workspace-nav" aria-label="Main navigation">
+        {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === "/app"} onClick={() => setMobileOpen(false)} className="workspace-nav-link">
+            <Icon size={18} aria-hidden="true" /><span>{label}</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
+          </NavLink>
+        ))}
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="sidebar-note"><GraduationCap size={22} /><p>A little planning.<br /><strong>A clearer path ahead.</strong></p><Link to="/app/planner" onClick={() => setMobileOpen(false)}>Make room for what’s next <ArrowUpRight size={14} /></Link></div>
+        <NavLink to="/app/profile" className="workspace-nav-link" onClick={() => setMobileOpen(false)}><Settings size={18} /><span>Profile & settings</span></NavLink>
+        <button type="button" className="workspace-nav-link w-full" onClick={logout}><LogOut size={18} /><span>Log out</span></button>
+        {logoutError && <p role="alert" className="px-3 text-xs text-destructive">Couldn’t log out. Please try again.</p>}
+        <Link to="/app/profile" className="sidebar-profile" onClick={() => setMobileOpen(false)}><span className="profile-initial">{displayName.slice(0, 1).toUpperCase()}</span><span className="min-w-0"><strong className="block truncate">{displayName}</strong><small className="block truncate">{user.email}</small></span><ChevronRight size={14} /></Link>
       </div>
+    </>
+  )
 
-      {/* Mobile menu sheet — full nav parity for viewports below md */}
+  return (
+    <>
+      <aside className="workspace-sidebar">{navigation}</aside>
+      <header className="workspace-toolbar">
+        <div className="flex min-w-0 items-center gap-3">
+          <button type="button" className="theme-toggle mobile-nav-toggle" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20} /></button>
+          <div className="toolbar-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{title}</strong></div>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <form className="toolbar-search hidden sm:flex" role="search" onSubmit={(event) => { event.preventDefault(); navigate(`/app/courses?q=${encodeURIComponent(query.trim())}`) }}>
+            <Search size={16} aria-hidden="true" /><input aria-label="Search course catalog" placeholder="Find a course…" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit" aria-label="Search courses"><ArrowUpRight size={15} /></button>
+          </form>
+          <ThemeToggle />
+          <Link to="/app/profile" className="profile-initial" aria-label="Open profile">{displayName.slice(0, 1).toUpperCase()}</Link>
+        </div>
+      </header>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="glass-pop border-0">
-          <SheetHeader>
-            <SheetTitle>UW Course Planner</SheetTitle>
-          </SheetHeader>
-
-          <nav className="flex flex-col gap-1 px-4">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-full px-3.5 py-2 text-sm text-fog transition hover:bg-white/[0.06] hover:text-bone"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="mx-4 h-px bg-white/[0.06]" />
-
-          <nav className="flex flex-col gap-1 px-4">
-            <Link
-              to="/app/profile"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-full px-3.5 py-2 text-sm text-fog transition hover:bg-white/[0.06] hover:text-bone"
-            >
-              Profile Settings
-            </Link>
-            <Link
-              to="/app/timetable"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-full px-3.5 py-2 text-sm text-fog transition hover:bg-white/[0.06] hover:text-bone"
-            >
-              Timetable
-            </Link>
-            <button
-              onClick={() => {
-                setMobileOpen(false)
-                handleLogout()
-              }}
-              className="rounded-full px-3.5 py-2 text-left text-sm text-red-400 transition hover:bg-white/[0.05]"
-            >
-              Log out
-            </button>
-          </nav>
+        <SheetContent side="left" className="mobile-sidebar p-0">
+          <SheetHeader className="sr-only"><SheetTitle>Workspace navigation</SheetTitle></SheetHeader>
+          {navigation}
         </SheetContent>
       </Sheet>
-    </header>
+    </>
   )
 }

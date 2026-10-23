@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
+import { useLocation } from "react-router-dom"
+import ThemeToggle from "./components/ThemeToggle"
 
 // Route-level code splitting keeps the initial bundle small; each page loads
 // on demand behind the Suspense fallback below.
@@ -29,7 +31,10 @@ function PageFallback() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
   return (
+    <>
+    {!pathname.startsWith("/app") && <div className="public-theme-toggle"><ThemeToggle /></div>}
     <Suspense fallback={<PageFallback />}>
       <Routes>
         {/* Public */}
@@ -60,5 +65,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
+    </>
   )
 }

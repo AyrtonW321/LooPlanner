@@ -55,8 +55,7 @@ export default function CoursesPage() {
     return () => {
       active = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [initialQ])
 
   // Load courses whenever the subject changes.
   useEffect(() => {
@@ -87,7 +86,7 @@ export default function CoursesPage() {
 
   const onFilter = (value: string) => {
     setFilter(value)
-    setParams(value ? { q: `${subject} ${value}`.trim() } : {}, { replace: true })
+    setParams({ q: `${subject} ${value}`.trim() }, { replace: true })
   }
 
   return (
@@ -102,7 +101,7 @@ export default function CoursesPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[220px_1fr]">
+      <div className="catalog-filters grid grid-cols-1 gap-4 md:grid-cols-[minmax(240px,1fr)_2fr]">
         <Combobox
           label="Subject"
           value={subject}
@@ -111,7 +110,7 @@ export default function CoursesPage() {
           onChange={(code) => {
             setSubject(code)
             setFilter("")
-            setParams({}, { replace: true })
+            setParams({ q: code }, { replace: true })
           }}
         />
         <div className="space-y-1.5">
@@ -120,6 +119,7 @@ export default function CoursesPage() {
           </label>
           <input
             type="text"
+            aria-label="Filter courses by number or title"
             value={filter}
             onChange={(e) => onFilter(e.target.value)}
             placeholder="Filter by number or title (e.g. 136, Algorithm)"
@@ -136,26 +136,26 @@ export default function CoursesPage() {
 
       {loading ? (
         <div className="flex justify-center py-16 text-fog">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/10 border-t-gold" />
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
         </div>
       ) : (
         <>
           <p className="text-xs text-ash">
             {results.length} course{results.length === 1 ? "" : "s"}
           </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {results.map((c) => (
               <Link
                 key={c.code}
                 to={`/app/courses/${encodeURIComponent(c.code)}`}
-                className={`${cardSurface} group block p-4 transition hover:border-gold/30 hover:bg-white/[0.06]`}
+                className={`${cardSurface} course-card group`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="font-mono text-sm font-medium text-gold">
+                    <span className="inline-block rounded-md bg-gold-soft px-2 py-1 font-mono text-xs font-medium text-gold">
                       {c.code}
                     </span>
-                    <p className="mt-1 text-sm font-medium text-bone">{c.name}</p>
+                    <p className="mt-3 text-[15px] font-semibold leading-snug text-bone">{c.name}</p>
                   </div>
                   {addedCodes.has(c.code) && (
                     <span className="flex-shrink-0 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-green-400">
@@ -168,14 +168,14 @@ export default function CoursesPage() {
                     {c.description}
                   </p>
                 )}
-                <div className="mt-2">
+                <div className="mb-4 mt-3">
                   <RatingBadges rating={ratings.get(c.code) ?? null} />
                 </div>
-                <div className="mt-3 flex items-center gap-3 text-xs text-ash">
+                <div className="course-card-footer flex items-center gap-3 text-xs text-ash">
                   {c.requirements && (
                     <span className="line-clamp-1">{c.requirements}</span>
                   )}
-                  <span className="ml-auto flex-shrink-0 text-gold/70 transition group-hover:text-gold">
+                  <span className="ml-auto flex-shrink-0 text-gold transition group-hover:text-gold">
                     View →
                   </span>
                 </div>
@@ -183,8 +183,10 @@ export default function CoursesPage() {
             ))}
 
             {results.length === 0 && (
-              <div className={`${cardSurface} p-8 text-center text-sm text-fog sm:col-span-2 lg:col-span-3 xl:col-span-4 2xl:col-span-5`}>
-                No courses found.
+              <div className={`${cardSurface} col-span-full p-8 text-center text-sm text-fog`}>
+                <p className="font-medium text-bone">No courses match your search.</p>
+                <p className="mt-2">Try a different course number, title, or subject.</p>
+                {filter && <button type="button" onClick={() => onFilter("")} className="mt-4 text-gold underline underline-offset-4">Clear filter</button>}
               </div>
             )}
           </div>

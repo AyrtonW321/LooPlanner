@@ -111,7 +111,7 @@ export default function Register() {
   const dotClass = (state: RuleState) => {
     if (state === "valid") return "bg-gold"
     if (state === "invalid") return "bg-red-400"
-    return "bg-white/[0.15]"
+    return "bg-muted"
   }
 
   // Strength bar
@@ -177,7 +177,7 @@ export default function Register() {
                   {[1, 2, 3, 4, 5].map((i) => (
                     <div
                       key={i}
-                      className={`h-full flex-1 rounded-full transition-all duration-300 ${i <= strength ? strengthColor : "bg-white/[0.08]"}`}
+                      className={`h-full flex-1 rounded-full transition-all duration-300 ${i <= strength ? strengthColor : "bg-muted"}`}
                     />
                   ))}
                 </div>
@@ -215,9 +215,9 @@ export default function Register() {
         </form>
 
         <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/[0.08]" />
+          <div className="h-px flex-1 bg-muted" />
           <span className="text-xs text-ash">or</span>
-          <div className="h-px flex-1 bg-white/[0.08]" />
+          <div className="h-px flex-1 bg-muted" />
         </div>
 
         <button
