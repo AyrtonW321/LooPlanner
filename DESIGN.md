@@ -1,4 +1,4 @@
-﻿# Design system
+# Design system
 
 ## Direction
 A calm academic workspace in Waterloo gold, black, and white. The reference informs clear navigation, restrained borders, and readable spacing. Keep operational data and controls ahead of decoration.
@@ -8,8 +8,8 @@ Light is the initial appearance; dark is available on every route. Preference is
 
 - Canvas: light gray / near black.
 - Cards, sidebar, dropdowns: opaque white / charcoal.
-- Primary actions: gold fill with dark labels in both themes.
-- Accent text: darker gold in light mode; pale gold in dark mode.
+- Primary actions: rich gold `#D4A017` with dark labels in both themes. Avoid pale yellow fills.
+- Accent text: deep gold `#875B00` in light mode; saturated gold `#E0A91B` in dark mode. Selection surfaces use a stronger gold tint. Warnings, focus states, calendar gold, and canvas animation share this gold family.
 - Status and calendar colors retain distinct meanings with theme-specific readable inks.
 
 ## Navigation

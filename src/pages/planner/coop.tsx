@@ -22,7 +22,7 @@ export default function CoopPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-yellow-400" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
   }
@@ -31,7 +31,7 @@ export default function CoopPage() {
 
   const slotStyle = (type: string) =>
     type === "study"
-      ? "border-yellow-500/30 bg-yellow-500/10 text-gold"
+      ? "border-gold/30 bg-gold/10 text-gold"
       : type === "work"
       ? "border-sky-500/30 bg-sky-500/10 text-sky-300"
       : "border-border bg-muted text-fog"
@@ -55,7 +55,7 @@ export default function CoopPage() {
               onClick={() => setSequence(s.id)}
               className={`rounded-lg border px-4 py-3 text-left transition ${
                 s.id === plan.sequenceId && !plan.slots
-                  ? "border-yellow-500/60 bg-yellow-500/10"
+                  ? "border-gold/60 bg-gold/10"
                   : "border-border bg-muted hover:bg-muted"
               }`}
             >
@@ -131,7 +131,7 @@ export default function CoopPage() {
           ))}
         </div>
         <div className="mt-3 flex items-center gap-4 text-xs text-fog">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-yellow-500/60" /> Study</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-gold/60" /> Study</span>
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-sky-500/60" /> Work</span>
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-zinc-500/60" /> Off</span>
         </div>
@@ -159,7 +159,7 @@ export default function CoopPage() {
                         onClick={() => setWork(slot.id, { ...record, status: st })}
                         className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition ${
                           record.status === st
-                            ? "border-yellow-500/60 bg-yellow-500/10 text-gold"
+                            ? "border-gold/60 bg-gold/10 text-gold"
                             : "border-border bg-muted text-fog hover:bg-muted"
                         }`}
                       >

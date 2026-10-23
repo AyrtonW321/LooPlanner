@@ -78,7 +78,7 @@ export default function PlannerTerms() {
   if (loading || coop.loading) {
     return (
       <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-yellow-400" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
   }
@@ -117,14 +117,14 @@ export default function PlannerTerms() {
           drop(slot.label)
         }}
         className={`${cardSurface} p-4 transition-shadow ${
-          isTarget && drag?.from !== slot.label ? "border-yellow-500/30" : ""
+          isTarget && drag?.from !== slot.label ? "border-gold/30" : ""
         }`}
       >
         <div className="mb-2 flex items-center justify-between">
           <span className="flex items-center gap-2">
             <span className="font-mono text-sm font-bold text-bone">{slot.label}</span>
             {slot.label === meta?.currentTerm && (
-              <span className="rounded-full border border-yellow-500/40 bg-yellow-500/10 px-1.5 text-[10px] font-semibold text-gold">
+              <span className="rounded-full border border-gold/40 bg-gold/10 px-1.5 text-[10px] font-semibold text-gold">
                 Current
               </span>
             )}
@@ -201,7 +201,7 @@ export default function PlannerTerms() {
                     {/* Grade / pass-fail for this occurrence, in completed terms */}
                     {doneTerms.has(slot.label) && (
                       crs.grade === undefined ? (
-                        <span className="flex-shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 text-[10px] text-amber-300">grade?</span>
+                        <span className="flex-shrink-0 rounded border border-gold/40 bg-gold/10 px-1.5 text-[10px] text-gold">grade?</span>
                       ) : crs.grade === null ? (
                         <span className="flex-shrink-0 rounded border border-border bg-muted px-1.5 text-[10px] text-fog">CR</span>
                       ) : isFailing(crs.grade) ? (
@@ -351,7 +351,7 @@ export default function PlannerTerms() {
             {hasProgram && !asideOpen && (
               <button
                 onClick={() => setAsideOpen(true)}
-                className="rounded-lg border border-border bg-muted px-3 py-1.5 font-medium text-mist transition hover:border-yellow-500/30 hover:text-gold"
+                className="rounded-lg border border-border bg-muted px-3 py-1.5 font-medium text-mist transition hover:border-gold/30 hover:text-gold"
               >
                 Show My Degree
               </button>

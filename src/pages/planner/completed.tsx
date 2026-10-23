@@ -9,7 +9,7 @@ import { cardSurface, inputSurface, primaryButton, subtleButton } from "../../li
 
 function GradeBadge({ grade }: { grade: number | null | undefined }) {
   if (grade === undefined)
-    return <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">No grade</span>
+    return <span className="rounded border border-gold/40 bg-gold/10 px-1.5 py-0.5 text-[10px] text-gold">No grade</span>
   if (grade === null)
     return <span className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-fog">CR</span>
   return isFailing(grade) ? (
@@ -38,13 +38,13 @@ export default function CompletedPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-yellow-400" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
   }
 
   const gradeCls =
-    "w-16 rounded-lg border border-border bg-muted px-2 py-1 text-center text-sm text-bone outline-none focus:border-yellow-500/60"
+    "w-16 rounded-lg border border-border bg-muted px-2 py-1 text-center text-sm text-bone outline-none focus:border-gold/60"
 
   // Planned occurrence grade (independent per term).
   const planGradeInput = (term: string, code: string, grade: number | null | undefined) => (

@@ -4,13 +4,13 @@ import { useAlerts, type AlertKind } from "../lib/alerts"
 import { pageContainer } from "../lib/ui"
 
 const KIND_STYLE: Record<AlertKind, string> = {
-  "missing-grade": "text-amber-300",
+  "missing-grade": "text-gold",
   failed: "text-red-400",
   "prereq-grade": "text-orange-300",
 }
 
 const KIND_DOT: Record<AlertKind, string> = {
-  "missing-grade": "bg-amber-400",
+  "missing-grade": "bg-gold",
   failed: "bg-red-500",
   "prereq-grade": "bg-orange-400",
 }
@@ -27,7 +27,7 @@ export default function AlertBar() {
     <div className={`${pageContainer} relative z-10 pt-4`}>
       <div
         className={`glass rounded-[var(--radius-card)] border ${
-          hasFailure ? "border-red-500/30" : "border-amber-500/25"
+          hasFailure ? "border-red-500/30" : "border-gold/25"
         }`}
       >
         <button
@@ -36,7 +36,7 @@ export default function AlertBar() {
           aria-controls="alert-bar-list"
           className="flex w-full items-center gap-3 px-4 py-2.5 text-left"
         >
-          <span className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${hasFailure ? "bg-red-500" : "bg-amber-400"}`} />
+          <span className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${hasFailure ? "bg-red-500" : "bg-gold"}`} />
           <span className="text-sm font-medium text-bone">
             {alerts.length} thing{alerts.length === 1 ? "" : "s"} need your attention
           </span>

@@ -117,7 +117,7 @@ export default function Register() {
   // Strength bar
   const strength = rules.filter((r) => r.state === "valid").length
   const strengthLabel = ["", "Weak", "Weak", "Fair", "Good", "Strong"][strength] ?? ""
-  const strengthColor = strength <= 2 ? "bg-red-500" : strength <= 3 ? "bg-yellow-500" : strength === 4 ? "bg-gold" : "bg-green-400"
+  const strengthColor = strength <= 2 ? "bg-red-500" : strength <= 3 ? "bg-gold" : strength === 4 ? "bg-gold" : "bg-green-400"
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-void px-4 py-12">
