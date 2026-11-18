@@ -1,30 +1,15 @@
-import { Fragment, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import CourseSearch from "../../components/CourseSearch"
-import LeadsToPopover from "../../components/LeadsToPopover"
-import { completedTerms, fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
-import { useCoopPlan, type CoopSlot } from "../../lib/data/coop"
-import { isFailing } from "../../lib/data/completed"
+import { completedTerms, useDegreePlan } from "../../lib/data/degreePlan"
+import { useCoopPlan } from "../../lib/data/coop"
 import { useAcademicRecord } from "../../lib/prereq/record"
 import { useProfileMeta } from "../../lib/data/profile"
-import {
-  estimateCredit,
-  getProgramRequirements,
-  statusForClauses,
-  type PrereqStatus,
-} from "../../lib/prereq/requirements"
+import { getProgramRequirements } from "../../lib/prereq/requirements"
 import { usePrereqIndex } from "../../lib/prereq/usePrereq"
-import { cardSurface } from "../../lib/ui"
 import RequirementsAside from "./RequirementsAside"
-
-const STATUS_DOT: Record<PrereqStatus, string> = {
-  met: "bg-green-400",
-  grade: "bg-primary",
-  missing: "bg-red-400",
-}
-
-type DragState = { from: string; code: string } | null
-type HoverState = { term: string; index: number } | null
+import StudyTermCard from "./terms/StudyTermCard"
+import WorkTermCard from "./terms/WorkTermCard"
+import { useTermDrag } from "./terms/useTermDrag"
 
 export default function PlannerTerms() {
   const navigate = useNavigate()
@@ -34,8 +19,7 @@ export default function PlannerTerms() {
   const { resolve, leadsTo } = usePrereqIndex()
   const { passedCodes, failedCodes, bestGrades } = useAcademicRecord()
   const slots = coop.slots
-  const [drag, setDrag] = useState<DragState>(null)
-  const [hover, setHover] = useState<HoverState>(null)
+  const dnd = useTermDrag(moveCourse)
   const [asideOpen, setAsideOpen] = useState(true)
   const [menuKey, setMenuKey] = useState<string | null>(null)
 
@@ -85,248 +69,6 @@ export default function PlannerTerms() {
 
   const open = (code: string) => navigate(`/app/courses/${encodeURIComponent(code)}`)
 
-  const drop = (term: string) => {
-    if (drag) moveCourse(drag.from, term, drag.code, hover?.term === term ? hover.index : undefined)
-    setDrag(null)
-    setHover(null)
-  }
-
-  // Green insertion line shown between courses while dragging.
-  const indicator = (term: string, i: number) =>
-    drag && hover?.term === term && hover.index === i ? (
-      <li className="my-0.5 h-0.5 rounded-full bg-green-400" />
-    ) : null
-
-  const renderStudy = (slot: CoopSlot) => {
-    const courses = plan[slot.label] ?? []
-    const have = haveBeforeSlot[slot.id] ?? new Set<string>()
-    const isTarget = !!drag && !lockedTerms.has(slot.label)
-    const locked = lockedTerms.has(slot.label)
-
-    return (
-      <div
-        key={slot.id}
-        onDragOver={(e) => {
-          if (!isTarget) return
-          e.preventDefault()
-          e.dataTransfer.dropEffect = "move"
-          if (courses.length === 0) setHover({ term: slot.label, index: 0 })
-        }}
-        onDrop={(e) => {
-          e.preventDefault()
-          drop(slot.label)
-        }}
-        className={`${cardSurface} p-4 transition-shadow ${
-          isTarget && drag?.from !== slot.label ? "border-gold/30" : ""
-        }`}
-      >
-        <div className="mb-2 flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold text-bone">{slot.label}</span>
-            {slot.label === meta?.currentTerm && (
-              <span className="rounded-full border border-gold/40 bg-gold/10 px-1.5 text-[10px] font-semibold text-gold">
-                Current
-              </span>
-            )}
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="text-xs text-ash">
-              {fmtUnits(courses.reduce((u, c) => u + estimateCredit(c.code), 0))} units
-            </span>
-            <button
-              onClick={() => toggleLock(slot.label)}
-              title={locked ? "Unlock term" : "Lock term (no more courses)"}
-              className={`text-xs transition ${locked ? "text-gold" : "text-ash hover:text-mist"}`}
-              aria-label={locked ? "Unlock term" : "Lock term"}
-            >
-              {locked ? "🔒" : "🔓"}
-            </button>
-          </span>
-        </div>
-
-        {courses.length === 0 ? (
-          <ul>
-            {indicator(slot.label, 0)}
-            <li className="py-2 text-xs text-ash">Drag or search to add courses.</li>
-          </ul>
-        ) : (
-          <ul>
-            {courses.map((crs, i) => {
-              const clauses = resolve(crs.code)
-              const status = statusForClauses(clauses, have, bestGrades)
-              const lt = leadsTo(crs.code)
-              const tip = [
-                status === "met" ? "Prerequisites met" : status === "grade" ? "Prereq needs a grade" : "Missing a prerequisite",
-                clauses.length
-                  ? `Prereqs: ${clauses
-                      .map((cl) => cl.map((p) => p.code + (p.minGrade ? ` (≥${p.minGrade}%)` : "")).join(" or "))
-                      .join("; and ")}`
-                  : "No prerequisites",
-              ].filter(Boolean).join("\n")
-
-              return (
-                <Fragment key={crs.code}>
-                  {indicator(slot.label, i)}
-                  <li
-                    draggable
-                    onDragStart={(e) => {
-                      setDrag({ from: slot.label, code: crs.code })
-                      e.dataTransfer.effectAllowed = "move"
-                      e.dataTransfer.setData("text/plain", crs.code)
-                    }}
-                    onDragEnd={() => {
-                      setDrag(null)
-                      setHover(null)
-                    }}
-                    onDragOver={(e) => {
-                      if (!drag) return
-                      e.preventDefault()
-                      const r = e.currentTarget.getBoundingClientRect()
-                      const before = e.clientY < r.top + r.height / 2
-                      setHover({ term: slot.label, index: before ? i : i + 1 })
-                    }}
-                    className="relative flex cursor-grab items-center gap-2 rounded-md px-1 py-1.5 transition hover:bg-muted active:cursor-grabbing"
-                  >
-                    <span className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${STATUS_DOT[status]}`} title={tip} />
-                    <button
-                      onClick={() => setMenuKey((k) => (k === `${slot.label}:${crs.code}` ? null : `${slot.label}:${crs.code}`))}
-                      aria-haspopup="menu"
-                      aria-expanded={menuKey === `${slot.label}:${crs.code}`}
-                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                    >
-                      <span className="font-mono text-xs font-bold text-gold">{crs.code}</span>
-                      <span className="truncate text-xs text-fog">{crs.name}</span>
-                    </button>
-
-                    {/* Grade / pass-fail for this occurrence, in completed terms */}
-                    {doneTerms.has(slot.label) && (
-                      crs.grade === undefined ? (
-                        <span className="flex-shrink-0 rounded border border-gold/40 bg-gold/10 px-1.5 text-[10px] text-gold">grade?</span>
-                      ) : crs.grade === null ? (
-                        <span className="flex-shrink-0 rounded border border-border bg-muted px-1.5 text-[10px] text-fog">CR</span>
-                      ) : isFailing(crs.grade) ? (
-                        <span className="flex-shrink-0 rounded border border-red-500/40 bg-red-500/10 px-1.5 text-[10px] font-semibold text-red-300">{crs.grade}% · Fail</span>
-                      ) : (
-                        <span className="flex-shrink-0 rounded border border-green-500/40 bg-green-500/10 px-1.5 text-[10px] text-green-300">{crs.grade}%</span>
-                      )
-                    )}
-
-                    {lt.length > 0 && <LeadsToPopover codes={lt} />}
-                    <button
-                      onClick={() => removeCourse(slot.label, crs.code)}
-                      className="flex-shrink-0 text-xs text-ash transition hover:text-red-400"
-                      aria-label={`Remove ${crs.code}`}
-                    >
-                      ✕
-                    </button>
-
-                    {/* Info / Edit menu */}
-                    {menuKey === `${slot.label}:${crs.code}` && (() => {
-                      const prevTerm = adjacentUnlockedTerm(slot.label, -1)
-                      const nextTerm = adjacentUnlockedTerm(slot.label, 1)
-                      return (
-                        <div role="menu" className="glass-pop absolute right-6 top-8 z-40 w-40 overflow-hidden rounded-lg">
-                          <button
-                            role="menuitem"
-                            onClick={() => { setMenuKey(null); open(crs.code) }}
-                            className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
-                          >
-                            Info
-                          </button>
-                          <button
-                            role="menuitem"
-                            onClick={() => { setMenuKey(null); navigate("/app/planner/completed") }}
-                            className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
-                          >
-                            Edit grade
-                          </button>
-                          {/* Keyboard alternative to drag-and-drop for moving a course between terms. */}
-                          {prevTerm && (
-                            <button
-                              role="menuitem"
-                              onClick={() => { setMenuKey(null); moveCourse(slot.label, prevTerm, crs.code) }}
-                              className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
-                            >
-                              Move to {prevTerm}
-                            </button>
-                          )}
-                          {nextTerm && (
-                            <button
-                              role="menuitem"
-                              onClick={() => { setMenuKey(null); moveCourse(slot.label, nextTerm, crs.code) }}
-                              className="block w-full px-3 py-2 text-left text-xs text-bone transition hover:bg-muted"
-                            >
-                              Move to {nextTerm}
-                            </button>
-                          )}
-                        </div>
-                      )
-                    })()}
-                  </li>
-                </Fragment>
-              )
-            })}
-            {indicator(slot.label, courses.length)}
-          </ul>
-        )}
-
-        <div className="mt-2">
-          {locked ? (
-            <p className="rounded-lg border border-border bg-muted px-3 py-2 text-center text-xs text-ash">
-              🔒 Locked — unlock to add courses
-            </p>
-          ) : (
-            <CourseSearch placeholder="Search to add a course…" onPick={(c) => addCourse(slot.label, c)} />
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  const renderWork = (slot: CoopSlot) => {
-    const record = coop.plan.work[slot.id]
-    const online = coop.plan.onlineCourses[slot.id] ?? []
-    // Show a work term on the planner only once it has real content.
-    const hasContent =
-      online.length > 0 || record?.status === "employed" || !!record?.employer?.trim()
-    if (!hasContent) return null
-
-    return (
-      <div key={slot.id} className={`${cardSurface} border-sky-500/20 p-4`}>
-        <div className="mb-1 flex items-center justify-between">
-          <span className="font-mono text-sm font-bold text-sky-300">{slot.label}</span>
-          <span className="text-[10px] uppercase tracking-wide text-ash">Work term</span>
-        </div>
-        <p className="mb-2 text-xs text-fog">
-          {record?.status === "employed" ? record.employer || "Employed" : "Online courses"}
-        </p>
-
-        {online.length > 0 && (
-          <ul className="mb-2 space-y-1">
-            {online.map((crs) => (
-              <li key={crs.code} className="flex items-center gap-2 rounded-md px-1 py-1.5 hover:bg-muted">
-                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-sky-400/70" title="Online course" />
-                <button onClick={() => open(crs.code)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className="font-mono text-xs font-bold text-gold">{crs.code}</span>
-                  <span className="truncate text-xs text-fog">{crs.name}</span>
-                </button>
-                <button
-                  onClick={() => coop.removeOnlineCourse(slot.id, crs.code)}
-                  className="flex-shrink-0 text-xs text-ash transition hover:text-red-400"
-                  aria-label={`Remove ${crs.code}`}
-                >
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <CourseSearch placeholder="Add an online course…" onPick={(c) => coop.addOnlineCourse(slot.id, c)} />
-      </div>
-    )
-  }
-
   // Same condition RequirementsAside uses internally (`!req` -> null) so the
   // grid track never reserves 320px for an aside that renders nothing.
   const hasProgram = !!getProgramRequirements(meta?.program)
@@ -361,11 +103,32 @@ export default function PlannerTerms() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {slots.map((slot) =>
-            slot.type === "study"
-              ? renderStudy(slot)
-              : slot.type === "work"
-              ? renderWork(slot)
-              : null
+            slot.type === "study" ? (
+              <StudyTermCard
+                key={slot.id}
+                slot={slot}
+                courses={plan[slot.label] ?? []}
+                have={haveBeforeSlot[slot.id] ?? new Set<string>()}
+                bestGrades={bestGrades}
+                locked={lockedTerms.has(slot.label)}
+                isCurrent={slot.label === meta?.currentTerm}
+                isDone={doneTerms.has(slot.label)}
+                dnd={dnd}
+                menuKey={menuKey}
+                setMenuKey={setMenuKey}
+                adjacentUnlockedTerm={adjacentUnlockedTerm}
+                resolve={resolve}
+                leadsTo={leadsTo}
+                onOpen={open}
+                onEditGrade={() => navigate("/app/planner/completed")}
+                addCourse={addCourse}
+                removeCourse={removeCourse}
+                moveCourse={moveCourse}
+                toggleLock={toggleLock}
+              />
+            ) : slot.type === "work" ? (
+              <WorkTermCard key={slot.id} slot={slot} coop={coop} onOpen={open} />
+            ) : null
           )}
         </div>
       </div>

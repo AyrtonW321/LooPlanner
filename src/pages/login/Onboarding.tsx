@@ -1,23 +1,26 @@
 import { useEffect, useMemo, useState } from "react"
 import { Navigate, useNavigate } from "react-router-dom"
 import ConstellationCanvas from "../../components/ConstellationCanvas"
-import SelectMenu from "../../components/SelectMenu"
 import {
   EMPTY_META,
   PROGRAMS_BY_FACULTY,
   isProfileComplete,
   useProfileMeta,
-  type GradTerm,
   type ProfileMeta,
 } from "../../lib/data/profile"
-import { COOP_SEQUENCES, defaultSequenceId } from "../../lib/data/coop"
+import { defaultSequenceId } from "../../lib/data/coop"
 import { useUserDoc } from "../../lib/data/userDoc"
-import { ALL_TERM_IDS } from "../../lib/data/degreePlan"
 import { errorMessage } from "../../lib/errors"
+import {
+  CoopStep,
+  FacultyStep,
+  GradStep,
+  ProgramStep,
+  SequenceStep,
+  TermStep,
+  WelcomeStep,
+} from "./onboarding/OnboardingSteps"
 import { cardSurface, eyebrow, headingSm, primaryButton, subtleButton } from "../../lib/ui"
-
-const FACULTIES = Object.keys(PROGRAMS_BY_FACULTY)
-const TERMS: GradTerm[] = ["Fall", "Winter", "Spring"]
 
 export default function Onboarding() {
   const navigate = useNavigate()
@@ -67,89 +70,31 @@ export default function Onboarding() {
       title: `Welcome, ${displayName} 👋`,
       subtitle: "Let's set up your academic profile. Takes 30 seconds.",
       valid: true,
-      body: (
-        <div className="rounded-[var(--radius-input)] border border-border bg-muted p-5 text-sm leading-relaxed text-fog">
-          We'll use this to track your degree requirements, validate prerequisites,
-          and recommend courses. You can change any of it later in Profile Settings.
-        </div>
-      ),
+      body: <WelcomeStep />,
     },
     {
       title: "What faculty are you in?",
       subtitle: "Choose your home faculty at Waterloo.",
       valid: !!draft.faculty,
-      body: (
-        <SelectMenu
-          label="Faculty"
-          value={draft.faculty}
-          placeholder="Select faculty"
-          options={FACULTIES}
-          onChange={(faculty) =>
-            setDraft((p) => ({
-              ...p,
-              faculty,
-              program: p.faculty === faculty ? p.program : "",
-            }))
-          }
-        />
-      ),
+      body: <FacultyStep draft={draft} setDraft={setDraft} />,
     },
     {
       title: "What's your program?",
       subtitle: "Your major or plan.",
       valid: !!draft.program,
-      body: (
-        <SelectMenu
-          label="Program"
-          value={draft.program}
-          placeholder={draft.faculty ? "Select program" : "Pick a faculty first"}
-          options={programOptions}
-          disabled={!draft.faculty}
-          onChange={(program) => setDraft((p) => ({ ...p, program }))}
-        />
-      ),
+      body: <ProgramStep draft={draft} setDraft={setDraft} programOptions={programOptions} />,
     },
     {
       title: "What term are you in now?",
       subtitle: "Your current academic term — used to track your progress.",
       valid: !!draft.currentTerm,
-      body: (
-        <SelectMenu
-          label="Current term"
-          value={draft.currentTerm}
-          placeholder="Select your current term"
-          options={[...ALL_TERM_IDS]}
-          onChange={(term) => setDraft((p) => ({ ...p, currentTerm: term }))}
-        />
-      ),
+      body: <TermStep draft={draft} setDraft={setDraft} />,
     },
     {
       title: "Are you in co-op?",
       subtitle: "This affects how your terms are sequenced.",
       valid: true,
-      body: (
-        <div className="grid grid-cols-2 gap-3">
-          {(["yes", "no"] as const).map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => setDraft((p) => ({ ...p, coop: opt }))}
-              className={`rounded-[var(--radius-input)] border px-4 py-6 text-center transition ${
-                draft.coop === opt
-                  ? "border-gold/60 bg-gold/10 text-gold"
-                  : "border-border bg-muted text-mist hover:bg-muted"
-              }`}
-            >
-              <span className="text-lg font-medium">
-                {opt === "yes" ? "Co-op" : "Regular"}
-              </span>
-              <span className="mt-1 block text-xs text-ash">
-                {opt === "yes" ? "Alternating work terms" : "No work terms"}
-              </span>
-            </button>
-          ))}
-        </div>
-      ),
+      body: <CoopStep draft={draft} setDraft={setDraft} />,
     },
     ...(draft.coop === "yes"
       ? [
@@ -157,31 +102,7 @@ export default function Onboarding() {
             title: "Pick your co-op sequence",
             subtitle: "How your study and work terms alternate. You can change this later.",
             valid: true,
-            body: (
-              <div className="space-y-2">
-                {COOP_SEQUENCES.filter((s) => s.id !== "regular").map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSeqId(s.id)}
-                    className={`w-full rounded-[var(--radius-input)] border px-4 py-3 text-left transition ${
-                      seqId === s.id
-                        ? "border-gold/60 bg-gold/10"
-                        : "border-border bg-muted hover:bg-muted"
-                    }`}
-                  >
-                    <span
-                      className={`text-sm font-medium ${
-                        seqId === s.id ? "text-gold" : "text-bone"
-                      }`}
-                    >
-                      {s.label}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-ash">{s.description}</span>
-                  </button>
-                ))}
-              </div>
-            ),
+            body: <SequenceStep seqId={seqId} setSeqId={setSeqId} />,
           },
         ]
       : []),
@@ -189,24 +110,7 @@ export default function Onboarding() {
       title: "When do you graduate?",
       subtitle: "Your expected graduation term.",
       valid: !!draft.gradTerm && !!draft.gradYear,
-      body: (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectMenu
-            label="Term"
-            value={draft.gradTerm}
-            placeholder="Select term"
-            options={TERMS}
-            onChange={(t) => setDraft((p) => ({ ...p, gradTerm: t as GradTerm }))}
-          />
-          <SelectMenu
-            label="Year"
-            value={draft.gradYear ? String(draft.gradYear) : ""}
-            placeholder="Select year"
-            options={yearOptions}
-            onChange={(y) => setDraft((p) => ({ ...p, gradYear: Number(y) }))}
-          />
-        </div>
-      ),
+      body: <GradStep draft={draft} setDraft={setDraft} yearOptions={yearOptions} />,
     },
   ]
 
