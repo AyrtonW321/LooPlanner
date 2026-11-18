@@ -99,6 +99,10 @@ export function computeAlerts({ plan, completed, currentTerm, resolve }: Params)
   return alerts.filter((a) => (seen.has(a.id) ? false : (seen.add(a.id), true)))
 }
 
+export function badgeLabel(count: number): string {
+  return count <= 0 ? "" : count > 9 ? "9+" : String(count)
+}
+
 export function useAlerts(): Alert[] {
   const { plan } = useDegreePlan()
   const { completed } = useCompleted()
