@@ -107,21 +107,21 @@ export async function getRating(displayCode: string): Promise<FlowRating | null>
 /** Hook for a single course's UW Flow rating. */
 export function useCourseRating(code: string | undefined) {
   const [rating, setRating] = useState<FlowRating | null>(null)
-  const [loading, setLoading] = useState(false)
+  // Last code whose request settled; loading is derived so no setState runs in the effect body.
+  const [settledCode, setSettledCode] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     if (!code) return
     let alive = true
-    setLoading(true)
     getRating(code)
       .then((r) => alive && setRating(r))
-      .finally(() => alive && setLoading(false))
+      .finally(() => alive && setSettledCode(code))
     return () => {
       alive = false
     }
   }, [code])
 
-  return { rating, loading }
+  return { rating, loading: !!code && settledCode !== code }
 }
 
 /** Hook for many ratings (e.g. a list of course cards). */

@@ -22,8 +22,12 @@ export default function CoursesPage() {
   const [subject, setSubject] = useState("")
   const [filter, setFilter] = useState("")
   const [courses, setCourses] = useState<Course[]>([])
-  const [loading, setLoading] = useState(false)
+  // Which term+subject the current `courses` belong to, and its load error.
+  const [coursesFor, setCoursesFor] = useState<{ key: string; error: string | null } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const coursesKey = term && subject ? `${term.termCode}:${subject}` : ""
+  const loading = !!coursesKey && coursesFor?.key !== coursesKey
+  const courseError = coursesFor?.key === coursesKey ? coursesFor.error : null
 
   const { entries } = useTimetable()
   const addedCodes = useMemo(
@@ -61,12 +65,16 @@ export default function CoursesPage() {
   useEffect(() => {
     if (!term || !subject) return
     let active = true
-    setLoading(true)
-    setError(null)
+    const key = `${term.termCode}:${subject}`
     listCoursesBySubject(term.termCode, subject)
-      .then((cs) => active && setCourses(cs))
-      .catch((e) => active && setError(e?.message ?? "Failed to load courses."))
-      .finally(() => active && setLoading(false))
+      .then((cs) => {
+        if (!active) return
+        setCourses(cs)
+        setCoursesFor({ key, error: null })
+      })
+      .catch((e) => {
+        if (active) setCoursesFor({ key, error: e?.message ?? "Failed to load courses." })
+      })
     return () => {
       active = false
     }
@@ -128,9 +136,9 @@ export default function CoursesPage() {
         </div>
       </div>
 
-      {error && (
+      {(error ?? courseError) && (
         <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-          {error}
+          {error ?? courseError}
         </div>
       )}
 
