@@ -25,8 +25,15 @@ configuration steps — without being asked.
 - `npm run test` — `vitest run` (all tests, single pass)
 - Single test file: `npx vitest run src/lib/alerts.test.ts`
 - `npm run doctor` — `react-doctor` diagnostics (lint/a11y/bundle/architecture)
+- `npm run emulators` + `npm run dev:emulator` — local Firebase emulators (`demo-uw-planner`, never touches prod); smoke-test steps and seeding in `docs/smoke-test.md`
 
 Tests live next to the module they cover (`foo.ts` / `foo.test.ts`) under `src/lib/`.
+
+### File layout and naming
+
+- `src/lib/` is grouped by domain: `data/` (Firestore slices), `catalog/` (UW API + cache), `prereq/` (parsing, requirements, record), `schedule/` (timetable, conflicts, ics, Quest import). `firebase`, `errors`, `ui`, `utils`, `alerts` and `advisor/` stay at the top level.
+- `.tsx` files are PascalCase, `.ts` files camelCase; `src/components/ui/` (shadcn) stays lowercase.
+- Big pages stay at their route path; pieces extracted from them live in a sibling folder named after the page (e.g. `pages/TimetablePage.tsx` + `pages/timetable/`).
 
 ## Architecture
 
@@ -34,25 +41,27 @@ React + TypeScript + Vite SPA (Tailwind v4, CSS-first config in `src/index.css`,
 
 ### Single-document data model (the load-bearing pattern)
 
-All per-user app state — profile, degree plan, timetable, completed courses/grades, co-op plan, saved schedules, locked terms — lives in **one Firestore document**, `users/{uid}`. `src/lib/userDoc.tsx` opens a single `onSnapshot` on that document and exposes it via a `UserDocProvider` context (`useUserDoc()`).
+All per-user app state — profile, degree plan, timetable, completed courses/grades, co-op plan, saved schedules, locked terms — lives in **one Firestore document**, `users/{uid}`. `src/lib/data/userDoc.tsx` opens a single `onSnapshot` on that document and exposes it via a `UserDocProvider` context (`useUserDoc()`).
 
 Every feature-specific hook (`useProfileMeta`, `useDegreePlan`, `useTimetable`, `useCompleted`, `useCoopPlan`, `useSchedules`, etc.) reads a slice of that same snapshot and writes back through `update()`, which merges into the one document. **Do not add a new `onSnapshot`/`getDoc` call for user data** — add a new slice/hook on top of `useUserDoc()` instead, or the app will regress to N redundant listeners.
 
 ### Course catalog layer
 
-- `src/lib/uwapi.ts` — thin client for the UW Open Data API v3 (terms, subjects, courses, schedules).
-- `src/lib/catalog.ts` — maps raw API responses into the app's domain types (`Course`/`Section`/`Meeting` from `src/lib/courses.ts`), and falls back to a small hardcoded `COURSES` mock set when no API key is configured (`USE_API` flag). This is the layer pages should import from, not `uwapi.ts` directly.
-- `src/lib/cache.ts` — generic localStorage TTL cache used to avoid re-hitting the UW API every session.
+- `src/lib/catalog/uwapi.ts` — thin client for the UW Open Data API v3 (terms, subjects, courses, schedules).
+- `src/lib/catalog/catalog.ts` — maps raw API responses into the app's domain types (`Course`/`Section`/`Meeting` from `src/lib/catalog/courses.ts`), and falls back to a small hardcoded `COURSES` mock set when no API key is configured (`USE_API` flag). This is the layer pages should import from, not `uwapi.ts` directly.
+- `src/lib/catalog/cache.ts` — generic localStorage TTL cache used to avoid re-hitting the UW API every session.
 
 ### Prerequisite system
 
-- `src/lib/prereqParser.ts` — parses UW's free-text requirement strings (e.g. "Prereq: CS 135 or CS 145; Antireq: ...") into structured `PrereqClause[]` (AND-of-OR groups).
-- `src/lib/requirements.ts` — hand-curated `PREREQS` overrides for courses where parsing isn't reliable, plus per-program requirement definitions used by the degree audit.
-- `src/lib/usePrereq.ts` — builds a term-wide prereq index once (forward prereqs + reverse "leads to" edges) and caches it in a module-level variable across renders.
-- `src/lib/record.ts` — derives passed/failed course sets from the combination of degree-plan course grades and standalone completed-course entries (a course can be both planned-with-a-grade and separately marked completed; this reconciles them).
-- `src/lib/alerts.ts` — pure `computeAlerts()` (tested directly) plus a `useAlerts()` hook wrapper, surfacing things like "missing grade" or "failed course needs a retake" as notifications. This split (pure function + thin hook) is the pattern to follow for any new derived-state logic that needs unit tests.
+- `src/lib/prereq/prereqParser.ts` — parses UW's free-text requirement strings (e.g. "Prereq: CS 135 or CS 145; Antireq: ...") into structured `PrereqClause[]` (AND-of-OR groups).
+- `src/lib/prereq/requirements.ts` — hand-curated `PREREQS` overrides for courses where parsing isn't reliable, plus per-program requirement definitions used by the degree audit.
+- `src/lib/prereq/usePrereq.ts` — builds a term-wide prereq index once (forward prereqs + reverse "leads to" edges) and caches it in a module-level variable across renders.
+- `src/lib/prereq/record.ts` — derives passed/failed course sets from the combination of degree-plan course grades and standalone completed-course entries (a course can be both planned-with-a-grade and separately marked completed; this reconciles them).
+- `src/lib/alerts.ts` — pure `computeAlerts()` (tested directly) plus a `useAlerts()` hook wrapper, surfacing things like "missing grade" or "failed course needs a retake" in the toolbar `NotificationBell`. This split (pure function + thin hook) is the pattern to follow for any new derived-state logic that needs unit tests.
 
-### AI Advisor (`src/lib/advisor/`, `src/pages/advisor.tsx`)
+### AI Advisor (`src/lib/advisor/`, `src/components/advisor/`)
+
+The advisor is a floating popup, not a page: `AdvisorLauncher` (bottom-right button + chat panel, full screen under 640px) is mounted by `MainPage`, and `useAdvisorPopup()` (from `AdvisorContext.ts`) opens it from anywhere under `/app`. `/app/advisor` just opens the popup and redirects to `/app`.
 
 Uses the **Firebase AI Logic client SDK** (`firebase/ai`) directly from the browser — there is no custom backend/Cloud Function proxy for this.
 
@@ -61,14 +70,14 @@ Uses the **Firebase AI Logic client SDK** (`firebase/ai`) directly from the brow
 
 ### Routing (`src/App.tsx`)
 
-All routes are `React.lazy`-loaded. Everything under `/app` is nested inside `MainPage` (layout: NavBar + AlertBar + `<Outlet>`); `/app/planner/*` has its own nested layout (`PlannerLayout`). Unknown routes redirect to `/`.
+All routes are `React.lazy`-loaded. Everything under `/app` is nested inside `MainPage` (layout: NavBar + `<Outlet>` + advisor launcher); `/app/planner/*` has its own nested layout (`PlannerLayout`). Unknown routes redirect to `/`.
 
 ### UI tokens
 
-`src/lib/ui.ts` centralizes shared className strings (`glassCard`, `glassInput`, `goldButton`, etc.) that reference the glassmorphism styles defined in `src/index.css` (`.glass`, `.glass-input`, `.btn-gold`, ...). Reuse these tokens rather than re-writing the glass/border/blur classes inline.
+`src/lib/ui.ts` centralizes shared className strings (`cardSurface`, `inputSurface`, `primaryButton`, `subtleButton`, heading/body text styles, etc.) that reference the theme tokens and the `.glass` surface defined in `src/index.css`. Light/dark colours are CSS variables in `:root` / `.dark` there (gold for text is `--brand`, bright gold fills are `--primary`). Reuse these tokens rather than re-writing the glass/border/blur classes inline.
 
 ## Execution Rules
-- NEVER spin up subagents, background agents, or parallel sub-tasks.
-- Perform all edits sequentially within the main thread.
+- Parallel workers are allowed (main thread, Sonnet/Haiku subagents, Codex), but each owns a disjoint list of files for the phase; no two workers edit the same file.
+- Workers never run git checkout/switch/stash/reset/add/commit/push. Only the main thread commits, after the gate (`npm run build`, `npm run test`, `npm run lint`, emulator smoke test) passes.
 - Keep terminal/build command output clean: run `tsc -b` or `vitest` only when necessary or explicitly requested.
 - Scope changes to specific components/pages rather than whole-repo refactors in a single prompt.
