@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { getTermInfo, listAllCourses } from "./catalog"
+import { getTermInfo, listAllCourses } from "../catalog/catalog"
 import { PREREQS, getLeadsTo as handLeadsTo, type PrereqClause } from "./requirements"
 import { parsePrereqClauses } from "./prereqParser"
 

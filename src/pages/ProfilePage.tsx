@@ -9,14 +9,14 @@ import { doc, setDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import SelectMenu from "../components/SelectMenu"
 import { errorCode, errorMessage } from "../lib/errors"
-import { ALL_TERM_IDS } from "../lib/degreePlan"
+import { ALL_TERM_IDS } from "../lib/data/degreePlan"
 import {
   EMPTY_META,
   PROGRAMS_BY_FACULTY,
   useProfileMeta,
   type GradTerm,
   type ProfileMeta,
-} from "../lib/profile"
+} from "../lib/data/profile"
 import { cardSurface, heading, headingSm, inputSurface, primaryButton, subtleButton, labelText } from "../lib/ui"
 
 const DEFAULT_AVATAR = "/default.jpg"

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react"
-import { useUserDoc } from "./userDoc"
-import type { Meeting, SectionType } from "./courses"
+import { useUserDoc } from "../data/userDoc"
+import type { Meeting, SectionType } from "../catalog/courses"
 
 /**
  * A saved section, denormalized so the timetable can render without re-fetching

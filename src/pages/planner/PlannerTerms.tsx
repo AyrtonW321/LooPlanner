@@ -2,18 +2,18 @@ import { Fragment, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import CourseSearch from "../../components/CourseSearch"
 import LeadsToPopover from "../../components/LeadsToPopover"
-import { completedTerms, fmtUnits, useDegreePlan } from "../../lib/degreePlan"
-import { useCoopPlan, type CoopSlot } from "../../lib/coop"
-import { isFailing } from "../../lib/completed"
-import { useAcademicRecord } from "../../lib/record"
-import { useProfileMeta } from "../../lib/profile"
+import { completedTerms, fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
+import { useCoopPlan, type CoopSlot } from "../../lib/data/coop"
+import { isFailing } from "../../lib/data/completed"
+import { useAcademicRecord } from "../../lib/prereq/record"
+import { useProfileMeta } from "../../lib/data/profile"
 import {
   estimateCredit,
   getProgramRequirements,
   statusForClauses,
   type PrereqStatus,
-} from "../../lib/requirements"
-import { usePrereqIndex } from "../../lib/usePrereq"
+} from "../../lib/prereq/requirements"
+import { usePrereqIndex } from "../../lib/prereq/usePrereq"
 import { cardSurface } from "../../lib/ui"
 import RequirementsAside from "./RequirementsAside"
 

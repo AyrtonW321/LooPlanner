@@ -1,7 +1,7 @@
 import { Outlet, Navigate } from "react-router-dom"
-import NavBar from "../components/navbar"
+import NavBar from "../components/NavBar"
 import AlertBar from "../components/AlertBar"
-import { useProfileMeta } from "../lib/profile"
+import { useProfileMeta } from "../lib/data/profile"
 import { pageContainer } from "../lib/ui"
 
 export default function MainPage() {

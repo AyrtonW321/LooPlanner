@@ -1,4 +1,4 @@
-import type { FlowRating } from "../lib/uwflow"
+import type { FlowRating } from "../lib/catalog/uwflow"
 import { cardSurface } from "../lib/ui"
 
 const pct = (v: number | null) => (v == null ? "—" : `${Math.round(v * 100)}%`)

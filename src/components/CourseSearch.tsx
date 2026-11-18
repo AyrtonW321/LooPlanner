@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { getTermInfo, listAllCourses } from "../lib/catalog"
-import type { Course } from "../lib/courses"
+import { getTermInfo, listAllCourses } from "../lib/catalog/catalog"
+import type { Course } from "../lib/catalog/courses"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "./ui/command"
 

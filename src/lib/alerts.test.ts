@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { computeAlerts } from "./alerts"
-import type { DegreePlan } from "./degreePlan"
-import type { CompletedCourse } from "./completed"
-import type { PrereqClause } from "./requirements"
+import type { DegreePlan } from "./data/degreePlan"
+import type { CompletedCourse } from "./data/completed"
+import type { PrereqClause } from "./prereq/requirements"
 
 const c = (code: string) => ({ code, name: code })
 const noPrereqs = () => [] as PrereqClause[]

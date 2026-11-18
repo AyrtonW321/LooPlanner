@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { deriveRecord } from "./record"
-import type { DegreePlan } from "./degreePlan"
+import type { DegreePlan } from "../data/degreePlan"
 
 describe("deriveRecord", () => {
   it("treats occurrences independently — a pass anywhere counts", () => {

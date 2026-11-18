@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { matchSections, parseQuestDays, parseQuestSchedule } from "./questImport"
-import type { Section } from "./courses"
+import type { Section } from "../catalog/courses"
 
 describe("parseQuestDays", () => {
   it("parses compact day clusters", () => {

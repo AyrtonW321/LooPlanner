@@ -6,10 +6,10 @@ import {
   listCoursesBySubject,
   listSubjects,
   USE_API,
-} from "../lib/catalog"
-import type { Course } from "../lib/courses"
-import { useTimetable } from "../lib/timetable"
-import { useCourseRatings } from "../lib/uwflow"
+} from "../lib/catalog/catalog"
+import type { Course } from "../lib/catalog/courses"
+import { useTimetable } from "../lib/schedule/timetable"
+import { useCourseRatings } from "../lib/catalog/uwflow"
 import { RatingBadges } from "../components/CourseRating"
 import { cardSurface, headingSm, inputSurface } from "../lib/ui"
 

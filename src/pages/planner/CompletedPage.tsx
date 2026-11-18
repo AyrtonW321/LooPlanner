@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import CourseSearch from "../../components/CourseSearch"
-import { completedTerms } from "../../lib/degreePlan"
-import { useDegreePlan } from "../../lib/degreePlan"
-import { useProfileMeta } from "../../lib/profile"
-import { isFailing, parseTranscript, useCompleted, type CompletedCourse } from "../../lib/completed"
+import { completedTerms } from "../../lib/data/degreePlan"
+import { useDegreePlan } from "../../lib/data/degreePlan"
+import { useProfileMeta } from "../../lib/data/profile"
+import { isFailing, parseTranscript, useCompleted, type CompletedCourse } from "../../lib/data/completed"
 import { cardSurface, inputSurface, primaryButton, subtleButton } from "../../lib/ui"
 
 function GradeBadge({ grade }: { grade: number | null | undefined }) {

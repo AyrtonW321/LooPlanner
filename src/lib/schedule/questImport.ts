@@ -1,4 +1,4 @@
-import type { DayIndex, Meeting, Section } from "./courses"
+import type { DayIndex, Meeting, Section } from "../catalog/courses"
 
 /**
  * Parse a pasted UW Quest "Class Schedule" into meeting blocks, then match

@@ -1,6 +1,6 @@
 import { useMemo } from "react"
-import { PASS_THRESHOLD, useCompleted, type CompletedCourse } from "./completed"
-import { useDegreePlan, type DegreePlan } from "./degreePlan"
+import { PASS_THRESHOLD, useCompleted, type CompletedCourse } from "../data/completed"
+import { useDegreePlan, type DegreePlan } from "../data/degreePlan"
 
 export type AcademicRecord = {
   /** Codes passed in at least one occurrence (a pass anywhere counts). */

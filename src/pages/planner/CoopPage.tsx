@@ -1,6 +1,6 @@
 import { useState } from "react"
 import CourseSearch from "../../components/CourseSearch"
-import { COOP_SEQUENCES, useCoopPlan } from "../../lib/coop"
+import { COOP_SEQUENCES, useCoopPlan } from "../../lib/data/coop"
 import { cardSurface, inputSurface, subtleButton } from "../../lib/ui"
 
 export default function CoopPage() {

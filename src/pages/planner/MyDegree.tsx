@@ -1,15 +1,15 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
-import { useProfileMeta } from "../../lib/profile"
-import { fmtUnits, useDegreePlan } from "../../lib/degreePlan"
-import { useAcademicRecord } from "../../lib/record"
+import { useProfileMeta } from "../../lib/data/profile"
+import { fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
+import { useAcademicRecord } from "../../lib/prereq/record"
 import {
   BMATH_DEGREE_LEVEL,
   estimateCredit,
   getProgramRequirements,
   isMathCourse,
   type ReqGroup,
-} from "../../lib/requirements"
+} from "../../lib/prereq/requirements"
 import { cardSurface } from "../../lib/ui"
 
 function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {

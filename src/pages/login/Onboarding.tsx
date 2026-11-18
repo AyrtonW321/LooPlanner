@@ -9,10 +9,10 @@ import {
   useProfileMeta,
   type GradTerm,
   type ProfileMeta,
-} from "../../lib/profile"
-import { COOP_SEQUENCES, defaultSequenceId } from "../../lib/coop"
-import { useUserDoc } from "../../lib/userDoc"
-import { ALL_TERM_IDS } from "../../lib/degreePlan"
+} from "../../lib/data/profile"
+import { COOP_SEQUENCES, defaultSequenceId } from "../../lib/data/coop"
+import { useUserDoc } from "../../lib/data/userDoc"
+import { ALL_TERM_IDS } from "../../lib/data/degreePlan"
 import { errorMessage } from "../../lib/errors"
 import { cardSurface, eyebrow, headingSm, primaryButton, subtleButton } from "../../lib/ui"
 

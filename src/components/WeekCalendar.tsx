@@ -1,6 +1,6 @@
 import { useMemo } from "react"
-import { DAY_LABELS, formatTime } from "../lib/courses"
-import type { TimetableEntry } from "../lib/timetable"
+import { DAY_LABELS, formatTime } from "../lib/catalog/courses"
+import type { TimetableEntry } from "../lib/schedule/timetable"
 
 const START = 8 * 60 // 8:00am
 const END = 21 * 60 // 9:00pm

@@ -1,14 +1,14 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
-import { useProfileMeta } from "../../lib/profile"
-import { fmtUnits, useDegreePlan } from "../../lib/degreePlan"
-import { useCoopPlan } from "../../lib/coop"
-import { useAcademicRecord } from "../../lib/record"
+import { useProfileMeta } from "../../lib/data/profile"
+import { fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
+import { useCoopPlan } from "../../lib/data/coop"
+import { useAcademicRecord } from "../../lib/prereq/record"
 import {
   estimateCredit,
   getProgramRequirements,
   isMathCourse,
-} from "../../lib/requirements"
+} from "../../lib/prereq/requirements"
 import { cardSurface } from "../../lib/ui"
 
 function MiniBar({ value, max, label }: { value: number; max: number; label: string }) {

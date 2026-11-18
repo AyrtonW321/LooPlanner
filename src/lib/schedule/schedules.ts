@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react"
-import { useUserDoc } from "./userDoc"
+import { useUserDoc } from "../data/userDoc"
 import type { TimetableEntry } from "./timetable"
 
 /** A named snapshot of a term's timetable, for saving and comparing variants. */

@@ -1,4 +1,4 @@
-import type { Meeting, Section } from "./courses"
+import type { Meeting, Section } from "../catalog/courses"
 import type { TimetableEntry } from "./timetable"
 
 /** Two meetings clash if they're on the same day and their times overlap. */

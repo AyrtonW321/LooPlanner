@@ -5,22 +5,22 @@ import ThemeToggle from "./components/ThemeToggle"
 
 // Route-level code splitting keeps the initial bundle small; each page loads
 // on demand behind the Suspense fallback below.
-const HomePage = lazy(() => import("./pages/homepage"))
-const Login = lazy(() => import("./pages/login/login"))
-const Register = lazy(() => import("./pages/login/register"))
-const Onboarding = lazy(() => import("./pages/login/onboarding"))
-const MainPage = lazy(() => import("./pages/mainpage"))
-const Dashboard = lazy(() => import("./pages/dashboard"))
-const ProfilePage = lazy(() => import("./pages/profilepage"))
-const TimetablePage = lazy(() => import("./pages/timetable"))
-const CoursesPage = lazy(() => import("./pages/courses"))
-const CourseInfoPage = lazy(() => import("./pages/courseinfo"))
-const AdvisorPage = lazy(() => import("./pages/advisor"))
+const HomePage = lazy(() => import("./pages/HomePage"))
+const Login = lazy(() => import("./pages/login/Login"))
+const Register = lazy(() => import("./pages/login/Register"))
+const Onboarding = lazy(() => import("./pages/login/Onboarding"))
+const MainPage = lazy(() => import("./pages/MainPage"))
+const Dashboard = lazy(() => import("./pages/Dashboard"))
+const ProfilePage = lazy(() => import("./pages/ProfilePage"))
+const TimetablePage = lazy(() => import("./pages/TimetablePage"))
+const CoursesPage = lazy(() => import("./pages/CoursesPage"))
+const CourseInfoPage = lazy(() => import("./pages/CourseInfoPage"))
+const AdvisorPage = lazy(() => import("./pages/AdvisorPage"))
 const PlannerLayout = lazy(() => import("./pages/planner/PlannerLayout"))
-const PlannerTerms = lazy(() => import("./pages/planner/terms"))
-const MyDegree = lazy(() => import("./pages/planner/mydegree"))
-const CompletedPage = lazy(() => import("./pages/planner/completed"))
-const CoopPage = lazy(() => import("./pages/planner/coop"))
+const PlannerTerms = lazy(() => import("./pages/planner/PlannerTerms"))
+const MyDegree = lazy(() => import("./pages/planner/MyDegree"))
+const CompletedPage = lazy(() => import("./pages/planner/CompletedPage"))
+const CoopPage = lazy(() => import("./pages/planner/CoopPage"))
 
 function PageFallback() {
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { PREREQS } from "../lib/requirements"
+import { PREREQS } from "../lib/prereq/requirements"
 
 interface Node {
   code: string

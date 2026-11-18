@@ -1,9 +1,9 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
-import { useProfileMeta } from "../lib/profile"
-import { useTimetable } from "../lib/timetable"
-import { ALL_TERM_IDS, termProgressPct } from "../lib/degreePlan"
-import { getSequence, useCoopPlan } from "../lib/coop"
+import { useProfileMeta } from "../lib/data/profile"
+import { useTimetable } from "../lib/schedule/timetable"
+import { ALL_TERM_IDS, termProgressPct } from "../lib/data/degreePlan"
+import { getSequence, useCoopPlan } from "../lib/data/coop"
 import { cardSurface, headingSm, primaryButton } from "../lib/ui"
 
 function greeting() {

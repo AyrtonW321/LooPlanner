@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { conflictFreeCombos, findConflicts, meetingsOverlap } from "./conflicts"
 import type { TimetableEntry } from "./timetable"
-import type { DayIndex, Section } from "./courses"
+import type { DayIndex, Section } from "../catalog/courses"
 
 const entry = (sectionId: string, code: string, day: DayIndex, start: number, end: number): TimetableEntry => ({
   sectionId,

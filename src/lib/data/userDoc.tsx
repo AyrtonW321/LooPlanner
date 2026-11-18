@@ -9,7 +9,7 @@ import {
 } from "react"
 import { doc, onSnapshot, setDoc, type DocumentData } from "firebase/firestore"
 import { onAuthStateChanged, type User } from "firebase/auth"
-import { auth, db } from "./firebase"
+import { auth, db } from "../firebase"
 
 /**
  * Single source of truth for the signed-in user's Firestore document.
