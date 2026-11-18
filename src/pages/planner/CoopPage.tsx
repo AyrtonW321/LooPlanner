@@ -80,14 +80,14 @@ export default function CoopPage() {
         <p className="mb-3 text-xs text-ash">Drag terms to reorder your sequence, or use the arrows.</p>
 
         <div className="flex flex-wrap gap-2">
-          {slots.map((slot, i) => (
+          {slots.map((slot, slotIndex) => (
             <div
               key={slot.id}
               draggable
               onDragStart={(e) => {
-                setDragIndex(i)
+                setDragIndex(slotIndex)
                 e.dataTransfer.effectAllowed = "move"
-                e.dataTransfer.setData("text/plain", String(i))
+                e.dataTransfer.setData("text/plain", String(slotIndex))
               }}
               onDragOver={(e) => {
                 e.preventDefault()
@@ -95,26 +95,26 @@ export default function CoopPage() {
               }}
               onDrop={(e) => {
                 e.preventDefault()
-                if (dragIndex !== null) reorderSlots(dragIndex, i)
+                if (dragIndex !== null) reorderSlots(dragIndex, slotIndex)
                 setDragIndex(null)
               }}
               onDragEnd={() => setDragIndex(null)}
               className={`group flex cursor-grab items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium active:cursor-grabbing ${slotStyle(
                 slot.type
-              )} ${dragIndex === i ? "opacity-50" : ""}`}
+              )} ${dragIndex === slotIndex ? "opacity-50" : ""}`}
             >
               <span>{slot.label}</span>
               <button
-                onClick={() => reorderSlots(i, i - 1)}
-                disabled={i === 0}
+                onClick={() => reorderSlots(slotIndex, slotIndex - 1)}
+                disabled={slotIndex === 0}
                 className="text-fog transition hover:text-bone disabled:opacity-20 disabled:hover:text-fog"
                 aria-label={`Move ${slot.label} earlier`}
               >
                 ◀
               </button>
               <button
-                onClick={() => reorderSlots(i, i + 1)}
-                disabled={i === slots.length - 1}
+                onClick={() => reorderSlots(slotIndex, slotIndex + 1)}
+                disabled={slotIndex === slots.length - 1}
                 className="text-fog transition hover:text-bone disabled:opacity-20 disabled:hover:text-fog"
                 aria-label={`Move ${slot.label} later`}
               >
@@ -153,17 +153,17 @@ export default function CoopPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="font-mono text-sm font-bold text-sky-300">{slot.label}</span>
                   <div className="flex gap-2">
-                    {(["employed", "unemployed"] as const).map((st) => (
+                    {(["employed", "unemployed"] as const).map((status) => (
                       <button
-                        key={st}
-                        onClick={() => setWork(slot.id, { ...record, status: st })}
+                        key={status}
+                        onClick={() => setWork(slot.id, { ...record, status })}
                         className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition ${
-                          record.status === st
+                          record.status === status
                             ? "border-gold/60 bg-gold/10 text-gold"
                             : "border-border bg-muted text-fog hover:bg-muted"
                         }`}
                       >
-                        {st}
+                        {status}
                       </button>
                     ))}
                   </div>
@@ -185,14 +185,14 @@ export default function CoopPage() {
                   </p>
                   {online.length > 0 && (
                     <ul className="mb-2 divide-y divide-border">
-                      {online.map((crs) => (
-                        <li key={crs.code} className="flex items-center gap-2 py-1.5">
-                          <span className="font-mono text-xs font-bold text-gold">{crs.code}</span>
-                          <span className="truncate text-xs text-fog">{crs.name}</span>
+                      {online.map((course) => (
+                        <li key={course.code} className="flex items-center gap-2 py-1.5">
+                          <span className="font-mono text-xs font-bold text-gold">{course.code}</span>
+                          <span className="truncate text-xs text-fog">{course.name}</span>
                           <button
-                            onClick={() => removeOnlineCourse(slot.id, crs.code)}
+                            onClick={() => removeOnlineCourse(slot.id, course.code)}
                             className="ml-auto text-xs text-ash transition hover:text-red-400"
-                            aria-label={`Remove ${crs.code}`}
+                            aria-label={`Remove ${course.code}`}
                           >
                             ✕
                           </button>
@@ -202,7 +202,7 @@ export default function CoopPage() {
                   )}
                   <CourseSearch
                     placeholder="Add an online course…"
-                    onPick={(crs) => addOnlineCourse(slot.id, crs)}
+                    onPick={(course) => addOnlineCourse(slot.id, course)}
                   />
                 </div>
               </div>

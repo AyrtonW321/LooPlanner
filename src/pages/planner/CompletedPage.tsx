@@ -24,16 +24,19 @@ export default function CompletedPage() {
   const { meta } = useProfileMeta()
   const { completed, loading, add, remove, addMany } = useCompleted()
 
-  const [raw, setRaw] = useState("")
-  const [parsed, setParsed] = useState<CompletedCourse[] | null>(null)
+  const [transcriptText, setTranscriptText] = useState("")
+  const [parsedCourses, setParsedCourses] = useState<CompletedCourse[] | null>(null)
   const [showImport, setShowImport] = useState(false)
 
-  const done = useMemo(() => completedTerms(meta?.currentTerm), [meta?.currentTerm])
-  const plannedInDone = useMemo(
-    () => new Set(done.flatMap((t) => (plan[t] ?? []).map((c) => c.code))),
-    [done, plan]
+  const completedTermIds = useMemo(() => completedTerms(meta?.currentTerm), [meta?.currentTerm])
+  const plannedInCompletedTerms = useMemo(
+    () => new Set(completedTermIds.flatMap((term) => (plan[term] ?? []).map((course) => course.code))),
+    [completedTermIds, plan]
   )
-  const others = useMemo(() => completed.filter((c) => !plannedInDone.has(c.code)), [completed, plannedInDone])
+  const otherCompletedCourses = useMemo(
+    () => completed.filter((course) => !plannedInCompletedTerms.has(course.code)),
+    [completed, plannedInCompletedTerms]
+  )
 
   if (loading) {
     return (
@@ -96,40 +99,40 @@ export default function CompletedPage() {
           </p>
           <textarea
             aria-label="Pasted transcript text"
-            value={raw}
-            onChange={(e) => setRaw(e.target.value)}
+        value={transcriptText}
+        onChange={(event) => setTranscriptText(event.target.value)}
             rows={5}
             placeholder="MATH 135  Algebra for Honours Mathematics  0.50  0.50  92 …"
             className={`${inputSurface} font-mono`}
           />
           <div className="flex gap-2">
-            <button onClick={() => setParsed(parseTranscript(raw))} disabled={!raw.trim()} className={`${subtleButton} px-4 py-2 text-sm font-medium`}>
+            <button onClick={() => setParsedCourses(parseTranscript(transcriptText))} disabled={!transcriptText.trim()} className={`${subtleButton} px-4 py-2 text-sm font-medium`}>
               Parse
             </button>
-            {parsed && parsed.length > 0 && (
+            {parsedCourses && parsedCourses.length > 0 && (
               <button
                 onClick={() => {
-                  addMany(parsed)
-                  setParsed(null)
-                  setRaw("")
+                  addMany(parsedCourses)
+                  setParsedCourses(null)
+                  setTranscriptText("")
                   setShowImport(false)
                 }}
                 className={`${primaryButton} px-4 py-2 text-sm`}
               >
-                Import {parsed.length} course{parsed.length === 1 ? "" : "s"}
+                Import {parsedCourses.length} course{parsedCourses.length === 1 ? "" : "s"}
               </button>
             )}
           </div>
-          {parsed && (
+          {parsedCourses && (
             <div className="rounded-lg border border-border bg-muted p-3">
-              {parsed.length === 0 ? (
+              {parsedCourses.length === 0 ? (
                 <p className="text-sm text-fog">No courses detected.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {parsed.map((c) => (
-                    <span key={c.code} className="rounded-full border border-border bg-muted px-2.5 py-1 text-xs">
-                      <span className="font-mono font-bold text-gold">{c.code}</span>
-                      <span className="ml-1.5 text-fog">{c.grade ?? "CR"}</span>
+                  {parsedCourses.map((course) => (
+                    <span key={course.code} className="rounded-full border border-border bg-muted px-2.5 py-1 text-xs">
+                      <span className="font-mono font-bold text-gold">{course.code}</span>
+                      <span className="ml-1.5 text-fog">{course.grade ?? "CR"}</span>
                     </span>
                   ))}
                 </div>
@@ -146,13 +149,13 @@ export default function CompletedPage() {
           <Link to="/app/profile" className="text-gold hover:text-gold">your profile</Link>{" "}
           so we know which terms you've completed.
         </div>
-      ) : done.length === 0 ? (
+      ) : completedTermIds.length === 0 ? (
         <div className={`${cardSurface} p-6 text-sm text-fog`}>
           You're in your first term — no completed terms yet.
         </div>
       ) : (
         <div className="space-y-4">
-          {done.map((term) => {
+          {completedTermIds.map((term) => {
             const courses = plan[term] ?? []
             return (
               <div key={term} className={`${cardSurface} p-5`}>
@@ -184,27 +187,27 @@ export default function CompletedPage() {
         <div className="mb-3">
           <CourseSearch placeholder="Add a completed course…" onPick={(c) => add({ code: c.code, name: c.name, grade: null })} />
         </div>
-        {others.length === 0 ? (
+          {otherCompletedCourses.length === 0 ? (
           <p className="text-sm text-fog">Nothing here.</p>
         ) : (
           <ul className="divide-y divide-border">
-            {others.map((c) => (
-              <li key={c.code} className="flex items-center gap-3 py-2.5">
-                <span className="font-mono text-sm font-bold text-gold">{c.code}</span>
-                <span className="min-w-0 flex-1 truncate text-sm text-fog">{c.name ?? ""}</span>
-                <GradeBadge grade={c.grade} />
+            {otherCompletedCourses.map((course) => (
+              <li key={course.code} className="flex items-center gap-3 py-2.5">
+                <span className="font-mono text-sm font-bold text-gold">{course.code}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-fog">{course.name ?? ""}</span>
+                <GradeBadge grade={course.grade} />
                 <input
                   type="number"
                   min={0}
                   max={100}
-                  value={typeof c.grade === "number" ? c.grade : ""}
-                  onChange={(e) => setCompletedGrade(c.code, c.name, e.target.value)}
+                  value={typeof course.grade === "number" ? course.grade : ""}
+                  onChange={(event) => setCompletedGrade(course.code, course.name, event.target.value)}
                   placeholder="—"
                   className={gradeCls}
                   title="Final grade (%)"
-                  aria-label={`Final grade for ${c.code} (%)`}
+                  aria-label={`Final grade for ${course.code} (%)`}
                 />
-                <button onClick={() => remove(c.code)} className="flex-shrink-0 text-xs text-ash transition hover:text-red-400" aria-label={`Remove ${c.code}`}>✕</button>
+                <button onClick={() => remove(course.code)} className="flex-shrink-0 text-xs text-ash transition hover:text-red-400" aria-label={`Remove ${course.code}`}>✕</button>
               </li>
             ))}
           </ul>

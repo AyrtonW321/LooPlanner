@@ -49,14 +49,14 @@ export default function Dashboard() {
   // Unique courses currently on the timetable.
   const timetableCourses = useMemo(() => {
     const seen = new Map<string, string>()
-    for (const e of entries) if (!seen.has(e.code)) seen.set(e.code, e.title)
+    for (const entry of entries) if (!seen.has(entry.code)) seen.set(entry.code, entry.title)
     return [...seen.entries()].map(([code, title]) => ({ code, title }))
   }, [entries])
 
   // Degree progress is driven by the student's current term (index / 8).
   const currentTerm = meta?.currentTerm || ""
   const termIndex = currentTerm ? ALL_TERM_IDS.indexOf(currentTerm) : -1
-  const pct = termProgressPct(currentTerm)
+  const progressPercent = termProgressPct(currentTerm)
   const termsDone = termIndex >= 0 ? termIndex : 0
   const termsLeft = termIndex >= 0 ? ALL_TERM_IDS.length - termIndex : ALL_TERM_IDS.length
 
@@ -89,12 +89,12 @@ export default function Dashboard() {
         <Card className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-medium text-bone">Degree Progress</h2>
-            <span className="text-xs text-fog">{pct}%</span>
+            <span className="text-xs text-fog">{progressPercent}%</span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-gold transition-all duration-700"
-              style={{ width: `${pct}%` }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
@@ -192,11 +192,11 @@ export default function Dashboard() {
             </p>
           ) : (
             <ul className="divide-y divide-border">
-              {timetableCourses.map((c) => (
-                <li key={c.code} className="flex items-center gap-3 py-2.5">
+              {timetableCourses.map((course) => (
+                <li key={course.code} className="flex items-center gap-3 py-2.5">
                   <span className="h-2 w-2 flex-shrink-0 rounded-full bg-gold" />
-                  <span className="font-mono text-sm font-medium text-bone">{c.code}</span>
-                  <span className="truncate text-sm text-fog">{c.title}</span>
+                  <span className="font-mono text-sm font-medium text-bone">{course.code}</span>
+                  <span className="truncate text-sm text-fog">{course.title}</span>
                 </li>
               ))}
             </ul>

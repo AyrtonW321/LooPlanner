@@ -87,19 +87,19 @@ export default function MyDegree() {
   const have = useMemo(() => {
     const set = new Set<string>(passedCodes)
     for (const list of Object.values(plan))
-      for (const c of list) if (!failedCodes.has(c.code)) set.add(c.code)
+      for (const course of list) if (!failedCodes.has(course.code)) set.add(course.code)
     return set
   }, [plan, passedCodes, failedCodes])
 
   const { mathUnits, nonMathUnits } = useMemo(() => {
-    let m = 0
-    let nm = 0
+    let mathCreditUnits = 0
+    let nonMathCreditUnits = 0
     for (const code of have) {
-      const u = estimateCredit(code)
-      if (isMathCourse(code)) m += u
-      else nm += u
+      const creditUnits = estimateCredit(code)
+      if (isMathCourse(code)) mathCreditUnits += creditUnits
+      else nonMathCreditUnits += creditUnits
     }
-    return { mathUnits: m, nonMathUnits: nm }
+    return { mathUnits: mathCreditUnits, nonMathUnits: nonMathCreditUnits }
   }, [have])
 
   const req = getProgramRequirements(meta?.program)
