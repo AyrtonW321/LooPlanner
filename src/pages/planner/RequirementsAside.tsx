@@ -1,14 +1,14 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
-import { useProfileMeta } from "../../lib/profile"
-import { fmtUnits, useDegreePlan } from "../../lib/degreePlan"
-import { useCoopPlan } from "../../lib/coop"
-import { useAcademicRecord } from "../../lib/record"
+import { useProfileMeta } from "../../lib/data/profile"
+import { fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
+import { useCoopPlan } from "../../lib/data/coop"
+import { useAcademicRecord } from "../../lib/prereq/record"
 import {
   estimateCredit,
   getProgramRequirements,
   isMathCourse,
-} from "../../lib/requirements"
+} from "../../lib/prereq/requirements"
 import { cardSurface } from "../../lib/ui"
 
 function MiniBar({ value, max, label }: { value: number; max: number; label: string }) {
@@ -16,14 +16,14 @@ function MiniBar({ value, max, label }: { value: number; max: number; label: str
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-[11px]">
-        <span className="text-zinc-400">{label}</span>
-        <span className="text-zinc-600">
+        <span className="text-fog">{label}</span>
+        <span className="text-ash">
           {fmtUnits(value)}/{fmtUnits(max)}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-gold"
+          className="h-full rounded-full bg-primary"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -66,9 +66,9 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
     <aside className="space-y-4">
       <div className={`${cardSurface} space-y-3 p-4`}>
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">My Degree</h2>
+          <h2 className="text-sm font-semibold text-bone">My Degree</h2>
           <div className="flex items-center gap-2">
-            <Link to="/app/planner/degree" className="text-[11px] text-yellow-400 hover:text-yellow-300">
+            <Link to="/app/planner/degree" className="text-[11px] text-gold hover:text-gold">
               Details
             </Link>
             {onCollapse && (
@@ -76,7 +76,7 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
                 onClick={onCollapse}
                 title="Minimize"
                 aria-label="Minimize"
-                className="rounded border border-white/[0.08] px-1.5 text-xs text-zinc-400 transition hover:text-white"
+                className="rounded border border-border px-1.5 text-xs text-fog transition hover:text-bone"
               >
                 ✕
               </button>
@@ -89,14 +89,14 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
       </div>
 
       <div className={`${cardSurface} p-4`}>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-fog">
           Required
         </h3>
         <ul className="space-y-1.5">
           {req.groups.map((g, i) => {
             if (g.kind === "choose") {
               return (
-                <li key={i} className="text-[11px] text-zinc-500">
+                <li key={i} className="text-[11px] text-fog">
                   • {g.label}
                 </li>
               )
@@ -107,8 +107,8 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
                 : g.courses.some((c) => have.has(c.code))
             return (
               <li key={i} className="flex items-start gap-2 text-[11px]">
-                <span className={done ? "text-green-400" : "text-zinc-600"}>{done ? "✓" : "○"}</span>
-                <span className="text-zinc-400">
+                <span className={done ? "text-green-400" : "text-ash"}>{done ? "✓" : "○"}</span>
+                <span className="text-fog">
                   {g.courses.map((c) => c.code).join(g.kind === "all" ? " + " : " / ")}
                 </span>
               </li>

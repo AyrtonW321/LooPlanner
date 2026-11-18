@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { computeAlerts } from "./alerts"
-import type { DegreePlan } from "./degreePlan"
-import type { CompletedCourse } from "./completed"
-import type { PrereqClause } from "./requirements"
+import { badgeLabel, computeAlerts } from "./alerts"
+import type { DegreePlan } from "./data/degreePlan"
+import type { CompletedCourse } from "./data/completed"
+import type { PrereqClause } from "./prereq/requirements"
 
 const c = (code: string) => ({ code, name: code })
 const noPrereqs = () => [] as PrereqClause[]
@@ -42,5 +42,14 @@ describe("computeAlerts", () => {
       code === "MATH 235" ? [[{ code: "MATH 136", minGrade: 60 }]] : []
     const alerts = computeAlerts({ plan, completed, currentTerm: "2A", resolve })
     expect(alerts.some((a) => a.kind === "prereq-grade" && a.detail.includes("≥ 60%"))).toBe(true)
+  })
+})
+
+describe("badgeLabel", () => {
+  it("formats the notification count", () => {
+    expect(badgeLabel(0)).toBe("")
+    expect(badgeLabel(1)).toBe("1")
+    expect(badgeLabel(9)).toBe("9")
+    expect(badgeLabel(12)).toBe("9+")
   })
 })

@@ -1,0 +1,48 @@
+import { useMemo, useState } from "react"
+import { Outlet, Navigate } from "react-router-dom"
+import NavBar from "../components/NavBar"
+import AdvisorLauncher from "../components/advisor/AdvisorLauncher"
+import { AdvisorContext } from "../components/advisor/AdvisorContext"
+import { useProfileMeta } from "../lib/data/profile"
+import { pageContainer } from "../lib/ui"
+
+export default function MainPage() {
+  const { user, loading, complete } = useProfileMeta()
+  const [advisorOpen, setAdvisorOpen] = useState(false)
+  const advisor = useMemo(() => ({ open: advisorOpen, setOpen: setAdvisorOpen }), [advisorOpen])
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-void text-ash">
+        <div className="flex items-center gap-3">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
+          <span className="text-sm">Loading…</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  // First-run users (or anyone who never finished setup) must onboard first.
+  if (!complete) {
+    return <Navigate to="/onboarding" replace />
+  }
+
+  return (
+    <AdvisorContext.Provider value={advisor}>
+      <div className="workspace-shell min-h-screen bg-void">
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <NavBar user={user} />
+        <div className="workspace-body">
+          <main id="main-content" className={`${pageContainer} workspace-content relative flex-1 py-8 text-bone`}>
+            <Outlet />
+          </main>
+        </div>
+        <AdvisorLauncher />
+      </div>
+    </AdvisorContext.Provider>
+  )
+}

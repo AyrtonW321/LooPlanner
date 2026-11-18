@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-uw-planner",
+    "dev:emulator": "vite --mode emulator"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

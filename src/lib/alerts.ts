@@ -1,10 +1,10 @@
 import { useMemo } from "react"
-import { ALL_TERM_IDS, completedTerms, useDegreePlan, type DegreePlan } from "./degreePlan"
-import { useCompleted, type CompletedCourse } from "./completed"
-import { deriveRecord } from "./record"
-import { useProfileMeta } from "./profile"
-import { usePrereqIndex } from "./usePrereq"
-import type { PrereqClause } from "./requirements"
+import { ALL_TERM_IDS, completedTerms, useDegreePlan, type DegreePlan } from "./data/degreePlan"
+import { useCompleted, type CompletedCourse } from "./data/completed"
+import { deriveRecord } from "./prereq/record"
+import { useProfileMeta } from "./data/profile"
+import { usePrereqIndex } from "./prereq/usePrereq"
+import type { PrereqClause } from "./prereq/requirements"
 
 export type AlertKind = "missing-grade" | "failed" | "prereq-grade"
 
@@ -97,6 +97,10 @@ export function computeAlerts({ plan, completed, currentTerm, resolve }: Params)
   // De-dupe by id.
   const seen = new Set<string>()
   return alerts.filter((a) => (seen.has(a.id) ? false : (seen.add(a.id), true)))
+}
+
+export function badgeLabel(count: number): string {
+  return count <= 0 ? "" : count > 9 ? "9+" : String(count)
 }
 
 export function useAlerts(): Alert[] {

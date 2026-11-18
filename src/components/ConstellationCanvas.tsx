@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { PREREQS } from "../lib/requirements"
+import { PREREQS } from "../lib/prereq/requirements"
 
 interface Node {
   code: string
@@ -10,7 +10,7 @@ interface Node {
   radius: number
 }
 
-const GOLD = "250, 204, 21"
+const GOLD = "212, 160, 23"
 const MAX_NODES = 70
 
 type Props = {

@@ -5,10 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------ *
- * Design tokens. Single dark theme, no light mode, no toggle.
- * Glass-professional: Linear's discipline (hairline borders, no
- * decorative gradients, tight tracking, 3-radius vocabulary) applied to
- * a translucent surface instead of a flat one.
+ * Design tokens. Waterloo workspace with light and dark themes.
+ * Solid surfaces, quiet borders, readable contrast, and Waterloo gold.
  * ------------------------------------------------------------------ */
 
 @theme inline {
@@ -17,25 +15,25 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Palette — Linear substrate + grey ramp, UW gold as the one accent */
-  --color-void: #08090a;
-  --color-surface: #0e0f11;
-  --color-mist: #d0d6e0;
-  --color-fog: #8a8f98;
-  --color-ash: #62666d;
-  --color-bone: #ffffff;
-  --color-gold: #facc15;
-  --color-gold-dim: #a16207;
-  --color-gold-soft: rgba(250, 204, 21, 0.1);
+  --color-void: var(--background);
+  --color-surface: var(--card);
+  --color-mist: var(--text-secondary);
+  --color-fog: var(--muted-foreground);
+  --color-ash: var(--text-subtle);
+  --color-bone: var(--foreground);
+  --color-gold: var(--brand);
+  --color-gold-dim: var(--brand-hover);
+  --color-gold-soft: var(--brand-soft);
 
   /* Semantic (work terms, alerts, timetable) */
-  --color-work-term: #38bdf8;
+  --color-work-term: var(--work-term);
   --color-work-term-soft: rgba(56, 189, 248, 0.1);
-  --color-alert-warn: #facc15;
-  --color-alert-danger: #f87171;
-  --color-alert-info: #38bdf8;
+  --color-alert-warn: var(--alert-warn);
+  --color-alert-danger: var(--destructive);
+  --color-alert-info: var(--work-term);
 
   /* Timetable event palette — was a hardcoded array in WeekCalendar.tsx */
-  --color-cal-1: #facc15;
+  --color-cal-1: #d4a017;
   --color-cal-2: #60a5fa;
   --color-cal-3: #34d399;
   --color-cal-4: #f472b6;
@@ -112,89 +110,96 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Single dark theme — this app has no light mode. shadcn primitives read
- * these semantic vars, so :root carries the dark values directly. */
 :root {
-  --background: #08090a;
-  --foreground: #ffffff;
-  --card: #0e0f11;
-  --card-foreground: #ffffff;
-  --popover: #111114;
-  --popover-foreground: #ffffff;
-  --primary: #facc15;
-  --primary-foreground: #000000;
-  --secondary: #18181b;
-  --secondary-foreground: #ffffff;
-  --muted: #17171a;
-  --muted-foreground: #8a8f98;
-  --accent: #1a1a1e;
-  --accent-foreground: #ffffff;
-  --destructive: #f87171;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.1);
-  --ring: rgba(250, 204, 21, 0.5);
+  color-scheme: light;
+  --background: #f5f6f8;
+  --foreground: #202328;
+  --text-secondary: #424a55;
+  --text-subtle: #68717d;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --brand: #8a5e00;
+  --brand-hover: #704a00;
+  --brand-soft: #fde49a;
+  --primary: #f2b01e;
+  --primary-foreground: #1f1700;
+  --secondary: #eef0f3;
+  --secondary-foreground: var(--foreground);
+  --muted: #f0f2f5;
+  --muted-foreground: #586270;
+  --accent: var(--brand-soft);
+  --accent-foreground: #6b4800;
+  --destructive: #c13636;
+  --border: #e1e5eb;
+  --input: #d6dce4;
+  --ring: #a87500;
   --radius: 12px;
-  --chart-1: #facc15;
-  --chart-2: #38bdf8;
-  --chart-3: #a16207;
-  --chart-4: #8a8f98;
-  --chart-5: #f87171;
-  --sidebar: #08090a;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #facc15;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #17171a;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: rgba(250, 204, 21, 0.5);
+  --chart-1: #b6810d;
+  --chart-2: #237ca4;
+  --chart-3: #478361;
+  --chart-4: #7965ad;
+  --chart-5: #bd5656;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --surface-subtle: #f5f6f8;
+  --surface-hover: #eef1f5;
+  --overlay: rgb(24 28 36 / 45%);
+  --work-term: #147da6;
+  --alert-warn: #875b00;
+  --color-alert-danger: #c13636;
+  --color-alert-info: #147da6;
 }
 
-html {
+.dark {
   color-scheme: dark;
+  --background: #101113;
+  --foreground: #f4f4f5;
+  --text-secondary: #c6c9cf;
+  --text-subtle: #9b9fa8;
+  --card: #191b1f;
+  --popover: #202227;
+  --brand: #e0a91b;
+  --brand-hover: #edb82c;
+  --brand-soft: #382b10;
+  --primary: #d4a017;
+  --secondary: #24262c;
+  --muted: #22242a;
+  --muted-foreground: #a5abb5;
+  --accent: #382b10;
+  --accent-foreground: #e0a91b;
+  --destructive: #ff9393;
+  --border: #30333a;
+  --input: #3b3f47;
+  --ring: #e0a91b;
+  --sidebar: #16171a;
+  --surface-subtle: #202227;
+  --surface-hover: #292c32;
+  --work-term: #6dcaf0;
+  --alert-warn: #e0a91b;
+  --color-alert-danger: #ff9393;
+  --color-alert-info: #6dcaf0;
 }
 
-/* ------------------------------------------------------------------ *
- * Glass — three tiers only. Flat tint + one specular edge + hairline
- * border. No diagonal gradients, no drop shadows, no double highlight —
- * those read as decorative rather than material. Requires something
- * behind the panel to refract (the ConstellationCanvas in the /app
- * shell, or the ambient radial wash below on marketing pages).
- * ------------------------------------------------------------------ */
-
+/* Shared surface classes retained for existing component compatibility. */
 .glass {
-  background-color: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  background: var(--card);
+  border: 1px solid var(--border);
 }
-
-/* Floating nav bar — more opaque since it overlays scrolling content. */
-.glass-bar {
-  background-color: rgba(10, 11, 13, 0.55);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-}
-
-/* Menus/popovers — near-opaque, legibility over material. */
+.glass-bar { background: var(--sidebar); border: 1px solid var(--border); }
 .glass-pop {
-  background-color: rgba(17, 17, 20, 0.88);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
 }
-
-/* Ambient wash for pages without the constellation (mobile, marketing) —
- * gives the glass tiers above something faint to refract. */
-.ambient-wash {
-  background-color: #08090a;
-  background-image:
-    radial-gradient(700px 500px at 15% -10%, rgba(250, 204, 21, 0.05), transparent 60%),
-    radial-gradient(600px 500px at 100% 10%, rgba(250, 204, 21, 0.03), transparent 60%);
-}
+.ambient-wash { background: var(--background); }
 
 @layer base {
   * {
@@ -237,4 +242,67 @@ html {
 }
 *::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.55);
+}
+
+/* Workspace chrome: quiet surfaces, Waterloo gold, predictable controls. */
+.workspace-sidebar { position: fixed; inset: 0 auto 0 0; width: 244px; z-index: 40; display: none; flex-direction: column; padding: 30px 18px 16px; background: var(--sidebar); border-right: 1px solid var(--border); }
+.workspace-brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 28px; color: var(--foreground); font-size: 17px; font-weight: 650; letter-spacing: -.4px; }
+.workspace-brand small { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; letter-spacing: 0; color: var(--muted-foreground); }
+.brand-mark { font-size: 29px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+.brand-mark > span { color: #d4a017; }
+.sidebar-label { color: var(--text-subtle); font-size: 10px; letter-spacing: .12em; font-weight: 600; padding: 10px 13px 14px; }
+.workspace-nav { display: flex; flex-direction: column; gap: 5px; }
+.workspace-nav-link { display: flex; align-items: center; gap: 11px; padding: 12px; border-radius: 8px; color: var(--muted-foreground); font-size: 13px; font-weight: 500; text-align: left; transition: background 160ms, color 160ms; }
+.workspace-nav-link:hover { background: var(--surface-hover); color: var(--foreground); }
+.workspace-nav-link[aria-current=page] { background: var(--brand-soft); color: var(--brand); }
+.nav-chevron { margin-left: auto; opacity: 0; }
+.workspace-nav-link[aria-current=page] .nav-chevron { opacity: 1; }
+.sidebar-bottom { margin-top: auto; padding-top: 32px; }
+.sidebar-note { padding: 18px 12px; margin-bottom: 22px; border-top: 1px solid var(--border); color: var(--brand); }
+.sidebar-note p { color: var(--muted-foreground); font-size: 12px; line-height: 1.7; margin-top: 9px; }
+.sidebar-note strong { color: var(--foreground); font-weight: 500; }
+.sidebar-note a { display: flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 10px; }
+.sidebar-profile { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); margin-top: 15px; padding: 18px 6px 2px; font-size: 12px; }
+.sidebar-profile strong { font-weight: 600; }
+.sidebar-profile small { color: var(--text-subtle); font-size: 10px; margin-top: 2px; }
+.profile-initial { display: flex; align-items: center; justify-content: center; width: 33px; height: 33px; flex-shrink: 0; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 650; font-size: 13px; }
+.workspace-toolbar { height: 76px; position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 32px; border-bottom: 1px solid var(--border); background: var(--sidebar); }
+.toolbar-breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-subtle); }
+.toolbar-breadcrumb strong { font-weight: 500; color: var(--foreground); text-transform: capitalize; }
+.toolbar-search { align-items: center; gap: 9px; width: 230px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; color: var(--text-subtle); background: var(--surface-subtle); }
+.toolbar-search input { min-width: 0; width: 100%; font-size: 12px; outline: none; color: var(--foreground); }
+.toolbar-search:focus-within { border-color: var(--ring); }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; color: var(--muted-foreground); background: var(--card); transition: background 160ms, color 160ms; }
+.theme-toggle:hover { background: var(--brand-soft); color: var(--brand); }
+.workspace-content { animation: workspace-enter 380ms cubic-bezier(.16,1,.3,1); }
+@keyframes workspace-enter { from { transform: translateY(7px); clip-path: inset(0 0 2%); } to { transform: translateY(0); clip-path: inset(0); } }
+.mobile-sidebar { display: flex; flex-direction: column; gap: 0; padding: 28px 18px 16px; background: var(--sidebar); width: min(300px, 88vw); overflow-y: auto; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 12px 20px; background: var(--primary); color: var(--primary-foreground); border-radius: 8px; }
+.skip-link:focus { top: 12px; }
+.public-theme-toggle { position: fixed; top: 20px; right: 24px; z-index: 45; }
+button:not(:disabled), a, [role=button] { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), [role=button]:not([aria-disabled=true]) { cursor: pointer; }
+input::placeholder, textarea::placeholder { color: var(--text-subtle); }
+.course-card { display: flex; flex-direction: column; min-height: 228px; padding: 22px; transition: border-color 180ms, transform 180ms, background 180ms; }
+.course-card:hover { border-color: var(--brand); transform: translateY(-3px); }
+.course-card-footer { margin-top: auto; padding-top: 17px; border-top: 1px solid var(--border); }
+.catalog-filters { padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.planner-tabs { border-bottom: 1px solid var(--border); padding-bottom: 0; gap: 24px; }
+.planner-tab { padding: 12px 2px; border-bottom: 2px solid transparent; color: var(--muted-foreground); font-size: 13px; white-space: nowrap; transition: color 160ms, border-color 160ms; }
+.planner-tab[aria-current=page] { border-color: var(--brand); color: var(--brand); }
+@media (min-width: 1024px) { .workspace-sidebar { display: flex; } .workspace-toolbar, .workspace-body { margin-left: 244px; } .mobile-nav-toggle { display: none; } }
+@media (min-width: 1440px) { .workspace-content { padding: 36px 42px; } }
+@media (max-width: 639px) { .workspace-toolbar { height: 64px; padding: 0 16px; } .toolbar-breadcrumb > span, .toolbar-breadcrumb > svg { display: none; } .workspace-content { padding-top: 24px; } }
+@media (max-height: 760px) { .sidebar-note { display: none; } .workspace-sidebar { overflow-y: auto; } }
+:root { --color-cal-1: #d4a017; --color-cal-2: #60a5fa; --color-cal-3: #34d399; --color-cal-4: #f472b6; --color-cal-5: #a78bfa; --color-cal-6: #fb923c; --cal-text-1: #875b00; --cal-text-2: #245791; --cal-text-3: #176344; --cal-text-4: #943463; --cal-text-5: #65439b; --cal-text-6: #8a4815; }
+.dark { --cal-text-1: #e0a91b; --cal-text-2: #bfdbfe; --cal-text-3: #a7f3d0; --cal-text-4: #fbcfe8; --cal-text-5: #ddd6fe; --cal-text-6: #fed7aa; }
+/* Semantic status inks stay readable on their translucent status surfaces. */
+:root:not(.dark) {
+  --color-green-300: #197044; --color-green-400: #197044;
+  --color-emerald-300: #176448; --color-emerald-400: #176448;
+  --color-red-300: #b52e3e; --color-red-400: #b52e3e;
+  --color-orange-300: #9b4a13; --color-orange-400: #9b4a13;
+  --color-sky-300: #176a91; --color-sky-400: #176a91;
+  --color-blue-300: #315da0; --color-blue-400: #315da0;
+  --color-purple-300: #7951a6; --color-purple-400: #7951a6;
 }

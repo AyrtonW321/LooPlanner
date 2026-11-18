@@ -30,10 +30,11 @@ export default function Combobox({
       {label && <label className={labelText}>{label}</label>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
-          className="flex w-full items-center justify-between rounded-[var(--radius-input)] border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-left text-sm text-bone outline-none focus-visible:border-gold/60 focus-visible:ring-2 focus-visible:ring-gold/15"
+          aria-label={label || placeholder}
+          className="flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--radius-input)] border border-border bg-card px-4 py-2.5 text-left text-sm text-bone outline-none focus-visible:border-gold/60 focus-visible:ring-2 focus-visible:ring-gold/15"
         >
           {selected ? (
-            <span>
+            <span className="truncate">
               <span className="font-mono font-semibold">{selected.value}</span>
               {selected.label !== selected.value && (
                 <span className="ml-2 text-ash">{selected.label}</span>
@@ -46,7 +47,7 @@ export default function Combobox({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="glass-pop w-[--anchor-width] rounded-[var(--radius-input)] p-0"
+          className="glass-pop w-(--anchor-width) rounded-[var(--radius-input)] p-0"
         >
           <Command>
             <CommandInput placeholder={placeholder} />
@@ -61,7 +62,7 @@ export default function Combobox({
                       onChange(o.value)
                       setOpen(false)
                     }}
-                    className="data-selected:bg-white/[0.06]"
+                    className="data-selected:bg-muted"
                   >
                     <Check className={cn("size-4", o.value === value ? "opacity-100 text-gold" : "opacity-0")} />
                     <span className="font-mono font-semibold">{o.value}</span>

@@ -1,0 +1,56 @@
+import { useState } from "react"
+import { useProfileMeta } from "../lib/data/profile"
+import { heading } from "../lib/ui"
+import AccountCard from "./profile/AccountCard"
+import AcademicSettingsCard from "./profile/AcademicSettingsCard"
+import type { RunAction } from "./profile/types"
+
+export default function ProfilePage() {
+  const { user, meta, loading, save } = useProfileMeta()
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20 text-fog">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
+      </div>
+    )
+  }
+  if (!user) return <div className="text-bone">Not signed in.</div>
+
+  const run: RunAction = async (action, describeError) => {
+    setSaving(true)
+    setMessage(null)
+    setError(null)
+    try {
+      const done = await action()
+      if (done) setMessage(done)
+    } catch (err) {
+      setError(describeError(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <h1 className={heading}>Profile</h1>
+
+      {error && (
+        <div role="alert" aria-live="polite" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div role="status" aria-live="polite" className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">
+          {message}
+        </div>
+      )}
+
+      <AccountCard user={user} saving={saving} run={run} setError={setError} />
+      <AcademicSettingsCard meta={meta} saving={saving} run={run} save={save} setError={setError} />
+    </div>
+  )
+}

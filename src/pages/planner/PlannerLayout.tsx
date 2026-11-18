@@ -10,17 +10,13 @@ const TABS = [
 export default function PlannerLayout() {
   return (
     <div className="space-y-4">
-      <nav className="flex gap-1 overflow-x-auto">
+      <nav className="planner-tabs flex overflow-x-auto">
         {TABS.map((t) => (
           <NavLink
             key={t.to}
             to={t.to}
             end={t.end}
-            className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                isActive ? "bg-white/[0.06] text-bone" : "text-fog hover:text-bone"
-              }`
-            }
+            className="planner-tab"
           >
             {t.label}
           </NavLink>

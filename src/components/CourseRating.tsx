@@ -1,4 +1,4 @@
-import type { FlowRating } from "../lib/uwflow"
+import type { FlowRating } from "../lib/catalog/uwflow"
 import { cardSurface } from "../lib/ui"
 
 const pct = (v: number | null) => (v == null ? "—" : `${Math.round(v * 100)}%`)
@@ -29,7 +29,7 @@ function Bar({ label, value, color }: { label: string; value: number | null; col
         <span className="text-fog">{label}</span>
         <span className="text-ash">{pct(value)}</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${w}%` }} />
       </div>
     </div>
