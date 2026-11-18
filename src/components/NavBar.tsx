@@ -4,6 +4,8 @@ import { signOut, type User } from "firebase/auth"
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, Sparkles } from "lucide-react"
 import { auth } from "../lib/firebase"
 import ThemeToggle from "./ThemeToggle"
+import NotificationBell from "./NotificationBell"
+import { useAdvisorPopup } from "./advisor/AdvisorContext"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
 
 const NAV_LINKS = [
@@ -11,7 +13,6 @@ const NAV_LINKS = [
   { to: "/app/courses", label: "Course catalog", icon: BookOpen },
   { to: "/app/planner", label: "Degree planner", icon: GraduationCap },
   { to: "/app/timetable", label: "Timetable", icon: CalendarDays },
-  { to: "/app/advisor", label: "Academic advisor", icon: Sparkles },
 ]
 
 export default function NavBar({ user }: { user: User }) {
@@ -20,6 +21,7 @@ export default function NavBar({ user }: { user: User }) {
   const [logoutError, setLogoutError] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { setOpen: setAdvisorOpen } = useAdvisorPopup()
   const displayName = user.displayName || user.email?.split("@")[0] || "Student"
   const current = NAV_LINKS.find((link) => link.to === "/app" ? pathname === link.to : pathname.startsWith(link.to))
   const title = current?.label || "Profile settings"
@@ -41,6 +43,9 @@ export default function NavBar({ user }: { user: User }) {
             <Icon size={18} aria-hidden="true" /><span>{label}</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
           </NavLink>
         ))}
+        <button type="button" className="workspace-nav-link w-full" onClick={() => { setMobileOpen(false); setAdvisorOpen(true) }}>
+          <Sparkles size={18} aria-hidden="true" /><span>Academic advisor</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
+        </button>
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-note"><GraduationCap size={22} /><p>A little planning.<br /><strong>A clearer path ahead.</strong></p><Link to="/app/planner" onClick={() => setMobileOpen(false)}>Make room for what’s next <ArrowUpRight size={14} /></Link></div>
@@ -64,6 +69,7 @@ export default function NavBar({ user }: { user: User }) {
           <form className="toolbar-search hidden sm:flex" role="search" onSubmit={(event) => { event.preventDefault(); navigate(`/app/courses?q=${encodeURIComponent(query.trim())}`) }}>
             <Search size={16} aria-hidden="true" /><input aria-label="Search course catalog" placeholder="Find a course…" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit" aria-label="Search courses"><ArrowUpRight size={15} /></button>
           </form>
+          <NotificationBell />
           <ThemeToggle />
           <Link to="/app/profile" className="profile-initial" aria-label="Open profile">{displayName.slice(0, 1).toUpperCase()}</Link>
         </div>

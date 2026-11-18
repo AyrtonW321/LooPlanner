@@ -1,11 +1,15 @@
+import { useMemo, useState } from "react"
 import { Outlet, Navigate } from "react-router-dom"
 import NavBar from "../components/NavBar"
-import AlertBar from "../components/AlertBar"
+import AdvisorLauncher from "../components/advisor/AdvisorLauncher"
+import { AdvisorContext } from "../components/advisor/AdvisorContext"
 import { useProfileMeta } from "../lib/data/profile"
 import { pageContainer } from "../lib/ui"
 
 export default function MainPage() {
   const { user, loading, complete } = useProfileMeta()
+  const [advisorOpen, setAdvisorOpen] = useState(false)
+  const advisor = useMemo(() => ({ open: advisorOpen, setOpen: setAdvisorOpen }), [advisorOpen])
 
   if (loading) {
     return (
@@ -28,15 +32,17 @@ export default function MainPage() {
   }
 
   return (
-    <div className="workspace-shell min-h-screen bg-void">
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      <NavBar user={user} />
-      <div className="workspace-body">
-        <AlertBar />
-        <main id="main-content" className={`${pageContainer} workspace-content relative flex-1 py-8 text-bone`}>
-          <Outlet />
-        </main>
+    <AdvisorContext.Provider value={advisor}>
+      <div className="workspace-shell min-h-screen bg-void">
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <NavBar user={user} />
+        <div className="workspace-body">
+          <main id="main-content" className={`${pageContainer} workspace-content relative flex-1 py-8 text-bone`}>
+            <Outlet />
+          </main>
+        </div>
+        <AdvisorLauncher />
       </div>
-    </div>
+    </AdvisorContext.Provider>
   )
 }

@@ -83,17 +83,15 @@ export default function Dashboard() {
         <StatCard label="On Timetable" value={String(timetableCourses.length)} sub="courses" />
       </div>
 
-      {/* Main grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Degree progress */}
-        <Card className="lg:col-span-2">
+      {/* Degree progress */}
+      <Card>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-medium text-bone">Degree Progress</h2>
             <span className="text-xs text-fog">{progressPercent}%</span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-gold transition-all duration-700"
+              className="h-full rounded-full bg-primary transition-all duration-700"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -124,24 +122,6 @@ export default function Dashboard() {
             Plan your terms →
           </Link>
         </Card>
-
-        {/* AI Advisor teaser */}
-        <Card className="flex flex-col">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gold/10 text-xs font-medium text-gold">
-              AI
-            </span>
-            <h2 className="text-sm font-medium text-bone">Academic Advisor</h2>
-          </div>
-          <p className="flex-1 text-sm text-fog">
-            Ask anything about your degree — “What should I take next term?” or
-            “Which electives fit machine learning?”
-          </p>
-          <Link to="/app/advisor" className={`${primaryButton} mt-4 py-2 text-center text-sm`}>
-            Open Advisor
-          </Link>
-        </Card>
-      </div>
 
       {/* Co-op sequence strip */}
       {meta?.coop === "yes" && (
