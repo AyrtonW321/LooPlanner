@@ -23,7 +23,7 @@ function MiniBar({ value, max, label }: { value: number; max: number; label: str
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-gold"
+          className="h-full rounded-full bg-primary"
           style={{ width: `${pct}%` }}
         />
       </div>

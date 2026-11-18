@@ -154,7 +154,7 @@ export default function Onboarding() {
             <div
               key={i}
               className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                i <= step ? "bg-gold" : "bg-muted"
+                i <= step ? "bg-primary" : "bg-muted"
               }`}
             />
           ))}
