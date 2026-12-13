@@ -8,6 +8,7 @@ import ThemeToggle from "./components/ThemeToggle"
 const HomePage = lazy(() => import("./pages/HomePage"))
 const Login = lazy(() => import("./pages/login/Login"))
 const Register = lazy(() => import("./pages/login/Register"))
+const ForgotPassword = lazy(() => import("./pages/login/ForgotPassword"))
 const Onboarding = lazy(() => import("./pages/login/Onboarding"))
 const MainPage = lazy(() => import("./pages/MainPage"))
 const Dashboard = lazy(() => import("./pages/Dashboard"))
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {/* First-run profile setup (auth required, no navbar) */}
         <Route path="/onboarding" element={<Onboarding />} />

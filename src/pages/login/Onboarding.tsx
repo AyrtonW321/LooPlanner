@@ -144,8 +144,8 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-void px-4 py-12">
-      <ConstellationCanvas opacity={0.6} />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-12 dark:bg-void">
+      <ConstellationCanvas />
 
       <div className={`${cardSurface} relative z-10 w-full max-w-sm p-8`}>
         {/* Progress */}
