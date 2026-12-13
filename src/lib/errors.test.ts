@@ -32,7 +32,7 @@ describe("authErrorMessage", () => {
   })
   it("names a taken email", () => {
     expect(authErrorMessage(firebaseError("auth/email-already-in-use"), "x")).toBe(
-      "That email is already in use. Sign in instead."
+      "That email is already in use."
     )
   })
   it("stays quiet when the user closes the sign-in window", () => {

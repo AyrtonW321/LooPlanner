@@ -22,7 +22,7 @@ const AUTH_MESSAGES: Record<string, string | null> = {
   "auth/invalid-credential": WRONG_CREDENTIALS,
   "auth/wrong-password": WRONG_CREDENTIALS,
   "auth/user-not-found": WRONG_CREDENTIALS,
-  "auth/email-already-in-use": "That email is already in use. Sign in instead.",
+  "auth/email-already-in-use": "That email is already in use.",
   "auth/invalid-email": "Enter a valid email address.",
   "auth/weak-password": "Choose a stronger password.",
   "auth/user-disabled": "This account has been disabled.",

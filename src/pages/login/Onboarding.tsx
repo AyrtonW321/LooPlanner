@@ -54,7 +54,7 @@ export default function Onboarding() {
   // Gate: wait for load, bounce out if not signed in or already onboarded.
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-void text-ash">
+      <div className="flex min-h-screen items-center justify-center bg-background text-ash dark:bg-void">
         <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
