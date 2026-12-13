@@ -3,7 +3,7 @@ import { updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } fro
 import { doc, setDoc } from "firebase/firestore"
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
 import { db, storage } from "../../lib/firebase"
-import { errorCode, errorMessage } from "../../lib/errors"
+import { authErrorMessage, errorCode } from "../../lib/errors"
 import { cardSurface, inputSurface, primaryButton, subtleButton } from "../../lib/ui"
 import { EditableField } from "./ProfileFields"
 import type { RunAction } from "./types"
@@ -20,7 +20,7 @@ async function uploadAvatar(uid: string, file: File) {
 const recentLoginOr = (err: unknown, what: string, fallback: string) =>
   errorCode(err) === "auth/requires-recent-login"
     ? `For security, log out and back in, then change your ${what} again.`
-    : errorMessage(err, fallback)
+    : authErrorMessage(err, fallback) ?? fallback
 
 export default function AccountCard({
   user,
@@ -95,7 +95,7 @@ export default function AccountCard({
       setPhotoFile(null)
       setEditName(false)
       return "Profile updated."
-    }, (err) => errorMessage(err, "Failed to update profile."))
+    }, (err) => authErrorMessage(err, "Failed to update profile.") ?? "Failed to update profile.")
 
   const saveEmail = () =>
     run(async () => {

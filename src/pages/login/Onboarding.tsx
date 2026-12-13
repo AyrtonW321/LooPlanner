@@ -54,7 +54,7 @@ export default function Onboarding() {
   // Gate: wait for load, bounce out if not signed in or already onboarded.
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-void text-ash">
+      <div className="flex min-h-screen items-center justify-center bg-background text-ash dark:bg-void">
         <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
       </div>
     )
@@ -144,8 +144,8 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-void px-4 py-12">
-      <ConstellationCanvas opacity={0.6} />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-12 dark:bg-void">
+      <ConstellationCanvas />
 
       <div className={`${cardSurface} relative z-10 w-full max-w-sm p-8`}>
         {/* Progress */}

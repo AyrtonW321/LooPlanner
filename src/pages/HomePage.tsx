@@ -16,8 +16,8 @@ export default function HomePage() {
 
       <div className="relative z-10 max-w-2xl py-24">
         <p className="flex items-center gap-2.5 text-[14px] font-semibold uppercase tracking-[0.12em] text-gold sm:text-[15px]">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-gold/30 bg-gold/10 text-xs font-medium" aria-hidden="true">
-            W
+          <span className="brand-mark text-foreground dark:text-bone" aria-hidden="true">
+            W<span>.</span>
           </span>
           University of Waterloo
         </p>
