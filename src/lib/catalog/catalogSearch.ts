@@ -21,3 +21,9 @@ export function writeCatalogSearch(subject: string, filter: string): Record<stri
   const q = filter.trim()
   return q ? { subject, q } : { subject }
 }
+
+/** Whether a new URL should overwrite the search box; the page's own writes must not. */
+export function shouldReadUrl(firstRead: boolean, navigationType: string, state: unknown) {
+  const ownWrite = (state as { fromCatalog?: boolean } | null)?.fromCatalog
+  return firstRead || navigationType === "POP" || !ownWrite
+}

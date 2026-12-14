@@ -40,8 +40,14 @@ describe("sortCourses", () => {
 })
 
 describe("placeholder codes", () => {
+  const order = (...codes: string[]) =>
+    sortCourses(codes.map((code) => course(code)), new Map(), "code", "asc").map((item) => item.code)
+
   it("sends single-X transfer codes to the end too", () => {
-    const list = [course("CS 23X"), course("CS 461XW"), course("CS 240")]
-    expect(sortCourses(list, new Map(), "code", "asc").map((item) => item.code)).toEqual(["CS 240", "CS 23X", "CS 461XW"])
+    expect(order("CS 23X", "ARTS 1X000", "CS 240")).toEqual(["CS 240", "ARTS 1X000", "CS 23X"])
+  })
+
+  it("keeps real courses with an X suffix in number order", () => {
+    expect(order("ENGL 210", "ENGL 108X")).toEqual(["ENGL 108X", "ENGL 210"])
   })
 })

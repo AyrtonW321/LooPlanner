@@ -11,9 +11,9 @@ function ratingValue(rating: FlowRating | null | undefined, key: CourseSortKey) 
   return null
 }
 
-/** Transfer-credit placeholders have an X in the course number (CS 1XX, CS 23X). */
+/** Placeholders replace a digit with X (CS 1XX, CS 23X). A suffix (ENGL 108X) is a real course. */
 function isPlaceholder(code: string) {
-  return /X/i.test(code.split(" ")[1] ?? "")
+  return /^\d{0,2}X/i.test(code.split(" ")[1] ?? "")
 }
 
 /** Sort catalog results while keeping transfer placeholders at the end. */

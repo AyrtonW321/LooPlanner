@@ -10,7 +10,7 @@ import {
   USE_API,
 } from "../lib/catalog/catalog"
 import type { Course } from "../lib/catalog/courses"
-import { ALL_SUBJECTS, readCatalogSearch, writeCatalogSearch } from "../lib/catalog/catalogSearch"
+import { ALL_SUBJECTS, readCatalogSearch, shouldReadUrl, writeCatalogSearch } from "../lib/catalog/catalogSearch"
 import { sortCourses, type CourseSortKey, type SortDirection } from "../lib/catalog/courseSort"
 import { useTimetable } from "../lib/schedule/timetable"
 import { useCourseRatings, type FlowRating } from "../lib/catalog/uwflow"
@@ -68,7 +68,7 @@ export default function CoursesPage() {
   const [seededKey, setSeededKey] = useState<string | null>(null)
   if (subjects.length > 0 && location.key !== seededKey) {
     setSeededKey(location.key)
-    if (seededKey === null || navigationType === "POP" || !location.state?.fromCatalog) {
+    if (shouldReadUrl(seededKey === null, navigationType, location.state)) {
       const next = readCatalogSearch(params, subjects.map((item) => item.code))
       setSubject(next.subject)
       setFilter(next.filter)
