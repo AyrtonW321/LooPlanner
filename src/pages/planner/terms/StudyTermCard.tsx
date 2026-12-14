@@ -1,4 +1,5 @@
 import { Fragment, type Dispatch, type SetStateAction } from "react"
+import { isFailing } from "../../../lib/data/completed"
 import CourseSearch from "../../../components/CourseSearch"
 import LeadsToPopover from "../../../components/LeadsToPopover"
 import { fmtUnits, useDegreePlan } from "../../../lib/data/degreePlan"
@@ -7,7 +8,6 @@ import { estimateCredit, statusForClauses, type PrereqStatus } from "../../../li
 import type { usePrereqIndex } from "../../../lib/prereq/usePrereq"
 import { cardSurface } from "../../../lib/ui"
 import CourseMenu from "./CourseMenu"
-import GradeBadge from "./GradeBadge"
 import type { TermDrag } from "./useTermDrag"
 
 const STATUS_DOT: Record<PrereqStatus, string> = {
@@ -86,7 +86,7 @@ export default function StudyTermCard({
           <button
             onClick={() => toggleLock(slot.label)}
             title={locked ? "Unlock term" : "Lock term (no more courses)"}
-            className={`text-xs transition ${locked ? "text-gold" : "text-ash hover:text-mist"}`}
+            className={`inline-flex size-6 items-center justify-center rounded text-xs transition ${locked ? "text-gold" : "text-ash hover:text-mist"}`}
             aria-label={locked ? "Unlock term" : "Lock term"}
           >
             {locked ? "🔒" : "🔓"}
@@ -133,7 +133,7 @@ export default function StudyTermCard({
                     const before = e.clientY < r.top + r.height / 2
                     setHover({ term: slot.label, index: before ? i : i + 1 })
                   }}
-                  className="relative flex cursor-grab items-center gap-2 rounded-md px-1 py-1.5 transition hover:bg-muted active:cursor-grabbing"
+                  className="relative flex cursor-grab items-center gap-2 rounded-md border border-transparent px-1 py-1.5 transition hover:border-border hover:bg-muted focus-within:border-border focus-within:bg-muted active:cursor-grabbing"
                 >
                   <span className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${STATUS_DOT[status]}`} title={tip} />
                   <button
@@ -146,13 +146,14 @@ export default function StudyTermCard({
                     <span className="truncate text-xs text-fog">{crs.name}</span>
                   </button>
 
-                  {/* Grade / pass-fail for this occurrence, in completed terms */}
-                  {isDone && <GradeBadge grade={crs.grade} />}
+                  {isDone && typeof crs.grade === "number" && isFailing(crs.grade) && (
+                    <span className="flex-shrink-0 rounded border border-red-500/40 bg-red-500/10 px-1.5 text-[10px] font-semibold text-red-300">Fail</span>
+                  )}
 
                   {lt.length > 0 && <LeadsToPopover codes={lt} />}
                   <button
                     onClick={() => removeCourse(slot.label, crs.code)}
-                    className="flex-shrink-0 text-xs text-ash transition hover:text-red-400"
+                    className="inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-xs text-ash transition hover:text-red-400"
                     aria-label={`Remove ${crs.code}`}
                   >
                     ✕

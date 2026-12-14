@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Check } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useProfileMeta } from "../../lib/data/profile"
 import { fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
@@ -9,13 +10,13 @@ import {
   getProgramRequirements,
   isMathCourse,
 } from "../../lib/prereq/requirements"
-import { cardSurface } from "../../lib/ui"
+import { cardSurface, textLink } from "../../lib/ui"
 
 function MiniBar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = Math.min(100, Math.round((value / max) * 100))
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-[11px]">
+      <div className="mb-1 flex items-center justify-between text-[13px]">
         <span className="text-fog">{label}</span>
         <span className="text-ash">
           {fmtUnits(value)}/{fmtUnits(max)}
@@ -68,7 +69,7 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-bone">My Degree</h2>
           <div className="flex items-center gap-2">
-            <Link to="/app/planner/degree" className="text-[11px] text-gold hover:text-gold">
+            <Link to="/app/planner/degree" className={`${textLink} text-xs`}>
               Details
             </Link>
             {onCollapse && (
@@ -76,7 +77,7 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
                 onClick={onCollapse}
                 title="Minimize"
                 aria-label="Minimize"
-                className="rounded border border-border px-1.5 text-xs text-fog transition hover:text-bone"
+                className="inline-flex size-6 items-center justify-center rounded border border-border text-xs text-fog transition hover:text-bone"
               >
                 ✕
               </button>
@@ -89,14 +90,14 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
       </div>
 
       <div className={`${cardSurface} p-4`}>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-fog">
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-widest text-fog">
           Required
         </h3>
         <ul className="space-y-1.5">
           {req.groups.map((g, i) => {
             if (g.kind === "choose") {
               return (
-                <li key={i} className="text-[11px] text-fog">
+                <li key={i} className="text-[13px] text-fog">
                   • {g.label}
                 </li>
               )
@@ -106,8 +107,11 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
                 ? g.courses.every((c) => have.has(c.code))
                 : g.courses.some((c) => have.has(c.code))
             return (
-              <li key={i} className="flex items-start gap-2 text-[11px]">
-                <span className={done ? "text-green-400" : "text-ash"}>{done ? "✓" : "○"}</span>
+              <li key={i} className="flex items-start gap-2 text-[13px]">
+                <span aria-hidden="true" className={`mt-0.5 inline-flex size-4 flex-shrink-0 items-center justify-center rounded-full ${done ? "bg-green-500 text-white" : "border border-border text-ash"}`}>
+                  {done ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : null}
+                </span>
+                <span className="sr-only">{done ? "Complete" : "Incomplete"}</span>
                 <span className="text-fog">
                   {g.courses.map((c) => c.code).join(g.kind === "all" ? " + " : " / ")}
                 </span>

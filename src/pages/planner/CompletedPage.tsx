@@ -5,7 +5,7 @@ import { completedTerms } from "../../lib/data/degreePlan"
 import { useDegreePlan } from "../../lib/data/degreePlan"
 import { useProfileMeta } from "../../lib/data/profile"
 import { isFailing, parseTranscript, useCompleted, type CompletedCourse } from "../../lib/data/completed"
-import { cardSurface, inputSurface, primaryButton, subtleButton } from "../../lib/ui"
+import { cardSurface, inputSurface, primaryButton, subtleButton, textLink } from "../../lib/ui"
 
 function GradeBadge({ grade }: { grade: number | null | undefined }) {
   if (grade === undefined)
@@ -47,26 +47,32 @@ export default function CompletedPage() {
   }
 
   const gradeCls =
-    "w-16 rounded-lg border border-border bg-muted px-2 py-1 text-center text-sm text-bone outline-none focus:border-gold/60"
+    "w-12 rounded-lg border border-border bg-muted px-2 py-1 text-right text-sm text-bone outline-none focus:border-gold/60"
 
   // Planned occurrence grade (independent per term).
   const planGradeInput = (term: string, code: string, grade: number | null | undefined) => (
-    <input
-      type="number"
-      min={0}
-      max={100}
-      value={typeof grade === "number" ? grade : ""}
-      onChange={(e) => {
-        const v = e.target.value.trim()
-        if (v === "") return setPlanGrade(term, code, undefined)
-        const g = Math.max(0, Math.min(100, Math.round(Number(v))))
-        if (!Number.isNaN(g)) setPlanGrade(term, code, g)
-      }}
-      placeholder="—"
-      className={gradeCls}
-      title="Final grade (%)"
-      aria-label={`Final grade for ${code}, ${term} (%)`}
-    />
+    <div className="ml-auto flex w-36 flex-shrink-0 items-center justify-end gap-2">
+      <div className="flex items-center gap-1">
+        <input
+          type="number"
+          min={0}
+          max={100}
+          value={typeof grade === "number" ? grade : ""}
+          onChange={(e) => {
+            const v = e.target.value.trim()
+            if (v === "") return setPlanGrade(term, code, undefined)
+            const g = Math.max(0, Math.min(100, Math.round(Number(v))))
+            if (!Number.isNaN(g)) setPlanGrade(term, code, g)
+          }}
+          placeholder="—"
+          className={gradeCls}
+          title="Final grade (%)"
+          aria-label={`Final grade for ${code}, ${term} (%)`}
+        />
+        <span className="w-3 text-xs text-ash">{typeof grade === "number" ? "%" : ""}</span>
+      </div>
+      <GradeBadge grade={grade} />
+    </div>
   )
 
   // Standalone completed course grade (keyed by code).
@@ -146,7 +152,7 @@ export default function CompletedPage() {
       {!meta?.currentTerm ? (
         <div className={`${cardSurface} p-6 text-sm text-fog`}>
           Set your current term in{" "}
-          <Link to="/app/profile" className="text-gold hover:text-gold">your profile</Link>{" "}
+          <Link to="/app/profile" className={textLink}>your profile</Link>{" "}
           so we know which terms you've completed.
         </div>
       ) : completedTermIds.length === 0 ? (
@@ -168,7 +174,6 @@ export default function CompletedPage() {
                       <li key={c.code} className="flex items-center gap-3 py-2.5">
                         <span className="font-mono text-sm font-bold text-gold">{c.code}</span>
                         <span className="min-w-0 flex-1 truncate text-sm text-fog">{c.name}</span>
-                        <GradeBadge grade={c.grade} />
                         {planGradeInput(term, c.code, c.grade)}
                       </li>
                     ))}
@@ -195,19 +200,24 @@ export default function CompletedPage() {
               <li key={course.code} className="flex items-center gap-3 py-2.5">
                 <span className="font-mono text-sm font-bold text-gold">{course.code}</span>
                 <span className="min-w-0 flex-1 truncate text-sm text-fog">{course.name ?? ""}</span>
-                <GradeBadge grade={course.grade} />
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={typeof course.grade === "number" ? course.grade : ""}
-                  onChange={(event) => setCompletedGrade(course.code, course.name, event.target.value)}
-                  placeholder="—"
-                  className={gradeCls}
-                  title="Final grade (%)"
-                  aria-label={`Final grade for ${course.code} (%)`}
-                />
-                <button onClick={() => remove(course.code)} className="flex-shrink-0 text-xs text-ash transition hover:text-red-400" aria-label={`Remove ${course.code}`}>✕</button>
+                <div className="ml-auto flex w-36 flex-shrink-0 items-center justify-end gap-2">
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={typeof course.grade === "number" ? course.grade : ""}
+                      onChange={(event) => setCompletedGrade(course.code, course.name, event.target.value)}
+                      placeholder="—"
+                      className={gradeCls}
+                      title="Final grade (%)"
+                      aria-label={`Final grade for ${course.code} (%)`}
+                    />
+                    <span className="w-3 text-xs text-ash">{typeof course.grade === "number" ? "%" : ""}</span>
+                  </div>
+                  <GradeBadge grade={course.grade} />
+                </div>
+                <button onClick={() => remove(course.code)} className="inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-xs text-ash transition hover:text-red-400" aria-label={`Remove ${course.code}`}>✕</button>
               </li>
             ))}
           </ul>
