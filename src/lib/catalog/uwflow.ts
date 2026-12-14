@@ -10,6 +10,7 @@ import { useEffect, useState } from "react"
  */
 
 const ENDPOINT = "https://uwflow.com/graphql"
+const QUERY_CHUNK_SIZE = 200
 
 export type FlowRating = {
   liked: number | null
@@ -83,7 +84,10 @@ export async function getRatings(displayCodes: string[]): Promise<Map<string, Fl
 
   if (need.length > 0) {
     try {
-      const rows = await query(need)
+      const rows: RawCourse[] = []
+      for (let offset = 0; offset < need.length; offset += QUERY_CHUNK_SIZE) {
+        rows.push(...await query(need.slice(offset, offset + QUERY_CHUNK_SIZE)))
+      }
       const byFlow = new Map(rows.map((r) => [r.code, normalize(r.rating)]))
       for (const flow of need) {
         const rating = byFlow.get(flow) ?? null
@@ -128,16 +132,24 @@ export function useCourseRating(code: string | undefined) {
 export function useCourseRatings(codes: string[]) {
   const [ratings, setRatings] = useState<Map<string, FlowRating | null>>(new Map())
   const key = codes.join(",")
+  const [settledKey, setSettledKey] = useState("")
 
   useEffect(() => {
     if (codes.length === 0) return
     let alive = true
-    getRatings(codes).then((m) => alive && setRatings(m))
+    getRatings(codes).then((m) => {
+      if (!alive) return
+      setRatings(m)
+      setSettledKey(key)
+    })
     return () => {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  return ratings
+  return {
+    ratings: settledKey === key ? ratings : new Map<string, FlowRating | null>(),
+    loading: codes.length > 0 && settledKey !== key,
+  }
 }
