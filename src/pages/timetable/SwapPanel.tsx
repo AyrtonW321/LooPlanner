@@ -1,6 +1,6 @@
 import type { TimetableEntry } from "../../lib/schedule/timetable"
 import type { Section } from "../../lib/catalog/courses"
-import { cardSurface, primaryButton } from "../../lib/ui"
+import { cardSurface, primaryButton, textLink } from "../../lib/ui"
 import { fmtMeetings } from "./format"
 
 export type SwapState = { entry: TimetableEntry; sections: Section[]; title: string; termCode: string }
@@ -25,7 +25,7 @@ export default function SwapPanel({
         <h2 className="text-sm font-semibold text-bone">
           Swap {swap.entry.code} {swap.entry.type}
         </h2>
-        <button onClick={onClose} className="text-xs text-fog hover:text-bone">Close</button>
+        <button onClick={onClose} className={`${textLink} min-h-6 px-2 text-xs`}>Close</button>
       </div>
       <p className="mb-3 text-xs text-fog">Pick a section — you make the change in Quest.</p>
       {loading ? (

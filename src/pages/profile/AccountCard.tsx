@@ -141,13 +141,15 @@ export default function AccountCard({
               <span className="text-xs font-medium text-bone">📷 Change</span>
             </button>
           </div>
-          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onPhotoChange} />
+          <label htmlFor="profile-picture-upload" className="sr-only">Profile picture upload</label>
+          <input id="profile-picture-upload" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onPhotoChange} aria-label="Profile picture upload" />
           <p className="mt-3 text-center text-xs text-ash">{user.email}</p>
         </div>
 
         <div className="space-y-4">
           <EditableField
             label="Display name"
+            id="display-name"
             editing={editName}
             onEdit={() => {
               setDisplayName(user.displayName || "")
@@ -155,6 +157,7 @@ export default function AccountCard({
             }}
           >
             <input
+              id="display-name"
               className={inputSurface}
               value={editName ? displayName : user.displayName || ""}
               onChange={(e) => setDisplayName(e.target.value)}
@@ -175,6 +178,7 @@ export default function AccountCard({
 
           <EditableField
             label="Email"
+            id="account-email"
             editing={editEmail}
             onEdit={() => {
               setEmail(user.email || "")
@@ -182,6 +186,7 @@ export default function AccountCard({
             }}
           >
             <input
+              id="account-email"
               className={inputSurface}
               value={editEmail ? email : user.email || ""}
               onChange={(e) => setEmail(e.target.value)}
@@ -204,8 +209,9 @@ export default function AccountCard({
           >
             {/* Hidden username lets password managers pair the new password with this account. */}
             <input type="email" autoComplete="username" value={user.email ?? ""} readOnly hidden />
-            <EditableField label="New password" editing={editPassword} onEdit={() => setEditPassword(true)}>
+            <EditableField label="New password" id="new-password" editing={editPassword} onEdit={() => setEditPassword(true)}>
               <input
+                id="new-password"
                 type="password"
                 className={inputSurface}
                 value={newPassword}

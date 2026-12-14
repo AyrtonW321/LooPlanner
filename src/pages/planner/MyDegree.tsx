@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Check } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useProfileMeta } from "../../lib/data/profile"
 import { fmtUnits, useDegreePlan } from "../../lib/data/degreePlan"
@@ -10,7 +11,7 @@ import {
   isMathCourse,
   type ReqGroup,
 } from "../../lib/prereq/requirements"
-import { cardSurface } from "../../lib/ui"
+import { cardSurface, textLink } from "../../lib/ui"
 
 function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = Math.min(100, Math.round((value / max) * 100))
@@ -37,7 +38,7 @@ function GroupCard({ group, have }: { group: ReqGroup; have: Set<string> }) {
     return (
       <div className="rounded-lg border border-border bg-muted px-4 py-3">
         <p className="text-sm text-mist">{group.label}</p>
-        <p className="mt-0.5 text-xs text-ash">Tracked manually</p>
+        <p className="mt-0.5 text-[13px] text-ash">Tracked manually</p>
       </div>
     )
   }
@@ -66,10 +67,13 @@ function GroupCard({ group, have }: { group: ReqGroup; have: Set<string> }) {
           const has = have.has(c.code)
           return (
             <li key={c.code} className="flex items-center gap-2 text-sm">
-              <span className={has ? "text-green-400" : "text-ash"}>{has ? "✓" : "○"}</span>
-              <span className="font-mono text-xs font-bold text-gold">{c.code}</span>
-              <span className="truncate text-xs text-fog">{c.name}</span>
-              {c.credit && <span className="ml-auto text-[10px] text-ash">{c.credit}</span>}
+              <span aria-hidden="true" className={`inline-flex size-4 flex-shrink-0 items-center justify-center rounded-full ${has ? "bg-green-500 text-white" : "border border-border text-ash"}`}>
+                {has ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : null}
+              </span>
+              <span className="sr-only">{has ? "Complete" : "Incomplete"}</span>
+              <span className="font-mono text-sm font-bold text-gold">{c.code}</span>
+              <span className="truncate text-[13px] text-fog">{c.name}</span>
+        {c.credit && <span className="ml-auto text-xs text-ash">{c.credit}</span>}
             </li>
           )
         })}
@@ -120,7 +124,7 @@ export default function MyDegree() {
             <span className="text-bone">{meta?.program || "your program"}</span> haven't
             been added yet.
           </p>
-          <p className="mt-2 text-xs text-ash">
+          <p className="mt-2 text-[13px] text-ash">
             The Bachelor of Mathematics degree-level requirements below still apply.
           </p>
         </div>
@@ -138,15 +142,15 @@ export default function MyDegree() {
             />
             <ul className="mt-2 space-y-1">
               {req.graduationRequirements.map((g, i) => (
-                <li key={i} className="flex gap-2 text-xs text-fog">
+                <li key={i} className="flex gap-2 text-[13px] text-fog">
                   <span className="text-ash">•</span>
                   {g}
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-ash">
+            <p className="text-[13px] text-ash">
               Units are estimated from your{" "}
-              <Link to="/app/planner" className="text-gold hover:text-gold">
+              <Link to="/app/planner" className={textLink}>
                 planned courses
               </Link>
               .

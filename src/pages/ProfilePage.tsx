@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useProfileMeta } from "../lib/data/profile"
-import { heading } from "../lib/ui"
+import { headingSm } from "../lib/ui"
 import AccountCard from "./profile/AccountCard"
 import AcademicSettingsCard from "./profile/AcademicSettingsCard"
 import type { RunAction } from "./profile/types"
@@ -35,8 +35,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className={heading}>Profile</h1>
+    <div className="space-y-6">
+      <h1 className={headingSm}>Profile</h1>
 
       {error && (
         <div role="alert" aria-live="polite" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
@@ -49,8 +49,10 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <AccountCard user={user} saving={saving} run={run} setError={setError} />
-      <AcademicSettingsCard meta={meta} saving={saving} run={run} save={save} setError={setError} />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <AccountCard user={user} saving={saving} run={run} setError={setError} />
+        <AcademicSettingsCard meta={meta} saving={saving} run={run} save={save} setError={setError} />
+      </div>
     </div>
   )
 }

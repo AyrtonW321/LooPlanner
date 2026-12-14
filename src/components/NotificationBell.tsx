@@ -28,7 +28,7 @@ export default function NotificationBell() {
       >
         <Bell size={18} />
         {label && (
-          <span className="absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-white">
+          <span className="absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-white dark:bg-red-200 dark:text-red-950">
             {label}
           </span>
         )}

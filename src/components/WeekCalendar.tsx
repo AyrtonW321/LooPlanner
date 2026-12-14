@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { DAY_LABELS, formatTime } from "../lib/catalog/courses"
 import type { TimetableEntry } from "../lib/schedule/timetable"
+import { layoutOverlaps } from "../lib/schedule/overlapLayout"
 
 const START = 8 * 60 // 8:00am
 const END = 21 * 60 // 9:00pm
@@ -76,6 +77,11 @@ export default function WeekCalendar({
     return out
   }, [entries, conflicts])
 
+  const positionedEvents = useMemo(
+    () => layoutOverlaps(events.map((event) => ({ ...event, day: event.day }))),
+    [events],
+  )
+
   const labelSize = compact ? "text-[9px]" : "text-[11px]"
 
   return (
@@ -113,9 +119,9 @@ export default function WeekCalendar({
               />
             ))}
 
-            {events
-              .filter((e) => e.day === dayIndex)
-              .map((e) => {
+            {positionedEvents
+              .filter(({ item }) => item.day === dayIndex)
+              .map(({ item: e, column, columnCount }) => {
                 const top = (e.start - START) * pxPerMin
                 const h = (e.end - e.start) * pxPerMin
                 const selected = selectedId === e.entry.sectionId
@@ -135,12 +141,14 @@ export default function WeekCalendar({
                           }
                         : undefined
                     }
-                    className={`absolute left-0.5 right-0.5 overflow-hidden rounded-md border px-1 py-0.5 backdrop-blur-sm ${
+                    className={`absolute overflow-hidden rounded-md border px-1 py-0.5 backdrop-blur-sm ${
                       onEventClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" : ""
                     } ${e.conflict ? "ring-2 ring-red-500/70" : selected ? "ring-2 ring-gold/80" : ""}`}
                     style={{
                       top,
                       height: h,
+                      left: `calc(${(column / columnCount) * 100}% + 2px)`,
+                      width: `calc(${100 / columnCount}% - 4px)`,
                       backgroundColor: e.conflict ? "rgba(248,113,113,0.16)" : e.color.bg,
                       borderColor: e.conflict ? "rgba(248,113,113,0.7)" : e.color.border,
                     }}

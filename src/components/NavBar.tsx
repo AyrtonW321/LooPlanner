@@ -4,6 +4,7 @@ import { signOut, type User } from "firebase/auth"
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, Sparkles } from "lucide-react"
 import { auth } from "../lib/firebase"
 import ThemeToggle from "./ThemeToggle"
+import { textLink } from "../lib/ui"
 import NotificationBell from "./NotificationBell"
 import { useAdvisorPopup } from "./advisor/AdvisorContext"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
@@ -48,7 +49,7 @@ export default function NavBar({ user }: { user: User }) {
         </button>
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-note"><GraduationCap size={22} /><p>A little planning.<br /><strong>A clearer path ahead.</strong></p><Link to="/app/planner" onClick={() => setMobileOpen(false)}>Make room for what’s next <ArrowUpRight size={14} /></Link></div>
+        <div className="sidebar-note"><GraduationCap size={22} /><p>A little planning.<br /><strong>A clearer path ahead.</strong></p><Link to="/app/planner" className={textLink} onClick={() => setMobileOpen(false)}>Make room for what’s next <ArrowUpRight size={14} /></Link></div>
         <NavLink to="/app/profile" className="workspace-nav-link" onClick={() => setMobileOpen(false)}><Settings size={18} /><span>Profile & settings</span></NavLink>
         <button type="button" className="workspace-nav-link w-full" onClick={logout}><LogOut size={18} /><span>Log out</span></button>
         {logoutError && <p role="alert" className="px-3 text-xs text-destructive">Couldn’t log out. Please try again.</p>}

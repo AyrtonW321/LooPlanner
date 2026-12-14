@@ -75,7 +75,7 @@ export default function PlannerTerms() {
   const showAside = hasProgram && asideOpen
 
   return (
-    <div className={`grid grid-cols-1 gap-6 ${showAside ? "lg:grid-cols-[1fr_320px]" : ""}`}>
+    <div className={`grid grid-cols-1 gap-6 ${showAside ? "lg:grid-cols-[minmax(0,1fr)_320px] min-[90rem]:grid-cols-[minmax(0,1fr)_380px]" : ""}`}>
       {/* Click-away backdrop for the course menu */}
       {menuKey && <div className="fixed inset-0 z-30" onClick={() => setMenuKey(null)} />}
       <div className="space-y-5">
@@ -101,7 +101,8 @@ export default function PlannerTerms() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        {/* At most two per row; one when the column is too narrow to show course names. */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(max(min(20rem,100%),calc(50%-0.5rem)),1fr))] gap-4">
           {slots.map((slot) =>
             slot.type === "study" ? (
               <StudyTermCard

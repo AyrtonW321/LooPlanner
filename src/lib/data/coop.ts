@@ -1,95 +1,19 @@
 import { useCallback, useMemo } from "react"
 import { useUserDoc } from "./userDoc"
+import { useProfileMeta } from "./profile"
 import type { PlannedCourse } from "./degreePlan"
+import {
+  COOP_SEQUENCES,
+  defaultSequenceId,
+  getProgramSequences,
+  getSequence,
+  sequenceFromPlan,
+  slotsForPlan,
+  type CoopSlot,
+} from "./coopSequences"
 
-export type SlotType = "study" | "work" | "off"
-
-export type CoopSlot = {
-  id: string
-  type: SlotType
-  /** Academic term (1A…) for study, work-term id (WT1…) for work, label for off. */
-  label: string
-}
-
-export type CoopSequence = {
-  id: string
-  label: string
-  description: string
-  slots: CoopSlot[]
-}
-
-const study = (label: string): CoopSlot => ({ id: label, type: "study", label })
-const work = (label: string): CoopSlot => ({ id: label, type: "work", label })
-const off = (label: string): CoopSlot => ({ id: label, type: "off", label })
-
-/**
- * The four official UW Mathematics entry-level co-op sequences (SEQ 1–4),
- * plus a Regular (non-co-op) option.
- * Source: uwaterloo.ca/new-math-students/co-op/sequence-charts
- */
-export const COOP_SEQUENCES: CoopSequence[] = [
-  {
-    id: "seq1",
-    label: "Sequence 1",
-    description: "Most common. Work terms alternate with study from 1B onward.",
-    slots: [
-      study("1A"), study("1B"), work("WT1"),
-      study("2A"), work("WT2"), study("2B"), work("WT3"),
-      study("3A"), work("WT4"), study("3B"), work("WT5"),
-      study("4A"), work("WT6"), study("4B"),
-    ],
-  },
-  {
-    id: "seq2",
-    label: "Sequence 2",
-    description: "Earlier access to upper-year courses; includes a longer work term.",
-    slots: [
-      study("1A"), study("1B"), work("WT1"),
-      study("2A"), study("2B"), work("WT2"),
-      study("3A"), work("WT3"), study("3B"), work("WT4"),
-      study("4A"), work("WT5"), work("WT6"), study("4B"),
-    ],
-  },
-  {
-    id: "seq3",
-    label: "Sequence 3",
-    description: "Delays work terms to year two; an off term in first year.",
-    slots: [
-      study("1A"), study("1B"), off("Off"),
-      study("2A"), work("WT1"), study("2B"), work("WT2"),
-      study("3A"), work("WT3"), study("3B"), work("WT4"),
-      study("4A"), work("WT5"), work("WT6"), study("4B"),
-    ],
-  },
-  {
-    id: "seq4",
-    label: "Sequence 4",
-    description: "First work term delayed until year two; no first-year off term.",
-    slots: [
-      study("1A"), study("1B"), study("2A"), work("WT1"),
-      study("2B"), work("WT2"), study("3A"), work("WT3"),
-      study("3B"), work("WT4"), study("4A"), work("WT5"),
-      work("WT6"), study("4B"),
-    ],
-  },
-  {
-    id: "regular",
-    label: "Regular (no co-op)",
-    description: "Eight consecutive study terms, no work terms.",
-    slots: [
-      study("1A"), study("1B"), study("2A"), study("2B"),
-      study("3A"), study("3B"), study("4A"), study("4B"),
-    ],
-  },
-]
-
-export function getSequence(id: string | undefined): CoopSequence {
-  return COOP_SEQUENCES.find((s) => s.id === id) ?? COOP_SEQUENCES[0]
-}
-
-export function defaultSequenceId(coop: "yes" | "no" | undefined): string {
-  return coop === "no" ? "regular" : "seq1"
-}
+export { COOP_SEQUENCES, defaultSequenceId, getProgramSequences, getSequence, sequenceFromPlan, slotsForPlan }
+export type { CoopSequence, CoopSlot, SlotType } from "./coopSequences"
 
 export type WorkRecord = {
   status: "employed" | "unemployed"
@@ -104,33 +28,49 @@ export type CoopPlan = {
   onlineCourses: Record<string, PlannedCourse[]>
 }
 
-const EMPTY: CoopPlan = { sequenceId: "seq1", work: {}, onlineCourses: {} }
-
 /** The active ordered slots: custom if present, else the template's. */
-export function effectiveSlots(plan: CoopPlan): CoopSlot[] {
-  return plan.slots && plan.slots.length ? plan.slots : getSequence(plan.sequenceId).slots
+export function effectiveSlots(plan: CoopPlan, faculty?: string, program?: string, coop?: "yes" | "no"): CoopSlot[] {
+  const { sequences } = getProgramSequences(faculty, program)
+  return slotsForPlan(plan, sequences, defaultSequenceId(coop, faculty, program))
 }
 
 export function useCoopPlan() {
   const { data, loading, update } = useUserDoc()
+  const { meta } = useProfileMeta()
 
   const plan = useMemo<CoopPlan>(() => {
     const d = data?.coopPlan as Partial<CoopPlan> | undefined
     return {
-      sequenceId: d?.sequenceId ?? EMPTY.sequenceId,
+      sequenceId: d?.sequenceId ?? defaultSequenceId(meta?.coop, meta?.faculty, meta?.program),
       slots: d?.slots,
       work: d?.work ?? {},
       onlineCourses: d?.onlineCourses ?? {},
     }
-  }, [data])
+  }, [data, meta?.coop, meta?.faculty, meta?.program])
+
+  const sequenceSet = useMemo(
+    () => getProgramSequences(meta?.faculty, meta?.program),
+    [meta?.faculty, meta?.program],
+  )
+  const selectedSequence = useMemo(
+    () => sequenceFromPlan(plan, sequenceSet.sequences, defaultSequenceId(meta?.coop, meta?.faculty, meta?.program)),
+    [plan, sequenceSet.sequences, meta?.coop, meta?.faculty, meta?.program],
+  )
+  const slots = useMemo(
+    () => slotsForPlan(plan, sequenceSet.sequences, defaultSequenceId(meta?.coop, meta?.faculty, meta?.program)),
+    [plan, sequenceSet.sequences, meta?.coop, meta?.faculty, meta?.program],
+  )
 
   const persist = useCallback((next: CoopPlan) => update({ coopPlan: next }), [update])
 
   // Choosing a stream resets the editable slots to that template.
   const setSequence = useCallback(
-    (sequenceId: string) =>
-      persist({ ...plan, sequenceId, slots: getSequence(sequenceId).slots.map((s) => ({ ...s })) }),
-    [plan, persist]
+    (sequenceId: string) => {
+      const sequence = sequenceSet.sequences.find((item) => item.id === sequenceId)
+        ?? getSequence(sequenceId, meta?.faculty, meta?.program)
+      persist({ ...plan, sequenceId: sequence.id, slots: sequence.slots.map((s) => ({ ...s })) })
+    },
+    [plan, persist, sequenceSet.sequences, meta?.faculty, meta?.program]
   )
 
   const setSlots = useCallback(
@@ -140,30 +80,30 @@ export function useCoopPlan() {
 
   const reorderSlots = useCallback(
     (from: number, to: number) => {
-      const slots = effectiveSlots(plan).map((s) => ({ ...s }))
-      if (from < 0 || from >= slots.length || to < 0 || to >= slots.length) return
-      const [moved] = slots.splice(from, 1)
-      slots.splice(to, 0, moved)
-      persist({ ...plan, slots })
+      const nextSlots = slots.map((s) => ({ ...s }))
+      if (from < 0 || from >= nextSlots.length || to < 0 || to >= nextSlots.length) return
+      const [moved] = nextSlots.splice(from, 1)
+      nextSlots.splice(to, 0, moved)
+      persist({ ...plan, slots: nextSlots })
     },
-    [plan, persist]
+    [plan, slots, persist]
   )
 
   const addWorkTerm = useCallback(() => {
-    const slots = effectiveSlots(plan).map((s) => ({ ...s }))
-    const n = slots.filter((s) => s.type === "work").length + 1
-    slots.push({ id: `WT-${crypto.randomUUID()}`, type: "work", label: `WT${n}` })
-    persist({ ...plan, slots })
-  }, [plan, persist])
+    const nextSlots = slots.map((s) => ({ ...s }))
+    const n = nextSlots.filter((s) => s.type === "work").length + 1
+    nextSlots.push({ id: `WT-${crypto.randomUUID()}`, type: "work", label: `WT${n}` })
+    persist({ ...plan, slots: nextSlots })
+  }, [plan, slots, persist])
 
   const removeSlot = useCallback(
     (id: string) => {
-      const slots = effectiveSlots(plan)
+      const nextSlots = slots
         .filter((s) => s.id !== id)
         .map((s) => ({ ...s }))
-      persist({ ...plan, slots })
+      persist({ ...plan, slots: nextSlots })
     },
-    [plan, persist]
+    [plan, slots, persist]
   )
 
   const setWork = useCallback(
@@ -197,7 +137,10 @@ export function useCoopPlan() {
 
   return {
     plan,
-    slots: effectiveSlots(plan),
+    slots,
+    sequences: sequenceSet.sequences,
+    sequenceNote: sequenceSet.note,
+    selectedSequence,
     loading,
     setSequence,
     setSlots,

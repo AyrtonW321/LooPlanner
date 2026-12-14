@@ -1,6 +1,7 @@
 import { useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import CourseSearch from "../../components/CourseSearch"
-import { COOP_SEQUENCES, useCoopPlan } from "../../lib/data/coop"
+import { useCoopPlan } from "../../lib/data/coop"
 import { cardSurface, inputSurface, subtleButton } from "../../lib/ui"
 
 export default function CoopPage() {
@@ -9,6 +10,9 @@ export default function CoopPage() {
     slots,
     loading,
     setSequence,
+    sequences,
+    sequenceNote,
+    selectedSequence,
     reorderSlots,
     addWorkTerm,
     removeSlot,
@@ -41,7 +45,7 @@ export default function CoopPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-bone">Co-op</h1>
         <p className="mt-1 text-sm text-fog">
-          Pick a Math sequence or build your own, and track each work term.
+          Pick a sequence for your program or build your own, and track each work term.
         </p>
       </div>
 
@@ -49,21 +53,23 @@ export default function CoopPage() {
       <div className={`${cardSurface} p-5`}>
         <h2 className="mb-3 text-sm font-semibold text-bone">Co-op Sequence</h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {COOP_SEQUENCES.map((s) => (
+          {sequences.map((s) => (
             <button
               key={s.id}
               onClick={() => setSequence(s.id)}
+              aria-pressed={selectedSequence?.id === s.id}
               className={`rounded-lg border px-4 py-3 text-left transition ${
-                s.id === plan.sequenceId && !plan.slots
+                selectedSequence?.id === s.id
                   ? "border-gold/60 bg-gold/10"
                   : "border-border bg-muted hover:bg-muted"
               }`}
             >
               <p className="text-sm font-semibold text-bone">{s.label}</p>
-              <p className="mt-0.5 text-xs text-fog">{s.description}</p>
+              {s.description && <p className="mt-0.5 text-xs text-fog">{s.description}</p>}
             </button>
           ))}
         </div>
+        {sequenceNote && <p className="mt-3 text-sm text-fog">{sequenceNote}</p>}
         <p className="mt-3 text-xs text-ash">
           Picking a sequence resets your custom layout below.
         </p>
@@ -107,22 +113,22 @@ export default function CoopPage() {
               <button
                 onClick={() => reorderSlots(slotIndex, slotIndex - 1)}
                 disabled={slotIndex === 0}
-                className="text-fog transition hover:text-bone disabled:opacity-20 disabled:hover:text-fog"
+                className="inline-flex size-6 items-center justify-center rounded-full text-fog transition hover:text-bone focus-visible:text-bone disabled:opacity-20"
                 aria-label={`Move ${slot.label} earlier`}
               >
-                ◀
+                <ChevronLeft size={14} aria-hidden="true" />
               </button>
               <button
                 onClick={() => reorderSlots(slotIndex, slotIndex + 1)}
                 disabled={slotIndex === slots.length - 1}
-                className="text-fog transition hover:text-bone disabled:opacity-20 disabled:hover:text-fog"
+                className="inline-flex size-6 items-center justify-center rounded-full text-fog transition hover:text-bone focus-visible:text-bone disabled:opacity-20"
                 aria-label={`Move ${slot.label} later`}
               >
-                ▶
+                <ChevronRight size={14} aria-hidden="true" />
               </button>
               <button
                 onClick={() => removeSlot(slot.id)}
-                className="text-fog opacity-0 transition hover:text-red-400 focus:opacity-100 group-hover:opacity-100"
+                className="inline-flex size-6 items-center justify-center rounded-full text-fog transition hover:text-red-400 focus-visible:opacity-100 group-hover:opacity-100"
                 aria-label={`Remove ${slot.label}`}
               >
                 ✕
@@ -191,7 +197,7 @@ export default function CoopPage() {
                           <span className="truncate text-xs text-fog">{course.name}</span>
                           <button
                             onClick={() => removeOnlineCourse(slot.id, course.code)}
-                            className="ml-auto text-xs text-ash transition hover:text-red-400"
+                            className="ml-auto inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-xs text-ash transition hover:text-red-400"
                             aria-label={`Remove ${course.code}`}
                           >
                             ✕

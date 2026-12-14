@@ -21,6 +21,10 @@ export const inputSurface =
 export const subtleButton =
   "rounded-lg border border-border bg-card text-fog transition hover:border-gold/30 hover:bg-muted hover:text-bone disabled:opacity-50 disabled:cursor-not-allowed"
 
+/** Inline links and secondary text actions. Keep them visibly interactive. */
+export const textLink =
+  "text-gold underline underline-offset-4 transition-colors hover:text-gold-dim focus-visible:text-gold-dim active:text-gold-dim"
+
 /** Primary action — solid gold pill, the only filled surface in the app. */
 export const primaryButton =
   "rounded-lg bg-primary font-medium text-primary-foreground transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:cursor-not-allowed"

@@ -3,18 +3,20 @@ import { labelText } from "../../lib/ui"
 /** Inline editable text field: locked until the pencil is clicked. */
 export function EditableField({
   label,
+  id,
   editing,
   onEdit,
   children,
 }: {
   label: string
+  id: string
   editing: boolean
   onEdit: () => void
   children: React.ReactNode
 }) {
   return (
     <div className="space-y-1.5">
-      <label className={labelText}>{label}</label>
+      <label htmlFor={id} className={labelText}>{label}</label>
       <div className="group relative">
         {children}
         {!editing && (

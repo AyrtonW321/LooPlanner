@@ -36,7 +36,7 @@ export default function WorkTermCard({ slot, coop, onOpen }: Props) {
               </button>
               <button
                 onClick={() => coop.removeOnlineCourse(slot.id, crs.code)}
-                className="flex-shrink-0 text-xs text-ash transition hover:text-red-400"
+                className="inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-xs text-ash transition hover:text-red-400"
                 aria-label={`Remove ${crs.code}`}
               >
                 ✕
