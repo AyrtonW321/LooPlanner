@@ -8,7 +8,7 @@ import { parsePrereqClauses } from "../lib/prereq/prereqParser"
 import { usePrereqIndex } from "../lib/prereq/usePrereq"
 import { useCourseRating } from "../lib/catalog/uwflow"
 import { RatingCard } from "../components/CourseRating"
-import { cardSurface, headingSm } from "../lib/ui"
+import { cardSurface, headingSm, textLink } from "../lib/ui"
 import { useCourseInfo } from "./courseinfo/useCourseInfo"
 import { LeadsTo, Prerequisites } from "./courseinfo/CourseRequirements"
 import SectionCard from "./courseinfo/SectionCard"
@@ -55,7 +55,7 @@ export default function CourseInfoPage() {
   if (!course) {
     return (
       <div className="space-y-4">
-        <Link to="/app/courses" className="text-sm text-gold hover:brightness-110">
+      <Link to="/app/courses" className={`${textLink} text-sm`}>
           ← Back to courses
         </Link>
         <div className={`${cardSurface} p-8 text-center text-sm text-fog`}>
@@ -67,7 +67,7 @@ export default function CourseInfoPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/app/courses" className="inline-block text-sm text-gold hover:brightness-110">
+      <Link to="/app/courses" className={`${textLink} inline-block text-sm`}>
         ← Back to courses
       </Link>
 
@@ -116,7 +116,7 @@ export default function CourseInfoPage() {
             ))}
           </div>
 
-          <Link to="/app/timetable" className="inline-block text-sm text-gold hover:brightness-110">
+          <Link to="/app/timetable" className={`${textLink} inline-block text-sm`}>
             View my timetable →
           </Link>
         </div>

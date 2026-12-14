@@ -1,5 +1,5 @@
 import type { ChosenSection } from "../../lib/schedule/conflicts"
-import { cardSurface, primaryButton } from "../../lib/ui"
+import { cardSurface, primaryButton, textLink } from "../../lib/ui"
 
 /** Conflict-free section combinations offered by "Suggest fix". */
 export default function SuggestionsPanel({
@@ -15,7 +15,7 @@ export default function SuggestionsPanel({
     <div className={`${cardSurface} p-4`}>
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-bone">Conflict-free suggestions</h2>
-        <button onClick={onDismiss} className="text-xs text-fog hover:text-bone">Dismiss</button>
+        <button onClick={onDismiss} className={`${textLink} min-h-6 px-2 text-xs`}>Dismiss</button>
       </div>
       {suggestions.length === 0 ? (
         <p className="text-sm text-fog">No conflict-free combination found for these courses.</p>

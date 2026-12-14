@@ -1,5 +1,5 @@
 import type { FlowRating } from "../lib/catalog/uwflow"
-import { cardSurface } from "../lib/ui"
+import { cardSurface, textLink } from "../lib/ui"
 
 const pct = (v: number | null) => (v == null ? "—" : `${Math.round(v * 100)}%`)
 
@@ -46,7 +46,7 @@ export function RatingCard({ code, rating }: { code: string; rating: FlowRating 
           href={flowUrl(code)}
           target="_blank"
           rel="noreferrer"
-          className="text-xs text-gold hover:text-gold/80"
+          className={`${textLink} text-xs`}
         >
           View on UW Flow ↗
         </a>
