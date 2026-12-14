@@ -3,7 +3,7 @@ import SelectMenu from "../../components/SelectMenu"
 import { errorMessage } from "../../lib/errors"
 import { ALL_TERM_IDS } from "../../lib/data/degreePlan"
 import { EMPTY_META, PROGRAMS_BY_FACULTY, type GradTerm, type ProfileMeta } from "../../lib/data/profile"
-import { cardSurface, headingSm, labelText, primaryButton, subtleButton } from "../../lib/ui"
+import { cardSurface, headingXs, labelText, primaryButton, subtleButton } from "../../lib/ui"
 import { SummaryRow } from "./ProfileFields"
 import type { RunAction } from "./types"
 import { useUnsavedWarning } from "./useUnsavedWarning"
@@ -71,7 +71,7 @@ export default function AcademicSettingsCard({
     <div className={`${cardSurface} p-6`}>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className={headingSm}>Academic Profile</h2>
+          <h2 className={headingXs}>Academic Profile</h2>
           <p className="text-sm text-ash">Used for degree audits, prerequisites, and recommendations.</p>
         </div>
         {!editSettings && (
