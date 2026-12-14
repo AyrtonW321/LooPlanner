@@ -8,10 +8,9 @@ import { findConflicts, entriesConflict, conflictFreeCombos, type ChosenSection 
 import { buildICS, downloadICS } from "../lib/schedule/ics"
 import { getCourseWithSections, getTermInfo } from "../lib/catalog/catalog"
 import type { Section } from "../lib/catalog/courses"
-import { useCourseRatings } from "../lib/catalog/uwflow"
 import SelectMenu from "../components/SelectMenu"
 import WeekCalendar from "../components/WeekCalendar"
-import { cardSurface, primaryButton, subtleButton, inputSurface } from "../lib/ui"
+import { cardSurface, primaryButton, subtleButton, inputSurface, textLink } from "../lib/ui"
 import { sectionToEntry } from "./timetable/format"
 import ImportPanel from "./timetable/ImportPanel"
 import SuggestionsPanel from "./timetable/SuggestionsPanel"
@@ -48,7 +47,6 @@ export default function TimetablePage() {
   const termEntries = useMemo(() => entries.filter((e) => termOf(e) === term), [entries, term])
   const conflicts = useMemo(() => findConflicts(termEntries), [termEntries])
   const courseCodes = useMemo(() => [...new Set(termEntries.map((e) => e.code))], [termEntries])
-  const ratings = useCourseRatings(courseCodes)
 
   const totalHours = useMemo(() => {
     let m = 0
@@ -60,7 +58,8 @@ export default function TimetablePage() {
     const others = entries.filter((e) => termOf(e) !== term)
     persist([...others, ...list.map((e) => ({ ...e, term }))])
   }
-  const removeEntry = (sectionId: string) => persist(entries.filter((e) => e.sectionId !== sectionId))
+  const removeEntry = (sectionId: string) => persist(entries.filter((e) => termOf(e) !== term || e.sectionId !== sectionId))
+  const removeCourse = (code: string) => persist(entries.filter((e) => termOf(e) !== term || e.code !== code))
 
   const onExport = () => {
     if (termEntries.length === 0) return
@@ -210,7 +209,7 @@ export default function TimetablePage() {
           <div className={`${cardSurface} p-4`}>
             <div className="mb-2 flex items-center justify-between">
               <p className="text-sm font-semibold text-bone">{compareSchedule.name}</p>
-              <button onClick={() => setCompareId("")} className="text-xs text-fog hover:text-bone">Close</button>
+              <button onClick={() => setCompareId("")} className={`${textLink} min-h-6 px-2 text-xs`}>Close</button>
             </div>
             <WeekCalendar entries={compareSchedule.entries} compact />
           </div>
@@ -231,7 +230,7 @@ export default function TimetablePage() {
             {swap ? (
               <SwapPanel swap={swap} loading={swapLoading} feasible={swapFeasible} onSwap={applySwap} onClose={() => setSwap(null)} />
             ) : (
-              <CourseList entries={termEntries} ratings={ratings} onOpen={openSwap} onRemove={removeEntry} />
+              <CourseList entries={termEntries} onOpen={openSwap} onRemoveSection={removeEntry} onRemoveCourse={removeCourse} />
             )}
             <SavedSchedules
               schedules={schedules}

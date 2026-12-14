@@ -1,52 +1,75 @@
+import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import type { TimetableEntry } from "../../lib/schedule/timetable"
+import { groupEntriesByCourse, sectionLabel } from "../../lib/schedule/courseGroups"
 import type { SavedSchedule } from "../../lib/schedule/schedules"
-import type { FlowRating } from "../../lib/catalog/uwflow"
-import { cardSurface } from "../../lib/ui"
-import { fmtMeetings } from "./format"
+import { cardSurface, textLink } from "../../lib/ui"
 
 export function CourseList({
   entries,
-  ratings,
   onOpen,
-  onRemove,
+  onRemoveSection,
+  onRemoveCourse,
 }: {
   entries: TimetableEntry[]
-  ratings: Map<string, FlowRating | null>
   onOpen: (e: TimetableEntry) => void
-  onRemove: (sectionId: string) => void
+  onRemoveSection: (sectionId: string) => void
+  onRemoveCourse: (code: string) => void
 }) {
+  const [expandedCode, setExpandedCode] = useState<string | null>(null)
+  const groups = useMemo(() => groupEntriesByCourse(entries), [entries])
+
   return (
     <div className={`${cardSurface} p-5`}>
       <h2 className="mb-3 text-sm font-semibold text-bone">Your Courses</h2>
       {entries.length === 0 ? (
         <p className="text-sm text-fog">
           Nothing here yet.{" "}
-          <Link to="/app/courses" className="text-gold hover:text-gold/80">Browse courses</Link>.
+          <Link to="/app/courses" className={textLink}>Browse courses</Link>.
         </p>
       ) : (
         <ul className="space-y-2">
-          {entries.map((e) => {
-            const r = ratings.get(e.code)
+          {groups.map((group) => {
+            const expanded = expandedCode === group.code
             return (
-              <li key={e.sectionId} className="rounded-lg border border-border bg-muted px-3 py-2">
+              <li key={group.code} className="rounded-lg border border-border bg-muted px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <button onClick={() => onOpen(e)} className="min-w-0 flex-1 text-left">
-                    <p className="font-mono text-xs font-medium text-bone">
-                      {e.code} <span className="text-fog">{e.type} {e.section}</span>
-                    </p>
-                    <p className="truncate text-[11px] text-fog">{e.title}</p>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedCode((current) => current === group.code ? null : group.code)}
+                    aria-expanded={expanded}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="block font-mono text-xs font-medium text-bone">{group.code}</span>
+                    <span className="block truncate text-[11px] text-fog">{group.title}</span>
                   </button>
-                  <button onClick={() => onRemove(e.sectionId)} className="flex-shrink-0 text-xs text-ash transition hover:text-red-400" aria-label={`Remove ${e.code}`}>✕</button>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveCourse(group.code)}
+                    className="inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-ash transition hover:text-red-400"
+                    aria-label={`Remove all ${group.code} sections from ${group.entries[0].term ?? "this term"}`}
+                  >✕</button>
                 </div>
-                <p className="mt-1 text-[11px] text-fog">
-                  {e.meetings.length ? fmtMeetings(e.meetings) : "Online"}
-                  {e.meetings[0]?.location ? ` · ${e.meetings[0].location}` : ""}
-                </p>
-                {r && r.filled > 0 && (
-                  <p className="mt-0.5 text-[11px] text-green-400/80">
-                    👍 {Math.round((r.liked ?? 0) * 100)}% liked · {r.filled} ratings
-                  </p>
+                {expanded && (
+                  <ul className="mt-2 space-y-1 border-t border-border pt-2">
+                    {group.entries.map((entry) => (
+                      <li key={entry.sectionId} className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpen(entry)}
+                          className={`${textLink} min-h-6 min-w-0 flex-1 text-left text-xs`}
+                        >
+                          {sectionLabel(entry)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveSection(entry.sectionId)}
+                          className="inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-ash transition hover:text-red-400"
+                          aria-label={`Remove ${sectionLabel(entry)} of ${group.code}`}
+                        >✕</button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </li>
             )
@@ -79,9 +102,9 @@ export function SavedSchedules({
               <p className="truncate text-xs font-medium text-bone">{s.name}</p>
               <p className="text-[10px] text-fog">{s.term} · {s.entries.length} sections</p>
             </div>
-            <button onClick={() => onLoad(s)} className="text-[11px] text-gold hover:text-gold/80">Load</button>
-            <button onClick={() => onCompare(s.id)} className="text-[11px] text-fog hover:text-bone">Compare</button>
-            <button onClick={() => onRemove(s.id)} className="text-xs text-ash hover:text-red-400" aria-label="Delete">✕</button>
+            <button onClick={() => onLoad(s)} className={`${textLink} min-h-6 px-1 text-xs`}>Load</button>
+            <button onClick={() => onCompare(s.id)} className={`${textLink} min-h-6 px-1 text-xs`}>Compare</button>
+            <button onClick={() => onRemove(s.id)} className="inline-flex size-6 flex-shrink-0 items-center justify-center rounded text-xs text-ash hover:text-red-400" aria-label="Delete">✕</button>
           </li>
         ))}
       </ul>
