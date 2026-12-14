@@ -3,8 +3,8 @@ import { Link } from "react-router-dom"
 import { useProfileMeta } from "../lib/data/profile"
 import { useTimetable } from "../lib/schedule/timetable"
 import { ALL_TERM_IDS, termProgressPct } from "../lib/data/degreePlan"
-import { getSequence, useCoopPlan } from "../lib/data/coop"
-import { cardSurface, headingSm, primaryButton } from "../lib/ui"
+import { useCoopPlan } from "../lib/data/coop"
+import { cardSurface, headingSm, primaryButton, textLink } from "../lib/ui"
 
 function greeting() {
   const h = new Date().getHours()
@@ -21,30 +21,20 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
   )
 }
 
-function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <Card>
-      <p className="text-xs font-medium uppercase tracking-widest text-fog">{label}</p>
-      <p className="mt-2 truncate text-2xl font-medium text-bone" title={value}>
-        {value}
-      </p>
-      {sub && <p className="mt-0.5 text-xs text-fog">{sub}</p>}
-    </Card>
-  )
-}
-
 export default function Dashboard() {
   const { user, meta } = useProfileMeta()
   const { entries } = useTimetable()
-  const { plan: coopPlan, slots: coopSlots } = useCoopPlan()
-  const sequenceLabel = coopPlan.slots?.length ? "Custom" : getSequence(coopPlan.sequenceId).label
+  const { slots: coopSlots, selectedSequence } = useCoopPlan()
+  const sequenceLabel = selectedSequence?.label ?? "Custom"
 
   const name = user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "there"
 
-  const program = meta?.program || "Your program"
-  const subtitle = [meta?.faculty, meta?.program].filter(Boolean).join(" · ") || "Set up your profile"
-  const grad = meta?.gradTerm && meta?.gradYear ? `${meta.gradTerm} ${meta.gradYear}` : "—"
-  const coop = meta?.coop === "no" ? "Regular" : "Co-op"
+  const subtitle = [
+    meta?.faculty,
+    meta?.program,
+    meta?.coop === "yes" ? "Co-op" : meta?.coop === "no" ? "Regular" : null,
+    meta?.gradTerm && meta?.gradYear ? `Graduating ${meta.gradTerm} ${meta.gradYear}` : null,
+  ].filter(Boolean).join(" · ")
 
   // Unique courses currently on the timetable.
   const timetableCourses = useMemo(() => {
@@ -68,60 +58,41 @@ export default function Dashboard() {
           <h1 className={headingSm}>
             {greeting()}, {name}
           </h1>
-          <p className="mt-1 text-sm text-fog">{subtitle}</p>
+          {subtitle && <p className="mt-1 text-sm text-fog">{subtitle}</p>}
         </div>
         <Link to="/app/planner" className={`${primaryButton} px-4 py-2 text-sm`}>
           Open Degree Planner
         </Link>
       </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Program" value={program} sub={meta?.faculty || ""} />
-        <StatCard label="Co-op" value={coop} />
-        <StatCard label="Graduation" value={grad} />
-        <StatCard label="On Timetable" value={String(timetableCourses.length)} sub="courses" />
-      </div>
-
       {/* Degree progress */}
       <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-bone">Degree Progress</h2>
-            <span className="text-xs text-fog">{progressPercent}%</span>
-          </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-700"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
-            <div className="rounded-lg bg-muted py-3">
-              <p className="text-lg font-medium text-bone">{currentTerm || "—"}</p>
-              <p className="text-xs text-fog">Current term</p>
-            </div>
-            <div className="rounded-lg bg-muted py-3">
-              <p className="text-lg font-medium text-bone">{termsDone}</p>
-              <p className="text-xs text-fog">Terms completed</p>
-            </div>
-            <div className="rounded-lg bg-muted py-3">
-              <p className="text-lg font-medium text-bone">{termsLeft}</p>
-              <p className="text-xs text-fog">Terms remaining</p>
-            </div>
-          </div>
-          {!currentTerm && (
-            <p className="mt-3 text-xs text-ash">
-              Set your current term in{" "}
-              <Link to="/app/profile" className="text-gold hover:brightness-110">
-                your profile
-              </Link>{" "}
-              to track progress.
-            </p>
-          )}
-          <Link to="/app/planner" className="mt-4 inline-block text-xs text-gold hover:brightness-110">
-            Plan your terms →
-          </Link>
-        </Card>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-sm font-medium text-bone">Degree Progress</h2>
+          <span className="text-xs text-fog">{progressPercent}%</span>
+        </div>
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-700"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+        <p className="mt-3 text-sm text-fog">
+          {currentTerm ? `${currentTerm} now · ` : ""}{termsDone} terms done · {termsLeft} left
+        </p>
+        {!currentTerm && (
+          <p className="mt-3 text-xs text-ash">
+            Set your current term in{" "}
+            <Link to="/app/profile" className={textLink}>
+              your profile
+            </Link>{" "}
+            to track progress.
+          </p>
+        )}
+        <Link to="/app/planner" className={`${textLink} mt-4 inline-block text-xs`}>
+          Plan your terms →
+        </Link>
+      </Card>
 
       {/* Co-op sequence strip */}
       {meta?.coop === "yes" && (
@@ -130,7 +101,7 @@ export default function Dashboard() {
             <h2 className="text-sm font-medium text-bone">
               Co-op Sequence · {sequenceLabel}
             </h2>
-            <Link to="/app/planner/coop" className="text-xs text-gold hover:brightness-110">
+            <Link to="/app/planner/coop" className={`${textLink} text-xs`}>
               Manage
             </Link>
           </div>
@@ -142,7 +113,7 @@ export default function Dashboard() {
                   slot.type === "study"
                     ? "border border-gold/30 bg-gold/10 text-gold"
                     : slot.type === "work"
-                    ? "border border-work-term/30 bg-work-term/10 text-work-term"
+                    ? "border border-work-term/30 bg-work-term/10 text-sky-900 dark:text-sky-200"
                     : "border border-border bg-muted text-fog"
                 }`}
               >
@@ -153,19 +124,19 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Timetable + quick actions */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      {/* Timetable */}
+      <div className="grid grid-cols-1 gap-4">
+        <Card>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-medium text-bone">Your Timetable</h2>
-            <Link to="/app/timetable" className="text-xs text-gold hover:brightness-110">
+            <Link to="/app/timetable" className={`${textLink} text-xs`}>
               View
             </Link>
           </div>
           {timetableCourses.length === 0 ? (
             <p className="py-4 text-sm text-fog">
               No courses on your timetable yet.{" "}
-              <Link to="/app/courses" className="text-gold hover:brightness-110">
+              <Link to="/app/courses" className={textLink}>
                 Browse courses
               </Link>
               .
@@ -183,27 +154,6 @@ export default function Dashboard() {
           )}
         </Card>
 
-        {/* Quick actions */}
-        <Card>
-          <h2 className="mb-4 text-sm font-medium text-bone">Quick Actions</h2>
-          <div className="space-y-2">
-            {[
-              { label: "Browse courses", to: "/app/courses" },
-              { label: "Degree planner", to: "/app/planner" },
-              { label: "View timetable", to: "/app/timetable" },
-              { label: "Profile settings", to: "/app/profile" },
-            ].map((a) => (
-              <Link
-                key={a.label}
-                to={a.to}
-                className="flex items-center justify-between rounded-lg border border-border bg-muted px-4 py-2.5 text-sm text-fog transition hover:border-gold/30 hover:bg-muted hover:text-bone"
-              >
-                {a.label}
-                <span className="text-ash">→</span>
-              </Link>
-            ))}
-          </div>
-        </Card>
       </div>
     </div>
   )
