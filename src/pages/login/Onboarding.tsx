@@ -8,7 +8,7 @@ import {
   useProfileMeta,
   type ProfileMeta,
 } from "../../lib/data/profile"
-import { defaultSequenceId } from "../../lib/data/coop"
+import { defaultSequenceId, getProgramSequences } from "../../lib/data/coop"
 import { useUserDoc } from "../../lib/data/userDoc"
 import { errorMessage } from "../../lib/errors"
 import {
@@ -29,7 +29,7 @@ export default function Onboarding() {
 
   const [step, setStep] = useState(0)
   const [draft, setDraft] = useState<ProfileMeta>(EMPTY_META)
-  const [seqId, setSeqId] = useState(defaultSequenceId("yes"))
+  const [sequenceChoice, setSequenceChoice] = useState<{ key: string; id: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -50,6 +50,15 @@ export default function Onboarding() {
     () => (draft.faculty ? PROGRAMS_BY_FACULTY[draft.faculty] ?? [] : []),
     [draft.faculty]
   )
+  const sequenceSet = useMemo(
+    () => getProgramSequences(draft.faculty, draft.program),
+    [draft.faculty, draft.program],
+  )
+  const sequenceKey = `${draft.faculty}:${draft.program}:${draft.coop}`
+  const seqId = sequenceChoice?.key === sequenceKey && sequenceSet.sequences.some((sequence) => sequence.id === sequenceChoice.id)
+    ? sequenceChoice.id
+    : defaultSequenceId(draft.coop, draft.faculty, draft.program)
+  const setSeqId = (id: string) => setSequenceChoice({ key: sequenceKey, id })
 
   // Gate: wait for load, bounce out if not signed in or already onboarded.
   if (loading) {
@@ -102,7 +111,7 @@ export default function Onboarding() {
             title: "Pick your co-op sequence",
             subtitle: "How your study and work terms alternate. You can change this later.",
             valid: true,
-            body: <SequenceStep seqId={seqId} setSeqId={setSeqId} />,
+            body: <SequenceStep seqId={seqId} setSeqId={setSeqId} sequences={sequenceSet.sequences} note={sequenceSet.note} />,
           },
         ]
       : []),

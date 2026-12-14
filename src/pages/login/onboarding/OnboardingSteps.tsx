@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react"
 import SelectMenu from "../../../components/SelectMenu"
 import { PROGRAMS_BY_FACULTY, type GradTerm, type ProfileMeta } from "../../../lib/data/profile"
-import { COOP_SEQUENCES } from "../../../lib/data/coop"
+import type { CoopSequence } from "../../../lib/data/coop"
 import { ALL_TERM_IDS } from "../../../lib/data/degreePlan"
 
 const FACULTIES = Object.keys(PROGRAMS_BY_FACULTY)
@@ -85,10 +85,20 @@ export function CoopStep({ draft, setDraft }: DraftProps) {
   )
 }
 
-export function SequenceStep({ seqId, setSeqId }: { seqId: string; setSeqId: (id: string) => void }) {
+export function SequenceStep({
+  seqId,
+  setSeqId,
+  sequences,
+  note,
+}: {
+  seqId: string
+  setSeqId: (id: string) => void
+  sequences: CoopSequence[]
+  note: string | null
+}) {
   return (
     <div className="space-y-2">
-      {COOP_SEQUENCES.filter((s) => s.id !== "regular").map((s) => (
+      {sequences.map((s) => (
         <button
           key={s.id}
           type="button"
@@ -100,9 +110,10 @@ export function SequenceStep({ seqId, setSeqId }: { seqId: string; setSeqId: (id
           <span className={`text-sm font-medium ${seqId === s.id ? "text-gold" : "text-bone"}`}>
             {s.label}
           </span>
-          <span className="mt-0.5 block text-xs text-ash">{s.description}</span>
+          {s.description && <span className="mt-0.5 block text-xs text-ash">{s.description}</span>}
         </button>
       ))}
+      {note && <p className="pt-2 text-sm text-fog">{note}</p>}
     </div>
   )
 }
