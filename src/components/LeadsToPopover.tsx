@@ -16,10 +16,10 @@ export default function LeadsToPopover({ codes }: Props) {
       <PopoverTrigger
         title="Courses this leads to"
         aria-label={`Courses this leads to (${codes.length})`}
-        className={`flex-shrink-0 rounded-full border px-1.5 text-[10px] transition ${
+        className={`inline-flex min-h-6 min-w-6 flex-shrink-0 items-center justify-center rounded-full border px-1.5 text-[10px] transition ${
           open
-            ? "border-gold/40 bg-gold/10 text-gold"
-            : "border-border bg-muted text-ash hover:border-gold/30 hover:text-gold"
+            ? "border-gold/40 bg-gold/10 text-amber-950 dark:text-gold"
+            : "border-border bg-muted text-mist hover:border-gold/30 hover:text-gold"
         }`}
       >
         →{codes.length}
