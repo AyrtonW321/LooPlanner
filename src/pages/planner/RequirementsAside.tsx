@@ -69,7 +69,7 @@ export default function RequirementsAside({ onCollapse }: { onCollapse?: () => v
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-bone">My Degree</h2>
           <div className="flex items-center gap-2">
-            <Link to="/app/planner/degree" className={`${textLink} text-xs`}>
+            <Link to="/app/planner/degree" className={`${textLink} inline-flex min-h-6 items-center text-xs`}>
               Details
             </Link>
             {onCollapse && (

@@ -98,7 +98,7 @@ export function SequenceStep({
 }) {
   return (
     <div className="space-y-2">
-      {sequences.map((s) => (
+      {sequences.filter((s) => s.id !== "regular").map((s) => (
         <button
           key={s.id}
           type="button"

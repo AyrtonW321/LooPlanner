@@ -140,9 +140,9 @@ export default function StudyTermCard({
                     onClick={() => setMenuKey((k) => (k === key ? null : key))}
                     aria-haspopup="menu"
                     aria-expanded={menuKey === key}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    className="flex min-h-6 min-w-0 flex-1 items-center gap-2 text-left"
                   >
-                    <span className="font-mono text-xs font-bold text-gold">{crs.code}</span>
+                    <span className="flex-shrink-0 font-mono text-xs font-bold text-gold">{crs.code}</span>
                     <span className="truncate text-xs text-fog">{crs.name}</span>
                   </button>
 
