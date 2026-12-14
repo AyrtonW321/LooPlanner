@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react"
-import { Link, useSearchParams } from "react-router-dom"
+import { useEffect, useMemo, useState } from "react"
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom"
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Grid2X2, List } from "lucide-react"
 import Combobox from "../components/Combobox"
 import {
@@ -10,14 +10,15 @@ import {
   USE_API,
 } from "../lib/catalog/catalog"
 import type { Course } from "../lib/catalog/courses"
+import { ALL_SUBJECTS, readCatalogSearch, writeCatalogSearch } from "../lib/catalog/catalogSearch"
 import { sortCourses, type CourseSortKey, type SortDirection } from "../lib/catalog/courseSort"
 import { useTimetable } from "../lib/schedule/timetable"
 import { useCourseRatings, type FlowRating } from "../lib/catalog/uwflow"
 import { RatingBadges } from "../components/CourseRating"
 import { cardSurface, headingSm, inputSurface, textLink } from "../lib/ui"
 
-const ALL_SUBJECTS = "ALL"
 const PAGE_SIZE = 60
+const NO_RATINGS = new Map<string, FlowRating | null>()
 const SORT_OPTIONS: { value: CourseSortKey; label: string }[] = [
   { value: "code", label: "Course code" },
   { value: "name", label: "Name" },
@@ -41,7 +42,8 @@ function ratingCount(rating: FlowRating | null | undefined) {
 
 export default function CoursesPage() {
   const [params, setParams] = useSearchParams()
-  const initialQRef = useRef(params.get("q") ?? "")
+  const location = useLocation()
+  const navigationType = useNavigationType()
 
   const [term, setTerm] = useState<{ termCode: string; name: string } | null>(null)
   const [subjects, setSubjects] = useState<{ code: string; name: string }[]>([])
@@ -61,6 +63,19 @@ export default function CoursesPage() {
     }
   })
 
+  // Re-read the URL on arrival and when something else navigates here (toolbar
+  // search, back button). The page's own writes are tagged so typing isn't undone.
+  const [seededKey, setSeededKey] = useState<string | null>(null)
+  if (subjects.length > 0 && location.key !== seededKey) {
+    setSeededKey(location.key)
+    if (seededKey === null || navigationType === "POP" || !location.state?.fromCatalog) {
+      const next = readCatalogSearch(params, subjects.map((item) => item.code))
+      setSubject(next.subject)
+      setFilter(next.filter)
+      setPage(1)
+    }
+  }
+
   const coursesKey = term && subject ? `${term.termCode}:${subject}` : ""
   const loading = !!coursesKey && coursesFor?.key !== coursesKey
   const courseError = coursesFor?.key === coursesKey ? coursesFor.error : null
@@ -74,17 +89,6 @@ export default function CoursesPage() {
         if (!active) return
         setTerm(currentTerm)
         setSubjects(loadedSubjects)
-
-        const q = initialQRef.current.trim()
-        const match = q.match(/^([A-Za-z]+)\s*(.*)$/)
-        const guessedSubject = match?.[1]?.toUpperCase()
-        if (guessedSubject && loadedSubjects.some((item) => item.code === guessedSubject)) {
-          setSubject(guessedSubject)
-          setFilter(match?.[2] ?? "")
-        } else {
-          setSubject(loadedSubjects.find((item) => item.code === "CS")?.code ?? loadedSubjects[0]?.code ?? ALL_SUBJECTS)
-          setFilter(q)
-        }
       })
       .catch((cause) => active && setError(cause?.message ?? "Failed to load catalog."))
     return () => {
@@ -121,33 +125,34 @@ export default function CoursesPage() {
     )
   }, [courses, filter])
 
+  // Code and name order don't depend on ratings, so sort first and fetch ratings
+  // for the rows actually on screen. Rating sorts need every result's rating.
+  const presorted = useMemo(
+    () => sortCourses(results, NO_RATINGS, sortKey, direction),
+    [results, sortKey, direction],
+  )
   const needsAllRatings = sortKey !== "code" && sortKey !== "name"
   const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount)
-  const pageCourses = useMemo(
-    () => results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-    [results, currentPage],
-  )
+  const pageStart = (currentPage - 1) * PAGE_SIZE
   const ratingCodes = useMemo(
-    () => (needsAllRatings ? results : pageCourses).map((course) => course.code),
-    [needsAllRatings, results, pageCourses],
+    () => (needsAllRatings ? presorted : presorted.slice(pageStart, pageStart + PAGE_SIZE)).map((course) => course.code),
+    [needsAllRatings, presorted, pageStart],
   )
   const { ratings, loading: ratingsLoading } = useCourseRatings(ratingCodes)
   const sortedResults = useMemo(
-    () => sortCourses(results, ratings, sortKey, direction),
-    [results, ratings, sortKey, direction],
+    () => (needsAllRatings ? sortCourses(presorted, ratings, sortKey, direction) : presorted),
+    [needsAllRatings, presorted, ratings, sortKey, direction],
   )
-  const visibleCourses = sortedResults.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const visibleCourses = sortedResults.slice(pageStart, pageStart + PAGE_SIZE)
 
-  const queryForUrl = (query: string, nextSubject = subject) =>
-    nextSubject === ALL_SUBJECTS ? query.trim() : `${nextSubject} ${query}`.trim()
+  const writeUrl = (nextSubject: string, query: string) =>
+    setParams(writeCatalogSearch(nextSubject, query), { replace: true, state: { fromCatalog: true } })
 
   const onFilter = (value: string) => {
     setFilter(value)
     setPage(1)
-    const q = queryForUrl(value)
-    if (q) setParams({ q }, { replace: true })
-    else setParams({}, { replace: true })
+    writeUrl(subject, value)
   }
 
   const changeSort = (nextKey: CourseSortKey) => {
@@ -192,8 +197,7 @@ export default function CoursesPage() {
             setSubject(code)
             setFilter("")
             setPage(1)
-            const q = code === ALL_SUBJECTS ? "" : code
-            setParams(q ? { q } : {}, { replace: true })
+            writeUrl(code, "")
           }}
         />
         <div className="space-y-1.5">
@@ -285,24 +289,28 @@ export default function CoursesPage() {
               {visibleCourses.map((course) => {
                 const rating = ratings.get(course.code)
                 return (
-                  <Link
+                  <div
                     key={course.code}
-                    to={`/app/courses/${encodeURIComponent(course.code)}`}
                     role="row"
-                    className={`${cardSurface} grid grid-cols-[minmax(0,1fr)_repeat(4,3.1rem)] items-center gap-1 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted sm:grid-cols-[minmax(0,1fr)_repeat(4,5rem)] sm:gap-2`}
+                    className={`${cardSurface} relative grid grid-cols-[minmax(0,1fr)_repeat(4,3.1rem)] items-center gap-1 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted focus-within:bg-muted sm:grid-cols-[minmax(0,1fr)_repeat(4,5rem)] sm:gap-2`}
                   >
-                    <span role="cell" className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-                      <span className="flex items-center gap-2">
-                        <span className="shrink-0 rounded bg-gold-soft px-1.5 py-0.5 font-mono text-[11px] font-medium text-gold">{course.code}</span>
-                        {addedCodes.has(course.code) && <span className="rounded border border-green-500/30 bg-green-500/10 px-1 py-0.5 text-[9px] font-medium uppercase text-green-400">Added</span>}
-                      </span>
-                      <span className="min-w-0 truncate text-xs text-bone sm:text-sm">{course.name}</span>
+                    <span role="cell" className="min-w-0">
+                      <Link
+                        to={`/app/courses/${encodeURIComponent(course.code)}`}
+                        className="flex min-w-0 flex-col gap-0.5 after:absolute after:inset-0 sm:flex-row sm:items-center sm:gap-2"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="shrink-0 rounded bg-gold-soft px-1.5 py-0.5 font-mono text-[11px] font-medium text-gold">{course.code}</span>
+                          {addedCodes.has(course.code) && <span className="rounded border border-green-500/30 bg-green-500/10 px-1 py-0.5 text-[9px] font-medium uppercase text-green-400">Added</span>}
+                        </span>
+                        <span className="min-w-0 truncate text-xs text-bone sm:text-sm">{course.name}</span>
+                      </Link>
                     </span>
                     <span role="cell" className="text-right text-xs text-fog">{ratingText(metric(rating, "liked"))}</span>
                     <span role="cell" className="text-right text-xs text-fog">{ratingText(metric(rating, "useful"))}</span>
                     <span role="cell" className="text-right text-xs text-fog">{ratingText(metric(rating, "easy"))}</span>
                     <span role="cell" className="text-right text-xs text-fog">{ratingCount(rating)}</span>
-                  </Link>
+                  </div>
                 )
               })}
             </div>

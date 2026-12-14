@@ -38,3 +38,10 @@ describe("sortCourses", () => {
     },
   )
 })
+
+describe("placeholder codes", () => {
+  it("sends single-X transfer codes to the end too", () => {
+    const list = [course("CS 23X"), course("CS 461XW"), course("CS 240")]
+    expect(sortCourses(list, new Map(), "code", "asc").map((item) => item.code)).toEqual(["CS 240", "CS 23X", "CS 461XW"])
+  })
+})

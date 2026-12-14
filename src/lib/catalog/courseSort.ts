@@ -11,6 +11,11 @@ function ratingValue(rating: FlowRating | null | undefined, key: CourseSortKey) 
   return null
 }
 
+/** Transfer-credit placeholders have an X in the course number (CS 1XX, CS 23X). */
+function isPlaceholder(code: string) {
+  return /X/i.test(code.split(" ")[1] ?? "")
+}
+
 /** Sort catalog results while keeping transfer placeholders at the end. */
 export function sortCourses(
   courses: Course[],
@@ -20,8 +25,8 @@ export function sortCourses(
 ): Course[] {
   const sign = direction === "asc" ? 1 : -1
   return [...courses].sort((a, b) => {
-    const aPlaceholder = a.code.toUpperCase().includes("XX")
-    const bPlaceholder = b.code.toUpperCase().includes("XX")
+    const aPlaceholder = isPlaceholder(a.code)
+    const bPlaceholder = isPlaceholder(b.code)
     if (aPlaceholder !== bPlaceholder) return aPlaceholder ? 1 : -1
 
     if (key === "code" || key === "name") {
