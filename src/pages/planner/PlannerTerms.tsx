@@ -102,7 +102,7 @@ export default function PlannerTerms() {
         </div>
 
         {/* At most two per row; one when the column is too narrow to show course names. */}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(max(min(18rem,100%),calc(50%-0.5rem)),1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(max(min(20rem,100%),calc(50%-0.5rem)),1fr))] gap-4">
           {slots.map((slot) =>
             slot.type === "study" ? (
               <StudyTermCard
