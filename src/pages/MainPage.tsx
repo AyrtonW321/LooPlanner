@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { Outlet, Navigate } from "react-router-dom"
 import NavBar from "../components/NavBar"
 import AdvisorLauncher from "../components/advisor/AdvisorLauncher"
+import ConstellationCanvas from "../components/ConstellationCanvas"
 import { AdvisorContext } from "../components/advisor/AdvisorContext"
 import { useProfileMeta } from "../lib/data/profile"
 import { pageContainer } from "../lib/ui"
@@ -33,11 +34,12 @@ export default function MainPage() {
 
   return (
     <AdvisorContext.Provider value={advisor}>
-      <div className="workspace-shell min-h-screen bg-void">
+      <div className="workspace-shell relative min-h-screen bg-background dark:bg-void">
+        <ConstellationCanvas />
         <a href="#main-content" className="skip-link">Skip to content</a>
         <NavBar user={user} />
         <div className="workspace-body">
-          <main id="main-content" className={`${pageContainer} workspace-content relative flex-1 py-8 text-bone`}>
+          <main id="main-content" className={`${pageContainer} workspace-content relative z-10 flex-1 py-8 text-bone`}>
             <Outlet />
           </main>
         </div>
