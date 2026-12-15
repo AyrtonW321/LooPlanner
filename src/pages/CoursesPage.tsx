@@ -275,14 +275,14 @@ export default function CoursesPage() {
             <div className="space-y-1" role="table" aria-label="Courses">
               <div className="grid grid-cols-[auto_minmax(0,1fr)_repeat(4,3.1rem)] items-end gap-1 border-b border-border px-2 pb-2 sm:grid-cols-[auto_minmax(0,1fr)_repeat(4,5rem)] sm:gap-2" role="row">
                 <span role="columnheader" aria-sort={sortKey === "code" ? sortDirectionLabel : "none"}>
-                  <button type="button" onClick={() => changeSort("code")} className={`${textLink} inline-flex min-h-6 items-center text-left text-xs`}>Code</button>
+                  <button type="button" onClick={() => changeSort("code")} className={`${textLink} inline-flex min-h-7 items-center text-left text-xs`}>Code</button>
                 </span>
                 <span role="columnheader" aria-sort={sortKey === "name" ? sortDirectionLabel : "none"}>
-                  <button type="button" onClick={() => changeSort("name")} className={`${textLink} inline-flex min-h-6 items-center text-left text-xs`}>Name</button>
+                  <button type="button" onClick={() => changeSort("name")} className={`${textLink} inline-flex min-h-7 items-center text-left text-xs`}>Name</button>
                 </span>
                 {(["liked", "useful", "easy", "ratings"] as const).map((key) => (
                   <span key={key} role="columnheader" aria-sort={sortKey === key ? sortDirectionLabel : "none"} className="text-right">
-                    <button type="button" onClick={() => changeSort(key)} className={`${textLink} inline-flex min-h-6 min-w-6 items-center justify-end text-right text-[10px] sm:text-xs`}>
+                    <button type="button" onClick={() => changeSort(key)} className={`${textLink} inline-flex min-h-7 min-w-7 items-center justify-end text-right text-[10px] sm:text-xs`}>
                       {key === "ratings" ? "Ratings" : key[0].toUpperCase() + key.slice(1)}
                     </button>
                   </span>
