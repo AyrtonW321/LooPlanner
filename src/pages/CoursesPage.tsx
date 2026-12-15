@@ -243,11 +243,15 @@ export default function CoursesPage() {
             {direction === "asc" ? "Ascending" : "Descending"}
           </button>
         </div>
-        <div className="flex items-center gap-2" role="group" aria-label="Catalog view">
-          <button type="button" onClick={() => setView(false)} aria-pressed={!listView} aria-label="Show cards" className="theme-toggle">
+        <div className="view-switch" role="group" aria-label="Catalog view">
+          <span
+            aria-hidden="true"
+            className={`view-switch-thumb ${listView ? "translate-x-full" : "translate-x-0"}`}
+          />
+          <button type="button" onClick={() => setView(false)} aria-pressed={!listView} aria-label="Show cards" className="view-switch-btn">
             <Grid2X2 size={17} aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => setView(true)} aria-pressed={listView} aria-label="Show list" className="theme-toggle">
+          <button type="button" onClick={() => setView(true)} aria-pressed={listView} aria-label="Show list" className="view-switch-btn">
             <List size={18} aria-hidden="true" />
           </button>
         </div>
