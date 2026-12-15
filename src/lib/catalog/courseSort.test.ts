@@ -49,5 +49,6 @@ describe("placeholder codes", () => {
 
   it("keeps real courses with an X suffix in number order", () => {
     expect(order("ENGL 210", "ENGL 108X")).toEqual(["ENGL 108X", "ENGL 210"])
+    expect(order("BUS 462", "BUS 461X", "BUS 461")).toEqual(["BUS 461", "BUS 461X", "BUS 462"])
   })
 })

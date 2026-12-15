@@ -12,8 +12,10 @@ export function readCatalogSearch(params: URLSearchParams, subjects: string[]) {
   const guess = match?.[1].toUpperCase()
   if (guess && subjects.includes(guess)) return { subject: guess, filter: match![2] }
 
+  if (q) return { subject: ALL_SUBJECTS, filter: q }
+
   const fallback = subjects.includes("CS") ? "CS" : subjects[0] ?? ALL_SUBJECTS
-  return { subject: fallback, filter: q }
+  return { subject: fallback, filter: "" }
 }
 
 export function writeCatalogSearch(subject: string, filter: string): Record<string, string> {

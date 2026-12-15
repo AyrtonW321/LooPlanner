@@ -273,14 +273,16 @@ export default function CoursesPage() {
 
           {listView ? (
             <div className="space-y-1" role="table" aria-label="Courses">
-              <div className="grid grid-cols-[minmax(0,1fr)_repeat(4,3.1rem)] items-end gap-1 border-b border-border px-2 pb-2 sm:grid-cols-[minmax(0,1fr)_repeat(4,5rem)] sm:gap-2" role="row">
-                <span role="columnheader" aria-sort={sortKey === "code" || sortKey === "name" ? sortDirectionLabel : "none"} className="flex flex-wrap gap-x-2">
-                  <button type="button" onClick={() => changeSort("code")} className={`${textLink} text-left text-xs`}>Course code</button>
-                  <button type="button" onClick={() => changeSort("name")} className={`${textLink} text-left text-xs`}>Name</button>
+              <div className="grid grid-cols-[auto_minmax(0,1fr)_repeat(4,3.1rem)] items-end gap-1 border-b border-border px-2 pb-2 sm:grid-cols-[auto_minmax(0,1fr)_repeat(4,5rem)] sm:gap-2" role="row">
+                <span role="columnheader" aria-sort={sortKey === "code" ? sortDirectionLabel : "none"}>
+                  <button type="button" onClick={() => changeSort("code")} className={`${textLink} inline-flex min-h-6 items-center text-left text-xs`}>Code</button>
+                </span>
+                <span role="columnheader" aria-sort={sortKey === "name" ? sortDirectionLabel : "none"}>
+                  <button type="button" onClick={() => changeSort("name")} className={`${textLink} inline-flex min-h-6 items-center text-left text-xs`}>Name</button>
                 </span>
                 {(["liked", "useful", "easy", "ratings"] as const).map((key) => (
                   <span key={key} role="columnheader" aria-sort={sortKey === key ? sortDirectionLabel : "none"} className="text-right">
-                    <button type="button" onClick={() => changeSort(key)} className={`${textLink} text-right text-[10px] sm:text-xs`}>
+                    <button type="button" onClick={() => changeSort(key)} className={`${textLink} inline-flex min-h-6 min-w-6 items-center justify-end text-right text-[10px] sm:text-xs`}>
                       {key === "ratings" ? "Ratings" : key[0].toUpperCase() + key.slice(1)}
                     </button>
                   </span>
@@ -292,9 +294,9 @@ export default function CoursesPage() {
                   <div
                     key={course.code}
                     role="row"
-                    className={`${cardSurface} relative grid grid-cols-[minmax(0,1fr)_repeat(4,3.1rem)] items-center gap-1 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted focus-within:bg-muted sm:grid-cols-[minmax(0,1fr)_repeat(4,5rem)] sm:gap-2`}
+                    className={`${cardSurface} relative grid grid-cols-[auto_minmax(0,1fr)_repeat(4,3.1rem)] items-center gap-1 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted focus-within:bg-muted sm:grid-cols-[auto_minmax(0,1fr)_repeat(4,5rem)] sm:gap-2`}
                   >
-                    <span role="cell" className="min-w-0">
+                    <span role="cell" className="col-span-2 min-w-0">
                       <Link
                         to={`/app/courses/${encodeURIComponent(course.code)}`}
                         className="flex min-w-0 flex-col gap-0.5 after:absolute after:inset-0 sm:flex-row sm:items-center sm:gap-2"

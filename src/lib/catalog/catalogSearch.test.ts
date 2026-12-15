@@ -9,8 +9,9 @@ describe("catalog search URL", () => {
     expect(read("q=math 137")).toEqual({ subject: "MATH", filter: "137" })
   })
 
-  it("falls back to CS for plain text or no query", () => {
-    expect(read("q=algorithm")).toEqual({ subject: "CS", filter: "algorithm" })
+  it("searches all subjects for plain text and keeps empty search on CS", () => {
+    expect(read("q=algorithm")).toEqual({ subject: ALL_SUBJECTS, filter: "algorithm" })
+    expect(read("q=linear+algebra")).toEqual({ subject: ALL_SUBJECTS, filter: "linear algebra" })
     expect(read("")).toEqual({ subject: "CS", filter: "" })
   })
 
