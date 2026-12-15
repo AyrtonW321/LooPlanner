@@ -293,6 +293,7 @@ input::placeholder, textarea::placeholder { color: var(--text-subtle); }
 .planner-tab[aria-current=page] { border-color: var(--brand); color: var(--brand); }
 @media (min-width: 1024px) { .workspace-sidebar { display: flex; } .workspace-toolbar, .workspace-body { margin-left: 244px; } .mobile-nav-toggle { display: none; } }
 @media (min-width: 1440px) { .workspace-content { padding: 36px 42px 104px; } }
+@media (min-width: 1024px) { .workspace-content:has(.timetable-viewport) { padding-top: 20px; padding-bottom: 20px; } }
 @media (max-width: 639px) { .workspace-toolbar { height: 64px; padding: 0 16px; } .toolbar-breadcrumb > span, .toolbar-breadcrumb > svg { display: none; } .workspace-content { padding-top: 24px; } }
 @media (max-height: 760px) { .sidebar-note { display: none; } .workspace-sidebar { overflow-y: auto; } }
 :root { --color-cal-1: #d4a017; --color-cal-2: #60a5fa; --color-cal-3: #34d399; --color-cal-4: #f472b6; --color-cal-5: #a78bfa; --color-cal-6: #fb923c; --cal-text-1: #875b00; --cal-text-2: #245791; --cal-text-3: #176344; --cal-text-4: #943463; --cal-text-5: #65439b; --cal-text-6: #8a4815; }

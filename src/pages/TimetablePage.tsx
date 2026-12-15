@@ -129,6 +129,7 @@ export default function TimetablePage() {
   }
 
   const compareSchedule = schedules.find((s) => s.id === compareId)
+  const hasExpandedPanel = showImport || showSave || Boolean(suggestions)
 
   if (loading) {
     return (
@@ -139,8 +140,8 @@ export default function TimetablePage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className={`timetable-viewport flex flex-col gap-4 ${hasExpandedPanel ? "lg:min-h-[calc(100dvh-116px)]" : "lg:h-[calc(100dvh-116px)]"}`}>
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-medium tracking-tight text-bone">Your Timetable</h1>
           <p className="mt-1 text-sm text-fog">
@@ -151,29 +152,29 @@ export default function TimetablePage() {
           <div className="w-20">
             <SelectMenu label="Term" value={term} options={[...ALL_TERM_IDS]} onChange={setTerm} />
           </div>
-          <button onClick={() => setShowImport((v) => !v)} className={`${subtleButton} px-3 py-2.5 text-sm font-medium`}>
+          <button onClick={() => setShowImport((v) => !v)} className={`${subtleButton} px-2.5 py-2 text-xs font-medium sm:px-3 sm:py-2.5 sm:text-sm`}>
             Import
           </button>
-          <button onClick={onExport} disabled={termEntries.length === 0} className={`${subtleButton} px-3 py-2.5 text-sm font-medium`}>
+          <button onClick={onExport} disabled={termEntries.length === 0} className={`${subtleButton} px-2.5 py-2 text-xs font-medium sm:px-3 sm:py-2.5 sm:text-sm`}>
             Export .ics
           </button>
-          <button onClick={() => setShowSave((v) => !v)} disabled={termEntries.length === 0} className={`${subtleButton} px-3 py-2.5 text-sm font-medium`}>
+          <button onClick={() => setShowSave((v) => !v)} disabled={termEntries.length === 0} className={`${subtleButton} px-2.5 py-2 text-xs font-medium sm:px-3 sm:py-2.5 sm:text-sm`}>
             Save
           </button>
-          <button onClick={onSuggest} disabled={courseCodes.length === 0 || suggesting} className={`${subtleButton} px-3 py-2.5 text-sm font-medium`}>
+          <button onClick={onSuggest} disabled={courseCodes.length === 0 || suggesting} className={`${subtleButton} px-2.5 py-2 text-xs font-medium sm:px-3 sm:py-2.5 sm:text-sm`}>
             {suggesting ? "Finding…" : "Suggest fix"}
           </button>
-          <Link to="/app/courses" className={`${primaryButton} px-4 py-2.5 text-sm`}>+ Add</Link>
+          <Link to="/app/courses" className={`${primaryButton} px-3.5 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm`}>+ Add</Link>
         </div>
       </div>
 
       {/* Kept mounted while hidden so pasted text survives toggling the panel. */}
-      <div hidden={!showImport}>
+      <div hidden={!showImport} className="shrink-0">
         <ImportPanel term={term} onConfirm={confirmImport} />
       </div>
 
       {showSave && (
-        <div className={`${cardSurface} flex flex-wrap items-center gap-2 p-3`}>
+        <div className={`${cardSurface} flex shrink-0 flex-wrap items-center gap-2 p-3`}>
           <input
             aria-label={`Name this ${term} schedule`}
             value={saveName}
@@ -186,7 +187,7 @@ export default function TimetablePage() {
       )}
 
       {conflicts.pairs.length > 0 && (
-        <div role="status" aria-live="polite" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div role="status" aria-live="polite" className="shrink-0 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
           <p className="font-semibold">{conflicts.pairs.length} time conflict{conflicts.pairs.length === 1 ? "" : "s"}</p>
           <ul className="mt-1 space-y-0.5 text-xs text-red-300/90">
             {conflicts.pairs.map((p, i) => (
@@ -197,36 +198,39 @@ export default function TimetablePage() {
       )}
 
       {suggestions && (
-        <SuggestionsPanel suggestions={suggestions} onApply={applySuggestion} onDismiss={() => setSuggestions(null)} />
+        <div className="shrink-0">
+          <SuggestionsPanel suggestions={suggestions} onApply={applySuggestion} onDismiss={() => setSuggestions(null)} />
+        </div>
       )}
 
       {compareSchedule ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className={`${cardSurface} p-4`}>
-            <p className="mb-2 text-sm font-semibold text-bone">Current — {term}</p>
-            <WeekCalendar entries={termEntries} conflicts={conflicts.sectionIds} compact />
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className={`${cardSurface} flex h-[min(60dvh,480px)] min-h-[360px] flex-col p-3 sm:p-4 lg:h-full lg:min-h-[420px]`}>
+            <p className="mb-1.5 shrink-0 text-sm font-semibold text-bone">Current — {term}</p>
+            <WeekCalendar entries={termEntries} conflicts={conflicts.sectionIds} compact className="min-h-0 flex-1" />
           </div>
-          <div className={`${cardSurface} p-4`}>
-            <div className="mb-2 flex items-center justify-between">
+          <div className={`${cardSurface} flex h-[min(60dvh,480px)] min-h-[360px] flex-col p-3 sm:p-4 lg:h-full lg:min-h-[420px]`}>
+            <div className="mb-1.5 flex shrink-0 items-center justify-between">
               <p className="text-sm font-semibold text-bone">{compareSchedule.name}</p>
               <button onClick={() => setCompareId("")} className={`${textLink} min-h-6 px-2 text-xs`}>Close</button>
             </div>
-            <WeekCalendar entries={compareSchedule.entries} compact />
+            <WeekCalendar entries={compareSchedule.entries} compact className="min-h-0 flex-1" />
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] lg:items-start">
-          <div className={`${cardSurface} p-4`}>
-            <p className="mb-2 text-[11px] text-ash">Click a class to swap sections.</p>
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_232px] lg:gap-4 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-6">
+          <div className={`${cardSurface} flex h-[min(64dvh,500px)] min-h-[380px] flex-col p-2.5 sm:p-4 lg:h-full lg:min-h-[440px]`}>
+            <p className="mb-1.5 shrink-0 text-[11px] text-ash">Click a class to swap sections.</p>
             <WeekCalendar
               entries={termEntries}
               conflicts={conflicts.sectionIds}
               onEventClick={openSwap}
               selectedId={swap?.entry.sectionId}
+              className="min-h-0 flex-1"
             />
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-4 lg:min-h-0 lg:overflow-y-auto lg:pb-20">
             {swap ? (
               <SwapPanel swap={swap} loading={swapLoading} feasible={swapFeasible} onSwap={applySwap} onClose={() => setSwap(null)} />
             ) : (

@@ -1,10 +1,13 @@
 import { useMemo } from "react"
-import { DAY_LABELS, formatTime } from "../lib/catalog/courses"
+import { DAY_LABELS } from "../lib/catalog/courses"
 import type { TimetableEntry } from "../lib/schedule/timetable"
 import { layoutOverlaps } from "../lib/schedule/overlapLayout"
-
-const START = 8 * 60 // 8:00am
-const END = 21 * 60 // 9:00pm
+import {
+  CALENDAR_HOURS,
+  eventVerticalPercent,
+  formatHourLabel,
+  hourTopPercent,
+} from "../lib/schedule/calendarLayout"
 
 // Event colors share the same roles in both themes; CSS controls text contrast.
 const PALETTE = Array.from({ length: 6 }, (_, index) => ({
@@ -14,8 +17,6 @@ const PALETTE = Array.from({ length: 6 }, (_, index) => ({
 }))
 
 type Color = (typeof PALETTE)[number]
-
-const HOURS = Array.from({ length: (END - START) / 60 + 1 }, (_, i) => START / 60 + i)
 
 type Props = {
   entries: TimetableEntry[]
@@ -27,6 +28,8 @@ type Props = {
   onEventClick?: (entry: TimetableEntry) => void
   /** Section id to highlight as selected. */
   selectedId?: string
+  /** Optional wrapper classes (e.g. flex-1 min-h-0 inside a viewport-fitted card). */
+  className?: string
 }
 
 export default function WeekCalendar({
@@ -35,10 +38,8 @@ export default function WeekCalendar({
   compact = false,
   onEventClick,
   selectedId,
+  className = "",
 }: Props) {
-  const pxPerMin = compact ? 0.5 : 0.9
-  const height = (END - START) * pxPerMin
-
   const events = useMemo(() => {
     const colorByCode = new Map<string, Color>()
     const out: {
@@ -82,92 +83,111 @@ export default function WeekCalendar({
     [events],
   )
 
-  const labelSize = compact ? "text-[9px]" : "text-[11px]"
+  const labelSize = compact ? "text-[9px]" : "text-[9px] sm:text-[11px]"
+  const gridCols = compact
+    ? "grid-cols-[26px_repeat(5,minmax(0,1fr))] sm:grid-cols-[32px_repeat(5,minmax(0,1fr))]"
+    : "grid-cols-[26px_repeat(5,minmax(0,1fr))] sm:grid-cols-[44px_repeat(5,minmax(0,1fr))]"
 
   return (
-    <div className="overflow-x-auto">
-      <div className="sm:min-w-[560px]">
-      <div className="mb-2 grid grid-cols-[28px_repeat(5,minmax(0,1fr))] sm:grid-cols-[40px_repeat(5,1fr)]">
+    <div className={`flex h-full min-h-0 flex-col ${className}`}>
+      <div className={`mb-1.5 grid shrink-0 ${gridCols}`}>
         <div />
         {DAY_LABELS.map((d) => (
-          <div key={d} className="px-1 text-center text-[10px] font-medium uppercase tracking-wide text-fog">
+          <div key={d} className="px-0.5 text-center text-[10px] font-medium uppercase tracking-wide text-fog">
             {d}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-[28px_repeat(5,minmax(0,1fr))] sm:grid-cols-[40px_repeat(5,1fr)]" style={{ height }}>
-        <div className="relative">
-          {HOURS.map((h) => (
-            <div
-              key={h}
-              className="absolute right-1 -translate-y-1/2 text-[9px] text-ash"
-              style={{ top: (h * 60 - START) * pxPerMin }}
-            >
-              {formatTime(h * 60)}
+      <div className="flex min-h-0 flex-1 pb-1 pt-1.5">
+        <div className={`grid min-h-0 flex-1 ${gridCols}`}>
+          <div className="relative">
+            {CALENDAR_HOURS.map((h) => (
+              <div
+                key={h}
+                className="absolute right-1 -translate-y-1/2 whitespace-nowrap text-[9px] leading-none text-ash sm:right-1.5 sm:text-[10px]"
+                style={{ top: `${hourTopPercent(h)}%` }}
+              >
+                {compact ? (
+                  formatHourLabel(h, true)
+                ) : (
+                  <>
+                    <span className="sm:hidden">{formatHourLabel(h, true)}</span>
+                    <span className="hidden sm:inline">{formatHourLabel(h, false)}</span>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {DAY_LABELS.map((_, dayIndex) => (
+            <div key={dayIndex} className="relative border-b border-l border-border">
+              {CALENDAR_HOURS.map((h) => (
+                <div
+                  key={h}
+                  className="pointer-events-none absolute left-0 right-0 border-t border-border"
+                  style={{ top: `${hourTopPercent(h)}%` }}
+                />
+              ))}
+
+              {positionedEvents
+                .filter(({ item }) => item.day === dayIndex)
+                .map(({ item: e, column, columnCount }) => {
+                  const bounds = eventVerticalPercent(e.start, e.end)
+                  if (!bounds) return null
+                  const selected = selectedId === e.entry.sectionId
+                  return (
+                    <div
+                      key={e.key}
+                      onClick={onEventClick ? () => onEventClick(e.entry) : undefined}
+                      role={onEventClick ? "button" : undefined}
+                      tabIndex={onEventClick ? 0 : undefined}
+                      onKeyDown={
+                        onEventClick
+                          ? (ev) => {
+                              if (ev.key === "Enter" || ev.key === " ") {
+                                ev.preventDefault()
+                                onEventClick(e.entry)
+                              }
+                            }
+                          : undefined
+                      }
+                      className={`absolute overflow-hidden rounded-md border px-0.5 py-0.5 backdrop-blur-sm sm:px-1 ${
+                        onEventClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" : ""
+                      } ${e.conflict ? "ring-2 ring-red-500/70" : selected ? "ring-2 ring-gold/80" : ""}`}
+                      style={{
+                        top: `${bounds.topPct}%`,
+                        height: `${bounds.heightPct}%`,
+                        left: `calc(${(column / columnCount) * 100}% + 1px)`,
+                        width: `calc(${100 / columnCount}% - 2px)`,
+                        backgroundColor: e.conflict ? "rgba(248,113,113,0.16)" : e.color.bg,
+                        borderColor: e.conflict ? "rgba(248,113,113,0.7)" : e.color.border,
+                      }}
+                      title={`${e.code} · ${e.location}`}
+                    >
+                      <p
+                        className={`font-medium leading-tight ${
+                          columnCount > 1
+                            ? compact
+                              ? "whitespace-normal text-[7.5px] leading-[1.05] tracking-tight sm:text-[8.5px]"
+                              : "whitespace-normal text-[7.5px] leading-[1.05] tracking-tight sm:text-[9px] xl:truncate xl:text-[11px] xl:tracking-normal"
+                            : `truncate ${labelSize}`
+                        }`}
+                        style={{ color: e.conflict ? "var(--destructive)" : e.color.text }}
+                      >
+                        {e.code}
+                      </p>
+                      {!compact && (
+                        <p className={`truncate text-[9px] leading-tight text-fog ${columnCount > 1 ? "hidden xl:block" : "hidden sm:block"}`}>
+                          {e.type} · {e.location}
+                        </p>
+                      )}
+                    </div>
+                  )
+                })}
             </div>
           ))}
         </div>
-
-        {DAY_LABELS.map((_, dayIndex) => (
-          <div key={dayIndex} className="relative border-l border-border">
-            {HOURS.map((h) => (
-              <div
-                key={h}
-                className="absolute left-0 right-0 border-t border-border"
-                style={{ top: (h * 60 - START) * pxPerMin }}
-              />
-            ))}
-
-            {positionedEvents
-              .filter(({ item }) => item.day === dayIndex)
-              .map(({ item: e, column, columnCount }) => {
-                const top = (e.start - START) * pxPerMin
-                const h = (e.end - e.start) * pxPerMin
-                const selected = selectedId === e.entry.sectionId
-                return (
-                  <div
-                    key={e.key}
-                    onClick={onEventClick ? () => onEventClick(e.entry) : undefined}
-                    role={onEventClick ? "button" : undefined}
-                    tabIndex={onEventClick ? 0 : undefined}
-                    onKeyDown={
-                      onEventClick
-                        ? (ev) => {
-                            if (ev.key === "Enter" || ev.key === " ") {
-                              ev.preventDefault()
-                              onEventClick(e.entry)
-                            }
-                          }
-                        : undefined
-                    }
-                    className={`absolute overflow-hidden rounded-md border px-1 py-0.5 backdrop-blur-sm ${
-                      onEventClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" : ""
-                    } ${e.conflict ? "ring-2 ring-red-500/70" : selected ? "ring-2 ring-gold/80" : ""}`}
-                    style={{
-                      top,
-                      height: h,
-                      left: `calc(${(column / columnCount) * 100}% + 2px)`,
-                      width: `calc(${100 / columnCount}% - 4px)`,
-                      backgroundColor: e.conflict ? "rgba(248,113,113,0.16)" : e.color.bg,
-                      borderColor: e.conflict ? "rgba(248,113,113,0.7)" : e.color.border,
-                    }}
-                    title={`${e.code} · ${e.location}`}
-                  >
-                    <p className={`truncate font-medium ${labelSize}`} style={{ color: e.conflict ? "var(--destructive)" : e.color.text }}>
-                      {e.code}
-                    </p>
-                    {!compact && (
-                      <p className="hidden truncate text-[9px] text-fog sm:block">
-                        {e.type} · {e.location}
-                      </p>
-                    )}
-                  </div>
-                )
-              })}
-          </div>
-        ))}
-      </div>
       </div>
     </div>
   )
