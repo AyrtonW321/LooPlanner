@@ -14,6 +14,11 @@ export type ReqCourse = {
   minGrade?: number
 }
 
+/** One way to satisfy a clause: every course in it is needed. */
+export type PrereqRoute = ReqCourse[]
+/** Any one route satisfies the clause. All clauses are needed. */
+export type PrereqClause = PrereqRoute[]
+
 export type ReqGroup =
   | { kind: "all"; label?: string; courses: ReqCourse[] }
   | { kind: "oneOf"; label?: string; courses: ReqCourse[] }
@@ -140,41 +145,52 @@ export function getProgramRequirements(
  * Structured prerequisites for the courses relevant to the supported program(s).
  * `minGrade` marks a prereq that needs a specific mark (shown yellow).
  */
-export const PREREQS: Record<string, ReqCourse[]> = {
-  "MATH 235": [c("MATH 136", "Linear Algebra 1")],
-  "MATH 237": [c("MATH 137", "Calculus 2")],
-  "MATH 247": [c("MATH 147", "Calculus 1 (Advanced)")],
-  "CS 136": [c("CS 135", "Designing Functional Programs", 60)],
-  "CS 234": [c("CS 136", "Elementary Algorithm Design")],
-  "CS 371": [c("MATH 235", "Linear Algebra 2"), c("MATH 237", "Calculus 3")],
-  "CO 250": [c("MATH 136", "Linear Algebra 1")],
-  "STAT 230": [c("MATH 138", "Calculus 2")],
-  "STAT 231": [c("STAT 230", "Probability", 60)],
-  "AMATH 231": [c("MATH 237", "Calculus 3")],
-  "AMATH 242": [c("CS 136", "Elementary Algorithm Design"), c("MATH 235", "Linear Algebra 2"), c("MATH 237", "Calculus 3")],
-  "AMATH 250": [c("MATH 138", "Calculus 2")],
-  "AMATH 251": [c("MATH 148", "Calculus 2 (Advanced)")],
-  "AMATH 342": [c("AMATH 250", "Differential Equations")],
-  "AMATH 345": [c("AMATH 250", "Differential Equations"), c("STAT 231", "Statistics")],
-  "AMATH 445": [c("AMATH 242", "Computational Mathematics"), c("STAT 231", "Statistics")],
-  "AMATH 449": [c("AMATH 350", "Differential Equations 2")],
-  "CS 479": [c("CS 341", "Algorithms")],
-  "CO 255": [c("MATH 136", "Linear Algebra 1", 80)],
+const prereqClauses = (...courses: ReqCourse[]): PrereqClause[] => courses.map((course) => [[course]])
+
+export const PREREQS: Record<string, PrereqClause[]> = {
+  "MATH 235": prereqClauses(c("MATH 136", "Linear Algebra 1")),
+  "MATH 237": prereqClauses(c("MATH 137", "Calculus 2")),
+  "MATH 247": prereqClauses(c("MATH 147", "Calculus 1 (Advanced)")),
+  "CS 136": prereqClauses(c("CS 135", "Designing Functional Programs", 60)),
+  "CS 234": prereqClauses(c("CS 136", "Elementary Algorithm Design")),
+  "CS 371": prereqClauses(c("MATH 235", "Linear Algebra 2"), c("MATH 237", "Calculus 3")),
+  "CO 250": prereqClauses(c("MATH 136", "Linear Algebra 1")),
+  "STAT 230": prereqClauses(c("MATH 138", "Calculus 2")),
+  "STAT 231": prereqClauses(c("STAT 230", "Probability", 60)),
+  "AMATH 231": prereqClauses(c("MATH 237", "Calculus 3")),
+  "AMATH 242": prereqClauses(
+    c("CS 136", "Elementary Algorithm Design"),
+    c("MATH 235", "Linear Algebra 2"),
+    c("MATH 237", "Calculus 3")
+  ),
+  "AMATH 250": prereqClauses(c("MATH 138", "Calculus 2")),
+  "AMATH 251": prereqClauses(c("MATH 148", "Calculus 2 (Advanced)")),
+  "AMATH 342": prereqClauses(c("AMATH 250", "Differential Equations")),
+  "AMATH 345": prereqClauses(c("AMATH 250", "Differential Equations"), c("STAT 231", "Statistics")),
+  "AMATH 445": prereqClauses(c("AMATH 242", "Computational Mathematics"), c("STAT 231", "Statistics")),
+  "AMATH 449": prereqClauses(c("AMATH 350", "Differential Equations 2")),
+  "CS 479": prereqClauses(c("CS 341", "Algorithms")),
+  "CO 255": prereqClauses(c("MATH 136", "Linear Algebra 1", 80)),
 }
 
 export type PrereqStatus = "met" | "missing" | "grade"
 
-/** A prerequisite clause: OR-alternatives. Clauses are ANDed together. */
-export type PrereqClause = ReqCourse[]
+/** Format OR routes for compact explanations, grouping multi-course routes. */
+export function formatPrereqClause(clause: PrereqClause, conjunction: "and" | "+" = "and"): string {
+  return clause
+    .map((route) => {
+      const courses = route.map((course) => `${course.code}${course.minGrade ? ` ≥${course.minGrade}%` : ""}`)
+      const joined = courses.join(conjunction === "+" ? " + " : " and ")
+      return route.length > 1 ? `(${joined})` : joined
+    })
+    .filter(Boolean)
+    .join(" or ")
+}
 
 /**
- * Aggregate status across AND-clauses of OR-alternatives, optionally checking
- * known grades for grade-required alternatives.
- *  - A clause is "met" if an alternative is satisfied (plain, or grade-required
- *    with a known mark ≥ the cutoff).
- *  - "grade" if a clause is only covered by a grade-required alternative whose
- *    mark is unknown (can't verify yet).
- *  - "missing" if a clause has no satisfiable alternative.
+ * Aggregate status across AND-clauses of OR-routes, optionally checking marks.
+ * A route is met only when every course is present and all required grades pass.
+ * "grade" means at least one complete route is waiting on a required mark.
  */
 export function statusForClauses(
   clauses: PrereqClause[],
@@ -188,19 +204,21 @@ export function statusForClauses(
   for (const clause of clauses) {
     let met = false
     let pending = false
-    for (const alt of clause) {
-      if (!have.has(alt.code)) continue
-      if (!alt.minGrade) {
+    for (const route of clause) {
+      if (!route.every((course) => have.has(course.code))) continue
+      let routeMet = true
+      let routePending = false
+      for (const course of route) {
+        if (!course.minGrade) continue
+        const grade = grades?.get(course.code)
+        if (grade === undefined) routePending = true
+        else if (grade < course.minGrade) routeMet = false
+      }
+      if (routeMet && !routePending) {
         met = true
         break
       }
-      const g = grades?.get(alt.code)
-      if (g === undefined) pending = true // have it, grade unknown
-      else if (g >= alt.minGrade) {
-        met = true
-        break
-      }
-      // grade known and below the cutoff → this alternative doesn't satisfy
+      if (routeMet && routePending) pending = true
     }
     if (met) continue
     if (pending) anyGrade = true
@@ -222,25 +240,16 @@ export function prereqStatus(
   have: Set<string>
 ): { status: PrereqStatus; prereqs: ReqCourse[] } {
   const prereqs = PREREQS[courseCode] ?? []
-  if (prereqs.length === 0) return { status: "met", prereqs }
-
-  let anyMissing = false
-  let anyGrade = false
-  for (const p of prereqs) {
-    // A prereq that requires a specific mark is always "needs a grade" (yellow),
-    // whether or not it's already planned.
-    if (p.minGrade) anyGrade = true
-    else if (!have.has(p.code)) anyMissing = true
-  }
-  const status: PrereqStatus = anyMissing ? "missing" : anyGrade ? "grade" : "met"
-  return { status, prereqs }
+  return { status: statusForClauses(prereqs, have), prereqs: prereqs.flat(2) }
 }
 
 /** Reverse edges: which courses list `code` as a prerequisite. */
 export function getLeadsTo(code: string): string[] {
   const out: string[] = []
-  for (const [target, prereqs] of Object.entries(PREREQS)) {
-    if (prereqs.some((p) => p.code === code)) out.push(target)
+  for (const [target, clauses] of Object.entries(PREREQS)) {
+    if (clauses.some((clause) => clause.some((route) => route.some((course) => course.code === code)))) {
+      out.push(target)
+    }
   }
   return out
 }

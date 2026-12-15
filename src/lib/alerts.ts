@@ -67,28 +67,33 @@ export function computeAlerts({ plan, completed, currentTerm, resolve }: Params)
     }
   }
 
-  // (c) Prerequisite grade shortfalls (best passing grade below the cutoff).
+  // (c) Prerequisite grade shortfalls. A low mark matters only if no route
+  // through the clause is already satisfied.
   const plannedCodes = new Set(Object.values(plan).flat().map((c) => c.code))
   for (const code of plannedCodes) {
     for (const clause of resolve(code)) {
-      const met = clause.some((alt) => {
-        if (!passedCodes.has(alt.code)) return false
-        if (!alt.minGrade) return true
-        const g = bestGrades.get(alt.code)
-        return g === undefined ? true : g >= alt.minGrade
-      })
+      const met = clause.some((route) =>
+        route.every((course) => {
+          if (!passedCodes.has(course.code)) return false
+          if (!course.minGrade) return true
+          const grade = bestGrades.get(course.code)
+          return grade !== undefined && grade >= course.minGrade
+        })
+      )
       if (met) continue
-      for (const alt of clause) {
-        if (!alt.minGrade) continue
-        const g = bestGrades.get(alt.code)
-        if (g !== undefined && g < alt.minGrade) {
-          alerts.push({
-            id: `pg-${code}-${alt.code}`,
-            kind: "prereq-grade",
-            title: "Prerequisite grade too low",
-            detail: `${code} needs ${alt.code} ≥ ${alt.minGrade}% — you have ${g}%`,
-            to: `/app/courses/${encodeURIComponent(code)}`,
-          })
+      for (const route of clause) {
+        for (const course of route) {
+          if (!course.minGrade) continue
+          const grade = bestGrades.get(course.code)
+          if (grade !== undefined && grade < course.minGrade) {
+            alerts.push({
+              id: `pg-${code}-${course.code}`,
+              kind: "prereq-grade",
+              title: "Prerequisite grade too low",
+              detail: `${code} needs ${course.code} ≥ ${course.minGrade}% — you have ${grade}%`,
+              to: `/app/courses/${encodeURIComponent(code)}`,
+            })
+          }
         }
       }
     }

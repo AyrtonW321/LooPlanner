@@ -4,7 +4,7 @@ import CourseSearch from "../../../components/CourseSearch"
 import LeadsToPopover from "../../../components/LeadsToPopover"
 import { fmtUnits, useDegreePlan } from "../../../lib/data/degreePlan"
 import type { CoopSlot } from "../../../lib/data/coop"
-import { estimateCredit, statusForClauses, type PrereqStatus } from "../../../lib/prereq/requirements"
+import { estimateCredit, formatPrereqClause, statusForClauses, type PrereqStatus } from "../../../lib/prereq/requirements"
 import type { usePrereqIndex } from "../../../lib/prereq/usePrereq"
 import { cardSurface } from "../../../lib/ui"
 import CourseMenu from "./CourseMenu"
@@ -109,7 +109,7 @@ export default function StudyTermCard({
               status === "met" ? "Prerequisites met" : status === "grade" ? "Prereq needs a grade" : "Missing a prerequisite",
               clauses.length
                 ? `Prereqs: ${clauses
-                    .map((cl) => cl.map((p) => p.code + (p.minGrade ? ` (≥${p.minGrade}%)` : "")).join(" or "))
+                    .map((cl) => formatPrereqClause(cl, "+"))
                     .join("; and ")}`
                 : "No prerequisites",
             ].filter(Boolean).join("\n")

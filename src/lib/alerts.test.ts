@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { badgeLabel, computeAlerts } from "./alerts"
 import type { DegreePlan } from "./data/degreePlan"
 import type { CompletedCourse } from "./data/completed"
-import type { PrereqClause } from "./prereq/requirements"
+import { statusForClauses, type PrereqClause } from "./prereq/requirements"
+import { deriveRecord } from "./prereq/record"
 
 const c = (code: string) => ({ code, name: code })
 const noPrereqs = () => [] as PrereqClause[]
@@ -39,9 +40,30 @@ describe("computeAlerts", () => {
     const plan: DegreePlan = { "2A": [c("MATH 235")] }
     const completed: CompletedCourse[] = [{ code: "MATH 136", grade: 59 }]
     const resolve = (code: string): PrereqClause[] =>
-      code === "MATH 235" ? [[{ code: "MATH 136", minGrade: 60 }]] : []
+      code === "MATH 235" ? [[[{ code: "MATH 136", minGrade: 60 }]]] : []
     const alerts = computeAlerts({ plan, completed, currentTerm: "2A", resolve })
     expect(alerts.some((a) => a.kind === "prereq-grade" && a.detail.includes("≥ 60%"))).toBe(true)
+  })
+
+  it("does not flag a low-grade route when another complete route is met", () => {
+    const plan: DegreePlan = { "2A": [c("CS 241")] }
+    const completed: CompletedCourse[] = [
+      { code: "CS 246", grade: 70 },
+      { code: "CS 136L", grade: 70 },
+      { code: "CS 136", grade: 70 },
+    ]
+    const resolve = (code: string): PrereqClause[] =>
+      code === "CS 241"
+        ? [[
+            [{ code: "CS 138" }],
+            [{ code: "CS 246" }, { code: "CS 136L" }],
+            [{ code: "CS 136L" }, { code: "CS 136", minGrade: 85 }],
+          ]]
+        : []
+    const record = deriveRecord(plan, completed)
+    expect(statusForClauses(resolve("CS 241"), record.passedCodes, record.bestGrades)).toBe("met")
+    const alerts = computeAlerts({ plan, completed, currentTerm: "2A", resolve })
+    expect(alerts.some((alert) => alert.kind === "prereq-grade")).toBe(false)
   })
 })
 

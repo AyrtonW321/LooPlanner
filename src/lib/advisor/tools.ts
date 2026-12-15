@@ -8,7 +8,7 @@ import { useAlerts } from "../alerts"
 import { usePrereqIndex } from "../prereq/usePrereq"
 import { getCourseWithSections, getTermInfo, listAllCourses } from "../catalog/catalog"
 import { getRatings } from "../catalog/uwflow"
-import { getProgramRequirements, statusForClauses } from "../prereq/requirements"
+import { formatPrereqClause, getProgramRequirements, statusForClauses } from "../prereq/requirements"
 import type { ToolExecutor } from "./types"
 
 export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
@@ -131,9 +131,7 @@ export function useAdvisorTools(): { declarations: FunctionDeclaration[]; execut
           return {
             code,
             status,
-            prerequisites: clauses.map((cl) =>
-              cl.map((a) => a.code + (a.minGrade ? ` (≥${a.minGrade}%)` : "")).join(" or ")
-            ),
+            prerequisites: clauses.map((clause) => formatPrereqClause(clause)),
           }
         }
 

@@ -11,7 +11,7 @@ function chipClass(have: Set<string>, pcode: string, minGrade: number | undefine
   return "border-red-500/40 bg-red-500/10 text-red-300"
 }
 
-/** Prerequisites — clauses are ANDed, alternatives within are ORed. */
+/** Prerequisites — clauses are ANDed, routes within each clause are ORed. */
 export function Prerequisites({ clauses, have }: { clauses: PrereqClause[]; have: Set<string> }) {
   if (clauses.length === 0) return null
   return (
@@ -19,32 +19,39 @@ export function Prerequisites({ clauses, have }: { clauses: PrereqClause[]; have
       <p className="mb-1.5 text-xs font-medium uppercase tracking-widest text-fog">Prerequisites</p>
       <div className="space-y-1.5">
         {clauses.map((clause, ci) => {
-          const satisfied = clause.some((a) => have.has(a.code))
+          const satisfied = clause.some((route) => route.every((course) => have.has(course.code)))
           return (
             <div key={ci} className="flex flex-wrap items-center gap-1.5">
               {ci > 0 && <span className="mr-1 text-[10px] font-medium uppercase text-ash">and</span>}
-              {clause.map((p, ai) => (
-                <Fragment key={p.code}>
-                  {ai > 0 && <span className="text-[10px] text-ash">or</span>}
-                  <Link
-                    to={`/app/courses/${encodeURIComponent(p.code)}`}
-                    title={
-                      p.minGrade
-                        ? `Needs at least ${p.minGrade}%`
-                        : have.has(p.code)
-                        ? "Requirement met"
-                        : "You haven't planned this yet"
-                    }
-                    className={`rounded-full border px-2.5 py-1 text-xs font-mono font-medium transition hover:brightness-125 ${chipClass(
-                      have,
-                      p.code,
-                      p.minGrade,
-                      satisfied
-                    )}`}
-                  >
-                    {p.code}
-                    {p.minGrade ? ` ≥${p.minGrade}%` : ""}
-                  </Link>
+              {clause.map((route, ri) => (
+                <Fragment key={route.map((course) => course.code).join("+")}>
+                  {ri > 0 && <span className="text-[10px] text-ash">or</span>}
+                  {route.length > 1 && <span className="text-xs text-ash">(</span>}
+                  {route.map((course, pi) => (
+                    <Fragment key={course.code}>
+                      {pi > 0 && <span className="text-[10px] text-ash">and</span>}
+                      <Link
+                        to={`/app/courses/${encodeURIComponent(course.code)}`}
+                        title={
+                          course.minGrade
+                            ? `Needs at least ${course.minGrade}%`
+                            : have.has(course.code)
+                            ? "Requirement met"
+                            : "You haven't planned this yet"
+                        }
+                        className={`rounded-full border px-2.5 py-1 text-xs font-mono font-medium transition hover:brightness-125 ${chipClass(
+                          have,
+                          course.code,
+                          course.minGrade,
+                          satisfied
+                        )}`}
+                      >
+                        {course.code}
+                        {course.minGrade ? ` ≥${course.minGrade}%` : ""}
+                      </Link>
+                    </Fragment>
+                  ))}
+                  {route.length > 1 && <span className="text-xs text-ash">)</span>}
                 </Fragment>
               ))}
             </div>

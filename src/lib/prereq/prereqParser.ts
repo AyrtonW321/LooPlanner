@@ -1,90 +1,301 @@
-import type { PrereqClause, ReqCourse } from "./requirements"
+import type { PrereqClause, PrereqRoute, ReqCourse } from "./requirements"
 
-/**
- * Best-effort parser for UW's free-text `requirementsDescription`, e.g.:
- *   "Prereq: (One of MATH 106, 114, 115, 136, 146) and (MATH 128 with at least
- *    70% or MATH 138 with at least 60% or MATH 148); Honours Math students."
- *
- * Produces AND-clauses of OR-alternatives:
- *   [ [106, 114, 115, 136, 146], [128(≥70), 138(≥60), 148] ]
- * meaning the student needs one course from each clause. Grades are attached
- * to the alternatives that require them. Coreq/antireq tails are ignored.
- *
- * Heuristics: clauses are split on ";" and " and "; within a clause every
- * course code is treated as an OR alternative ("one of …", "X or Y").
- */
+type CourseToken = { start: number; end: number; course: ReqCourse }
+type Expr =
+  | { kind: "course"; course: ReqCourse }
+  | { kind: "and"; left: Expr; right: Expr }
+  | { kind: "or"; left: Expr; right: Expr }
+type Token =
+  | { kind: "course"; course: ReqCourse }
+  | { kind: "and" | "or" | "clause" | "slash" | "open" | "close" }
+type OneOfRange = { start: number; bodyStart: number; end: number }
 
-const CODE_RE = /([A-Z]{2,8})\s*(\d{3}[A-Z]?)|(\d{3}[A-Z]?)/g
+const COURSE_RE = /\b([A-Z]{2,8})\s*(\d{3}[A-Z]?)(?!\s*%)|\b(\d{3}[A-Z]?)(?!\s*%)/gi
+const TOKEN_RE = /\b(and|or)\b|\b([A-Z]{2,8})\s*(\d{3}[A-Z]?)|\b(\d{3}[A-Z]?)|[(),;/]/gi
 
 function prereqSegment(text: string): string {
-  const pi = text.toLowerCase().indexOf("prereq")
-  if (pi < 0) return "" // no "Prereq:" label — don't scan unrelated prose (antireqs, descriptions) for course codes
-  let seg = text.slice(pi)
-  for (const kw of ["coreq", "antireq"]) {
-    const i = seg.toLowerCase().indexOf(kw)
-    if (i >= 0) seg = seg.slice(0, i)
+  const start = text.toLowerCase().indexOf("prereq")
+  if (start < 0) return ""
+  let segment = text.slice(start)
+  for (const keyword of ["coreq", "antireq"]) {
+    const end = segment.toLowerCase().indexOf(keyword)
+    if (end >= 0) segment = segment.slice(0, end)
   }
-  return seg
+  return segment
 }
 
-/** Scan codes in order; a bare number inherits the previous subject. */
-function scanCodes(s: string): string[] {
-  const out: string[] = []
-  let last = ""
-  let m: RegExpExecArray | null
-  CODE_RE.lastIndex = 0
-  while ((m = CODE_RE.exec(s))) {
-    if (m[1] && m[2]) {
-      last = m[1].toUpperCase()
-      out.push(`${last} ${m[2].toUpperCase()}`)
-    } else if (m[3] && last) {
-      out.push(`${last} ${m[3].toUpperCase()}`)
+/** Scan course codes in order; a bare number inherits the previous subject. */
+function scanCourses(text: string): CourseToken[] {
+  const courses: CourseToken[] = []
+  let lastSubject = ""
+  COURSE_RE.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = COURSE_RE.exec(text))) {
+    if (match[1] && match[2] && !/^(?:AND|OR)$/i.test(match[1])) lastSubject = match[1].toUpperCase()
+    else if (!lastSubject) continue
+
+    const number = (match[2] && /^(?:AND|OR)$/i.test(match[1] ?? "") ? match[2] : match[3] ?? match[2]).toUpperCase()
+    courses.push({
+      start: match.index,
+      end: match.index + match[0].length,
+      course: { code: `${lastSubject} ${number}` },
+    })
+  }
+  return courses
+}
+
+function depthAt(text: string, index: number): number {
+  let depth = 0
+  for (let i = 0; i < index; i += 1) {
+    if (text[i] === "(") depth += 1
+    else if (text[i] === ")") depth = Math.max(0, depth - 1)
+  }
+  return depth
+}
+
+/** Commas in a "One of" list are alternatives through its containing group. */
+function oneOfCommaRanges(text: string): OneOfRange[] {
+  const ranges: OneOfRange[] = []
+  const oneOf = /\bone\s+of\b/gi
+  let match: RegExpExecArray | null
+  while ((match = oneOf.exec(text))) {
+    const start = match.index
+    const baseDepth = depthAt(text, start)
+    let depth = baseDepth
+    let end = text.length
+    for (let i = oneOf.lastIndex; i < text.length; i += 1) {
+      if (text[i] === ";") {
+        end = i
+        break
+      }
+      if (text[i] === "(") depth += 1
+      else if (text[i] === ")") {
+        if (baseDepth > 0 && depth === baseDepth) {
+          end = i
+          break
+        }
+        depth = Math.max(0, depth - 1)
+      }
+    }
+    ranges.push({ start, bodyStart: oneOf.lastIndex, end })
+  }
+  return ranges
+}
+
+function parenthesisBounds(text: string, index: number): { open: number; close: number } | undefined {
+  const stack: number[] = []
+  for (let i = 0; i < index; i += 1) {
+    if (text[i] === "(") stack.push(i)
+    else if (text[i] === ")") stack.pop()
+  }
+  const open = stack.at(-1)
+  if (open === undefined) return undefined
+
+  let depth = 0
+  for (let i = open; i < text.length; i += 1) {
+    if (text[i] === "(") depth += 1
+    else if (text[i] === ")") {
+      depth -= 1
+      if (depth === 0) return { open, close: i }
     }
   }
-  return out
+  return undefined
 }
 
-function gradeMap(seg: string): Map<string, number> {
+function gradeMap(text: string, courses: CourseToken[]): Map<string, number> {
   const grades = new Map<string, number>()
-  // A single shared percentage inside a parenthesized group applies to all its
-  // courses (e.g. "(MATH 106 or 114 or 115 with a grade of at least 70%)").
-  // Groups with multiple percentages are left to the per-course patterns below.
-  for (const g of seg.match(/\(([^)]*)\)/g) ?? []) {
-    const pcts = [...g.matchAll(/(\d{2,3})\s*%/g)]
-    if (pcts.length === 1) {
-      const grade = Number(pcts[0][1])
-      for (const code of scanCodes(g)) grades.set(code, grade)
+  const assign = (course: CourseToken | undefined, grade: number) => {
+    if (course) grades.set(course.course.code, grade)
+  }
+
+  // Explicit "NN% in COURSE" marks the following course. "in one of" marks
+  // every course in that following alternative list.
+  const gradeIn = /(\d{2,3})\s*%\s*(?:or\s+higher\s*)?in\s+(one\s+of\s+)?/gi
+  let match: RegExpExecArray | null
+  while ((match = gradeIn.exec(text))) {
+    const grade = Number(match[1])
+    const start = match.index + match[0].length
+    const following = courses.filter((course) => course.start >= start)
+    if (!match[2]) {
+      assign(following[0], grade)
+      continue
+    }
+
+    const baseDepth = depthAt(text, start)
+    let depth = baseDepth
+    let end = text.length
+    for (let i = start; i < text.length; i += 1) {
+      if (text[i] === ";") {
+        end = i
+        break
+      }
+      if (text[i] === "(") depth += 1
+      else if (text[i] === ")") {
+        if (baseDepth > 0 && depth === baseDepth) {
+          end = i
+          break
+        }
+        depth = Math.max(0, depth - 1)
+      }
+    }
+    for (const course of following) {
+      if (course.start >= end) break
+      assign(course, grade)
     }
   }
-  // "at least NN% in SUBJ ###"
-  for (const m of seg.matchAll(/at least\s+(\d{2,3})\s*%\s+in\s+([A-Z]{2,8})\s*(\d{3}[A-Z]?)/gi)) {
-    grades.set(`${m[2].toUpperCase()} ${m[3].toUpperCase()}`, Number(m[1]))
+
+  // When the grade phrase follows a course, it applies to that course. A grade
+  // at the end of an OR-list in parentheses applies to that whole group.
+  const gradeAfter = /\bwith\s+(?:(?:a\s+)?(?:minimum\s+)?grade(?:\s+of)?\s+)?(?:at\s+least\s+)?(\d{2,3})\s*%\s*(?:or\s+higher)?/gi
+  while ((match = gradeAfter.exec(text))) {
+    if (/^\s+in\b/i.test(text.slice(match.index + match[0].length))) continue
+    const grade = Number(match[1])
+    const prior = [...courses].reverse().find((course) => course.end <= match!.index)
+    assign(prior, grade)
+
+    const bounds = parenthesisBounds(text, match.index)
+    if (!bounds || text.slice(match.index + match[0].length, bounds.close).trim()) continue
+    const groupCourses = courses.filter(
+      (course) => course.start > bounds.open && course.end <= match!.index
+    )
+    const groupText = text.slice(bounds.open + 1, match.index)
+    if (groupCourses.length > 1 && /\bor\b|,|\//i.test(groupText) && !/\band\b/i.test(groupText)) {
+      for (const course of groupCourses) assign(course, grade)
+    }
   }
-  // "SUBJ ### with [a grade of] at least NN%"
-  for (const m of seg.matchAll(/([A-Z]{2,8})\s*(\d{3}[A-Z]?)\s+with (?:a grade of )?at least\s+(\d{2,3})/gi)) {
-    grades.set(`${m[1].toUpperCase()} ${m[2].toUpperCase()}`, Number(m[3]))
-  }
+
   return grades
 }
 
+function combine(kind: "and" | "or", left: Expr | null, right: Expr | null): Expr | null {
+  if (!left) return right
+  if (!right) return left
+  return { kind, left, right }
+}
+
+function tokenize(text: string, grades: Map<string, number>): Token[] {
+  const oneOfRanges = oneOfCommaRanges(text)
+  const tokenText = text.replace(/\d{2,3}\s*%\s*(?:or\s+higher)?/gi, (grade) => " ".repeat(grade.length))
+  const events: { index: number; priority: number; token: Token }[] = []
+  let lastSubject = ""
+  TOKEN_RE.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = TOKEN_RE.exec(tokenText))) {
+    if (match[1]) {
+      events.push({ index: match.index, priority: 0, token: { kind: match[1].toLowerCase() as "and" | "or" } })
+    } else if (match[2] && match[3]) {
+      lastSubject = match[2].toUpperCase()
+      const code = `${lastSubject} ${match[3].toUpperCase()}`
+      const minGrade = grades.get(code)
+      events.push({
+        index: match.index,
+        priority: 0,
+        token: { kind: "course", course: minGrade === undefined ? { code } : { code, minGrade } },
+      })
+    } else if (match[4]) {
+      if (!lastSubject) continue
+      const code = `${lastSubject} ${match[4].toUpperCase()}`
+      const minGrade = grades.get(code)
+      events.push({
+        index: match.index,
+        priority: 0,
+        token: { kind: "course", course: minGrade === undefined ? { code } : { code, minGrade } },
+      })
+    } else if (match[0] === "(") events.push({ index: match.index, priority: 0, token: { kind: "open" } })
+    else if (match[0] === ")") events.push({ index: match.index, priority: 1, token: { kind: "close" } })
+    else if (match[0] === "/") events.push({ index: match.index, priority: 0, token: { kind: "slash" } })
+    else if (match[0] === ";") events.push({ index: match.index, priority: 0, token: { kind: "clause" } })
+    else {
+      const commaIsOr = oneOfRanges.some((range) => match!.index >= range.start && match!.index < range.end)
+      events.push({ index: match.index, priority: 0, token: { kind: commaIsOr ? "or" : "clause" } })
+    }
+  }
+
+  for (const range of oneOfRanges) {
+    events.push({ index: range.bodyStart, priority: -1, token: { kind: "open" } })
+    events.push({ index: range.end, priority: -1, token: { kind: "close" } })
+  }
+  events.sort((a, b) => a.index - b.index || a.priority - b.priority)
+  return events.map((event) => event.token)
+}
+
+function expression(tokens: Token[]): Expr | null {
+  let cursor = 0
+
+  const parseClauses = (): Expr | null => {
+    let value = parseOr()
+    while (tokens[cursor]?.kind === "clause") {
+      cursor += 1
+      value = combine("and", value, parseOr())
+    }
+    return value
+  }
+
+  const parsePrimary = (): Expr | null => {
+    const token = tokens[cursor]
+    if (!token) return null
+    if (token.kind === "open") {
+      cursor += 1
+      const inner = parseClauses()
+      if (tokens[cursor]?.kind === "close") cursor += 1
+      return inner
+    }
+    if (token.kind === "course") {
+      cursor += 1
+      let value: Expr = { kind: "course", course: token.course }
+      while (tokens[cursor]?.kind === "slash") {
+        cursor += 1
+        value = combine("or", value, parsePrimary()) ?? value
+      }
+      return value
+    }
+    return null
+  }
+
+  const parseAnd = (): Expr | null => {
+    let value = parsePrimary()
+    while (tokens[cursor]?.kind === "and") {
+      cursor += 1
+      value = combine("and", value, parsePrimary())
+    }
+    return value
+  }
+
+  const parseOr = (): Expr | null => {
+    let value = parseAnd()
+    while (tokens[cursor]?.kind === "or") {
+      cursor += 1
+      value = combine("or", value, parseAnd())
+    }
+    return value
+  }
+
+  return parseClauses()
+}
+
+function routesFor(expr: Expr): PrereqRoute[] {
+  if (expr.kind === "course") return [[expr.course]]
+  if (expr.kind === "or") return [...routesFor(expr.left), ...routesFor(expr.right)]
+
+  const left = routesFor(expr.left)
+  const right = routesFor(expr.right)
+  return left.flatMap((leftRoute) => right.map((rightRoute) => [...leftRoute, ...rightRoute]))
+}
+
+function clausesFor(expr: Expr): PrereqClause[] {
+  if (expr.kind === "and") return [...clausesFor(expr.left), ...clausesFor(expr.right)]
+  if (expr.kind === "or") return [routesFor(expr)]
+  return [[[expr.course]]]
+}
+
+/** Parse UW's free-text prerequisite description into ANDed clauses of routes. */
 export function parsePrereqClauses(text: string | undefined | null): PrereqClause[] {
   if (!text) return []
-  const seg = prereqSegment(text)
-  if (!seg.trim()) return []
+  const segment = prereqSegment(text)
+  if (!segment.trim()) return []
+  const courses = scanCourses(segment)
+  if (courses.length === 0) return []
 
-  const grades = gradeMap(seg)
-  const clauses: PrereqClause[] = []
-
-  for (const part of seg.split(/;|\band\b/i)) {
-    const stripped = part.replace(/\d{2,3}\s*%/g, " ")
-    const seen = new Set<string>()
-    const clause: ReqCourse[] = []
-    for (const code of scanCodes(stripped)) {
-      if (seen.has(code)) continue
-      seen.add(code)
-      clause.push({ code, minGrade: grades.get(code) })
-    }
-    if (clause.length) clauses.push(clause)
-  }
-  return clauses
+  const expr = expression(tokenize(segment, gradeMap(segment, courses)))
+  return expr ? clausesFor(expr) : []
 }

@@ -35,12 +35,12 @@ export default function CourseInfoPage() {
     return set
   }, [plan, completedCodes])
 
-  // Parse the course's requirements into AND-clauses of OR-alternatives;
-  // fall back to hand-curated prereqs (as single-alternative clauses).
+  // Parse the course's requirements into AND-clauses of prerequisite routes;
+  // fall back to hand-curated clauses when the catalog has no parsed rules.
   const clauses = useMemo(() => {
     const parsed = parsePrereqClauses(course?.requirements)
     if (parsed.length) return parsed
-    return (PREREQS[decoded] ?? []).map((rc) => [rc])
+    return PREREQS[decoded] ?? []
   }, [decoded, course])
   const leadsTo = useMemo(() => leadsToIndex(decoded), [decoded, leadsToIndex])
 
