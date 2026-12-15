@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTimetable } from "../lib/schedule/timetable"
 import { useDegreePlan } from "../lib/data/degreePlan"
 import { useCompleted } from "../lib/data/completed"
+import { useProfileMeta } from "../lib/data/profile"
+import { planStatus } from "../lib/data/planStatus"
 import { PREREQS } from "../lib/prereq/requirements"
 import { parsePrereqClauses } from "../lib/prereq/prereqParser"
 import { usePrereqIndex } from "../lib/prereq/usePrereq"
@@ -20,11 +22,15 @@ export default function CourseInfoPage() {
   const decoded = code ? decodeURIComponent(code) : ""
 
   const { course, termCode, loading, error } = useCourseInfo(decoded)
-  const [planTerm, setPlanTerm] = useState("1A")
+  const [chosenTerm, setChosenTerm] = useState<{ code: string; term: string } | null>(null)
 
   const { has, add, remove } = useTimetable()
   const { plan, addCourse } = useDegreePlan()
   const { codes: completedCodes } = useCompleted()
+  const { meta } = useProfileMeta()
+  const status = planStatus(decoded, plan, completedCodes, meta?.currentTerm)
+  // A term the student picked applies to this course only; otherwise follow the plan.
+  const planTerm = chosenTerm?.code === decoded ? chosenTerm.term : status.term
   const { leadsTo: leadsToIndex } = usePrereqIndex()
   const { rating } = useCourseRating(decoded)
 
@@ -125,8 +131,8 @@ export default function CourseInfoPage() {
         <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <PlanCard
             planTerm={planTerm}
-            onTermChange={setPlanTerm}
-            alreadyPlanned={have.has(course.code)}
+            onTermChange={(term) => setChosenTerm({ code: decoded, term })}
+            state={status.state}
             onAdd={() => addCourse(planTerm, { code: course.code, name: course.name })}
             onOpenPlanner={() => navigate("/app/planner")}
           />
