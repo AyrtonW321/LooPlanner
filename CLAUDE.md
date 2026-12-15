@@ -54,7 +54,7 @@ Every feature-specific hook (`useProfileMeta`, `useDegreePlan`, `useTimetable`, 
 ### Prerequisite system
 
 - `src/lib/prereq/prereqParser.ts` — parses UW's free-text requirement strings (e.g. "Prereq: CS 135 or CS 145; Antireq: ...") into structured `PrereqClause[]` (AND-of-OR groups).
-- `src/lib/prereq/requirements.ts` — hand-curated `PREREQS` overrides for courses where parsing isn't reliable, plus per-program requirement definitions used by the degree audit.
+- `src/lib/prereq/requirements.ts` — hand-curated `PREREQS` fallbacks (used only when the catalog text yields no rule), plus per-program requirement definitions used by the degree audit.
 - `src/lib/prereq/usePrereq.ts` — builds a term-wide prereq index once (forward prereqs + reverse "leads to" edges) and caches it in a module-level variable across renders.
 - `src/lib/prereq/record.ts` — derives passed/failed course sets from the combination of degree-plan course grades and standalone completed-course entries (a course can be both planned-with-a-grade and separately marked completed; this reconciles them).
 - `src/lib/alerts.ts` — pure `computeAlerts()` (tested directly) plus a `useAlerts()` hook wrapper, surfacing things like "missing grade" or "failed course needs a retake" in the toolbar `NotificationBell`. This split (pure function + thin hook) is the pattern to follow for any new derived-state logic that needs unit tests.

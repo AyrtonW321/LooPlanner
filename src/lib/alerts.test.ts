@@ -65,6 +65,20 @@ describe("computeAlerts", () => {
     const alerts = computeAlerts({ plan, completed, currentTerm: "2A", resolve })
     expect(alerts.some((alert) => alert.kind === "prereq-grade")).toBe(false)
   })
+
+  it("does not flag a low mark when another route is passed but has no mark recorded", () => {
+    const plan: DegreePlan = { "2A": [c("CS 241")] }
+    const completed: CompletedCourse[] = [
+      { code: "CS 138", grade: null }, // credit, no mark
+      { code: "CS 136", grade: 70 },
+    ]
+    const resolve = (code: string): PrereqClause[] =>
+      code === "CS 241" ? [[[{ code: "CS 138", minGrade: 60 }], [{ code: "CS 136", minGrade: 85 }]]] : []
+    const record = deriveRecord(plan, completed)
+    expect(statusForClauses(resolve("CS 241"), record.passedCodes, record.bestGrades)).toBe("grade")
+    const alerts = computeAlerts({ plan, completed, currentTerm: "2A", resolve })
+    expect(alerts.some((alert) => alert.kind === "prereq-grade")).toBe(false)
+  })
 })
 
 describe("badgeLabel", () => {

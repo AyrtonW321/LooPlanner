@@ -4,7 +4,7 @@ import { useCompleted, type CompletedCourse } from "./data/completed"
 import { deriveRecord } from "./prereq/record"
 import { useProfileMeta } from "./data/profile"
 import { usePrereqIndex } from "./prereq/usePrereq"
-import type { PrereqClause } from "./prereq/requirements"
+import { statusForClauses, type PrereqClause } from "./prereq/requirements"
 
 export type AlertKind = "missing-grade" | "failed" | "prereq-grade"
 
@@ -72,15 +72,8 @@ export function computeAlerts({ plan, completed, currentTerm, resolve }: Params)
   const plannedCodes = new Set(Object.values(plan).flat().map((c) => c.code))
   for (const code of plannedCodes) {
     for (const clause of resolve(code)) {
-      const met = clause.some((route) =>
-        route.every((course) => {
-          if (!passedCodes.has(course.code)) return false
-          if (!course.minGrade) return true
-          const grade = bestGrades.get(course.code)
-          return grade !== undefined && grade >= course.minGrade
-        })
-      )
-      if (met) continue
+      // "grade" (a route waits on an unrecorded mark) is not a shortfall either.
+      if (statusForClauses([clause], passedCodes, bestGrades) !== "missing") continue
       for (const route of clause) {
         for (const course of route) {
           if (!course.minGrade) continue

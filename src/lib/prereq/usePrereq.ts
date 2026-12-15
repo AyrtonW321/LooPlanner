@@ -13,8 +13,9 @@ let cache: { term: string; index: PrereqIndex } | null = null
 
 /**
  * Resolves prerequisites and "leads to" edges for any course by parsing the
- * whole-term catalog's free-text requirements. Hand-curated PREREQS override
- * the parsed values. Falls back to the hand maps until the index is ready.
+ * whole-term catalog's free-text requirements. Hand-curated PREREQS are only a
+ * fallback for courses the catalog gives no rule for. Until the index is ready
+ * the hand maps are used.
  */
 export function usePrereqIndex() {
   const [index, setIndex] = useState<PrereqIndex | null>(cache?.index ?? null)

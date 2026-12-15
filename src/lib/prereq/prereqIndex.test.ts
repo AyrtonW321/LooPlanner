@@ -3,7 +3,7 @@ import { PREREQS } from "./requirements"
 import { buildPrereqIndex } from "./prereqIndex"
 
 describe("buildPrereqIndex", () => {
-  it("adds reverse edges for each course in every route and keeps hand overrides", () => {
+  it("adds reverse edges for each course in every route; parsed rules beat hand entries", () => {
     const index = buildPrereqIndex([
       {
         code: "CS 241",
@@ -16,7 +16,9 @@ describe("buildPrereqIndex", () => {
     expect(index.leadsTo.get("CS 246")).toEqual(["CS 241"])
     expect(index.leadsTo.get("CS 246E")).toEqual(["CS 241"])
     expect(index.leadsTo.get("CS 136L")).toEqual(["CS 241"])
-    expect(index.prereqs.get("CS 371")).toEqual(PREREQS["CS 371"])
-    expect(index.leadsTo.has("STAT 100")).toBe(false)
+    expect(index.prereqs.get("CS 371")).toEqual([[[{ code: "STAT 100" }]]])
+    expect(index.leadsTo.get("STAT 100")).toEqual(["CS 371"])
+    // no catalog text: fall back to the hand entry
+    expect(buildPrereqIndex([{ code: "CS 371" }]).prereqs.get("CS 371")).toEqual(PREREQS["CS 371"])
   })
 })

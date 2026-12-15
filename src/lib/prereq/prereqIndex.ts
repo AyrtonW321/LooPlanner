@@ -18,7 +18,8 @@ export function buildPrereqIndex(courses: readonly CatalogRequirement[]): Prereq
     const parsed = parsePrereqClauses(course.requirements)
     if (parsed.length) prereqs.set(course.code, parsed)
   }
-  for (const [code, clauses] of Object.entries(PREREQS)) prereqs.set(code, clauses)
+  // Hand entries are a fallback for courses the catalog gives no usable rule for.
+  for (const [code, clauses] of Object.entries(PREREQS)) if (!prereqs.has(code)) prereqs.set(code, clauses)
 
   const leadsTo = new Map<string, string[]>()
   for (const [target, clauses] of prereqs) {

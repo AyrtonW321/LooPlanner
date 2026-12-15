@@ -10,8 +10,24 @@ type Token =
   | { kind: "and" | "or" | "clause" | "slash" | "open" | "close" }
 type OneOfRange = { start: number; bodyStart: number; end: number }
 
-const COURSE_RE = /\b([A-Z]{2,8})\s*(\d{3}[A-Z]?)(?!\s*%)|\b(\d{3}[A-Z]?)(?!\s*%)/gi
-const TOKEN_RE = /\b(and|or)\b|\b([A-Z]{2,8})\s*(\d{3}[A-Z]?)|\b(\d{3}[A-Z]?)|[(),;/]/gi
+// Subjects are capitals only, so prose such as "the 300-level" is never a course.
+// A bare number followed by "-level" is a level, not a course.
+const NOT_A_COURSE = String.raw`(?!\s*%|-?\s*level|-\s)`
+const COURSE_RE = new RegExp(String.raw`\b([A-Z]{2,8})\s*(\d{3}[A-Z]?)${NOT_A_COURSE}|\b(\d{3}[A-Z]?)${NOT_A_COURSE}`, "g")
+const TOKEN_RE = new RegExp(
+  String.raw`\b(and|or)\b|\b([A-Z]{2,8})\s*(\d{3}[A-Z]?)${NOT_A_COURSE}|\b(\d{3}[A-Z]?)${NOT_A_COURSE}|[(),;/]`,
+  "g"
+)
+
+/** Rewrite shorthand the scanner cannot see: "230or240", "PHIL/PSYCH 256", "(minimum grade 80%)". */
+function normalize(segment: string): string {
+  return segment
+    .replace(/(\d)(and|or)(?=\d|[A-Z])/g, "$1 $2 ")
+    .replace(/\b([A-Z]{2,8})((?:\/[A-Z]{2,8})+)\s*(\d{3}[A-Z]?)/g, (_, first: string, rest: string, number: string) =>
+      [first, ...rest.slice(1).split("/")].map((subject) => `${subject} ${number}`).join("/")
+    )
+    .replace(/\(\s*(?:minimum\s+)?grade\s+(?:of\s+)?(\d{2,3})\s*%\s*\)/gi, " with grade of at least $1% ")
+}
 
 function prereqSegment(text: string): string {
   const start = text.toLowerCase().indexOf("prereq")
@@ -21,7 +37,7 @@ function prereqSegment(text: string): string {
     const end = segment.toLowerCase().indexOf(keyword)
     if (end >= 0) segment = segment.slice(0, end)
   }
-  return segment
+  return normalize(segment)
 }
 
 /** Scan course codes in order; a bare number inherits the previous subject. */
@@ -31,14 +47,13 @@ function scanCourses(text: string): CourseToken[] {
   COURSE_RE.lastIndex = 0
   let match: RegExpExecArray | null
   while ((match = COURSE_RE.exec(text))) {
-    if (match[1] && match[2] && !/^(?:AND|OR)$/i.test(match[1])) lastSubject = match[1].toUpperCase()
+    if (match[1]) lastSubject = match[1]
     else if (!lastSubject) continue
 
-    const number = (match[2] && /^(?:AND|OR)$/i.test(match[1] ?? "") ? match[2] : match[3] ?? match[2]).toUpperCase()
     courses.push({
       start: match.index,
       end: match.index + match[0].length,
-      course: { code: `${lastSubject} ${number}` },
+      course: { code: `${lastSubject} ${match[2] ?? match[3]}` },
     })
   }
   return courses
@@ -53,31 +68,28 @@ function depthAt(text: string, index: number): number {
   return depth
 }
 
+/** End of a "one of" list: a ";" at its own bracket level, or the bracket that closes it. */
+function listEnd(text: string, from: number): number {
+  const baseDepth = depthAt(text, from)
+  let depth = baseDepth
+  for (let i = from; i < text.length; i += 1) {
+    if (text[i] === ";" && depth === baseDepth) return i
+    if (text[i] === "(") depth += 1
+    else if (text[i] === ")") {
+      if (baseDepth > 0 && depth === baseDepth) return i
+      depth = Math.max(0, depth - 1)
+    }
+  }
+  return text.length
+}
+
 /** Commas in a "One of" list are alternatives through its containing group. */
 function oneOfCommaRanges(text: string): OneOfRange[] {
   const ranges: OneOfRange[] = []
   const oneOf = /\bone\s+of\b/gi
   let match: RegExpExecArray | null
   while ((match = oneOf.exec(text))) {
-    const start = match.index
-    const baseDepth = depthAt(text, start)
-    let depth = baseDepth
-    let end = text.length
-    for (let i = oneOf.lastIndex; i < text.length; i += 1) {
-      if (text[i] === ";") {
-        end = i
-        break
-      }
-      if (text[i] === "(") depth += 1
-      else if (text[i] === ")") {
-        if (baseDepth > 0 && depth === baseDepth) {
-          end = i
-          break
-        }
-        depth = Math.max(0, depth - 1)
-      }
-    }
-    ranges.push({ start, bodyStart: oneOf.lastIndex, end })
+    ranges.push({ start: match.index, bodyStart: oneOf.lastIndex, end: listEnd(text, oneOf.lastIndex) })
   }
   return ranges
 }
@@ -121,23 +133,7 @@ function gradeMap(text: string, courses: CourseToken[]): Map<string, number> {
       continue
     }
 
-    const baseDepth = depthAt(text, start)
-    let depth = baseDepth
-    let end = text.length
-    for (let i = start; i < text.length; i += 1) {
-      if (text[i] === ";") {
-        end = i
-        break
-      }
-      if (text[i] === "(") depth += 1
-      else if (text[i] === ")") {
-        if (baseDepth > 0 && depth === baseDepth) {
-          end = i
-          break
-        }
-        depth = Math.max(0, depth - 1)
-      }
-    }
+    const end = listEnd(text, start)
     for (const course of following) {
       if (course.start >= end) break
       assign(course, grade)
@@ -270,7 +266,15 @@ function expression(tokens: Token[]): Expr | null {
     return value
   }
 
-  return parseClauses()
+  // Skip a token that cannot start anything (stray bracket, dangling "and")
+  // instead of dropping the rest of the text.
+  let value: Expr | null = null
+  while (cursor < tokens.length) {
+    const before = cursor
+    value = combine("and", value, parseClauses())
+    if (cursor === before) cursor += 1
+  }
+  return value
 }
 
 function routesFor(expr: Expr): PrereqRoute[] {

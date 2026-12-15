@@ -228,21 +228,6 @@ export function statusForClauses(
   return anyMissing ? "missing" : anyGrade ? "grade" : "met"
 }
 
-/**
- * Status of `course`'s prerequisites given the set of courses the student
- * already has (completed/planned earlier).
- *  - "met": all prereqs satisfied
- *  - "grade": satisfied but one or more needs a minimum mark
- *  - "missing": at least one prereq not taken
- */
-export function prereqStatus(
-  courseCode: string,
-  have: Set<string>
-): { status: PrereqStatus; prereqs: ReqCourse[] } {
-  const prereqs = PREREQS[courseCode] ?? []
-  return { status: statusForClauses(prereqs, have), prereqs: prereqs.flat(2) }
-}
-
 /** Reverse edges: which courses list `code` as a prerequisite. */
 export function getLeadsTo(code: string): string[] {
   const out: string[] = []

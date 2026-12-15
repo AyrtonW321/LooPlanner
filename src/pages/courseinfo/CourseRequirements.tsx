@@ -26,7 +26,14 @@ export function Prerequisites({ clauses, have }: { clauses: PrereqClause[]; have
               {clause.map((route, ri) => (
                 <Fragment key={route.map((course) => course.code).join("+")}>
                   {ri > 0 && <span className="text-[10px] text-ash">or</span>}
-                  {route.length > 1 && <span className="text-xs text-ash">(</span>}
+                  {/* A multi-course route is one boxed group, so its parts never wrap apart. */}
+                  <span
+                    className={
+                      route.length > 1
+                        ? "inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-border px-1.5 py-1"
+                        : "contents"
+                    }
+                  >
                   {route.map((course, pi) => (
                     <Fragment key={course.code}>
                       {pi > 0 && <span className="text-[10px] text-ash">and</span>}
@@ -51,7 +58,7 @@ export function Prerequisites({ clauses, have }: { clauses: PrereqClause[]; have
                       </Link>
                     </Fragment>
                   ))}
-                  {route.length > 1 && <span className="text-xs text-ash">)</span>}
+                  </span>
                 </Fragment>
               ))}
             </div>
