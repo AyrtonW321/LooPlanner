@@ -86,8 +86,8 @@ export default function WeekCalendar({
 
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[560px]">
-      <div className="mb-2 grid grid-cols-[40px_repeat(5,1fr)]">
+      <div className="sm:min-w-[560px]">
+      <div className="mb-2 grid grid-cols-[28px_repeat(5,minmax(0,1fr))] sm:grid-cols-[40px_repeat(5,1fr)]">
         <div />
         {DAY_LABELS.map((d) => (
           <div key={d} className="px-1 text-center text-[10px] font-medium uppercase tracking-wide text-fog">
@@ -96,7 +96,7 @@ export default function WeekCalendar({
         ))}
       </div>
 
-      <div className="grid grid-cols-[40px_repeat(5,1fr)]" style={{ height }}>
+      <div className="grid grid-cols-[28px_repeat(5,minmax(0,1fr))] sm:grid-cols-[40px_repeat(5,1fr)]" style={{ height }}>
         <div className="relative">
           {HOURS.map((h) => (
             <div
@@ -158,7 +158,7 @@ export default function WeekCalendar({
                       {e.code}
                     </p>
                     {!compact && (
-                      <p className="truncate text-[9px] text-fog">
+                      <p className="hidden truncate text-[9px] text-fog sm:block">
                         {e.type} · {e.location}
                       </p>
                     )}
