@@ -22,7 +22,7 @@ export default function NavBar({ user }: { user: User }) {
   const [logoutError, setLogoutError] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { setOpen: setAdvisorOpen } = useAdvisorPopup()
+  const { mode: advisorMode, setMode: setAdvisorMode } = useAdvisorPopup()
   const displayName = user.displayName || user.email?.split("@")[0] || "Student"
   const current = NAV_LINKS.find((link) => link.to === "/app" ? pathname === link.to : pathname.startsWith(link.to))
   const title = current?.label || "Profile settings"
@@ -44,7 +44,12 @@ export default function NavBar({ user }: { user: User }) {
             <Icon size={18} aria-hidden="true" /><span>{label}</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
           </NavLink>
         ))}
-        <button type="button" className="workspace-nav-link w-full" onClick={() => { setMobileOpen(false); setAdvisorOpen(true) }}>
+        <button
+          type="button"
+          className="workspace-nav-link w-full"
+          aria-expanded={advisorMode === "full"}
+          onClick={() => { setMobileOpen(false); setAdvisorMode("full") }}
+        >
           <Sparkles size={18} aria-hidden="true" /><span>Academic advisor</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
         </button>
       </nav>

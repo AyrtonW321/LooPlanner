@@ -4,13 +4,22 @@ import NavBar from "../components/NavBar"
 import AdvisorLauncher from "../components/advisor/AdvisorLauncher"
 import ConstellationCanvas from "../components/ConstellationCanvas"
 import { AdvisorContext } from "../components/advisor/AdvisorContext"
+import { isAdvisorOpen, type AdvisorMode } from "../lib/advisor/mode"
 import { useProfileMeta } from "../lib/data/profile"
 import { pageContainer } from "../lib/ui"
 
 export default function MainPage() {
   const { user, loading, complete } = useProfileMeta()
-  const [advisorOpen, setAdvisorOpen] = useState(false)
-  const advisor = useMemo(() => ({ open: advisorOpen, setOpen: setAdvisorOpen }), [advisorOpen])
+  const [advisorMode, setAdvisorMode] = useState<AdvisorMode>("closed")
+  const advisor = useMemo(
+    () => ({
+      mode: advisorMode,
+      open: isAdvisorOpen(advisorMode),
+      setMode: setAdvisorMode,
+      setOpen: (open: boolean) => setAdvisorMode(open ? "full" : "closed"),
+    }),
+    [advisorMode],
+  )
 
   if (loading) {
     return (
