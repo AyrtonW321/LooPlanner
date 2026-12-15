@@ -24,6 +24,7 @@ import {
   type UwCourse,
 } from "./uwapi"
 import { cacheGet, cacheSet, DAY, WEEK } from "./cache"
+import { uniqueSubjects } from "./subjects"
 
 export const USE_API = hasUwApi()
 
@@ -130,13 +131,12 @@ export async function listSubjects(): Promise<{ code: string; name: string }[]> 
   }
   const cached = cacheGet<{ code: string; name: string }[]>("subjects", WEEK)
   if (cached) {
-    subjectsCache = cached
-    return cached
+    // A list cached before de-duplication may still hold repeats.
+    subjectsCache = uniqueSubjects(cached)
+    return subjectsCache
   }
   const subs = await getSubjects()
-  subjectsCache = subs
-    .map((s) => ({ code: s.code, name: s.description || s.name || s.code }))
-    .sort((a, b) => a.code.localeCompare(b.code))
+  subjectsCache = uniqueSubjects(subs.map((s) => ({ code: s.code, name: s.description || s.name || s.code })))
   cacheSet("subjects", subjectsCache)
   return subjectsCache
 }
