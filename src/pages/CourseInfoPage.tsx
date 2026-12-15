@@ -73,7 +73,7 @@ export default function CourseInfoPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/app/courses" className={`${textLink} inline-block text-sm`}>
+      <Link to="/app/courses" className={`${textLink} inline-flex min-h-7 items-center text-sm`}>
         ← Back to courses
       </Link>
 
@@ -122,7 +122,7 @@ export default function CourseInfoPage() {
             ))}
           </div>
 
-          <Link to="/app/timetable" className={`${textLink} inline-block text-sm`}>
+          <Link to="/app/timetable" className={`${textLink} inline-flex min-h-7 items-center text-sm`}>
             View my timetable →
           </Link>
         </div>

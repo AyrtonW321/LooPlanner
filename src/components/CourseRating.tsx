@@ -46,7 +46,7 @@ export function RatingCard({ code, rating }: { code: string; rating: FlowRating 
           href={flowUrl(code)}
           target="_blank"
           rel="noreferrer"
-          className={`${textLink} text-xs`}
+          className={`${textLink} inline-flex min-h-7 items-center text-xs`}
         >
           View on UW Flow ↗
         </a>
