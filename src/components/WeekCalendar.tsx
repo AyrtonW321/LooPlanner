@@ -152,7 +152,7 @@ export default function WeekCalendar({
                             }
                           : undefined
                       }
-                      className={`absolute overflow-hidden rounded-md border px-0.5 py-0.5 backdrop-blur-sm sm:px-1 ${
+                      className={`cal-event absolute overflow-hidden rounded-md border px-0.5 py-0.5 backdrop-blur-sm sm:px-1 ${
                         onEventClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" : ""
                       } ${e.conflict ? "ring-2 ring-red-500/70" : selected ? "ring-2 ring-gold/80" : ""}`}
                       style={{
@@ -167,18 +167,14 @@ export default function WeekCalendar({
                     >
                       <p
                         className={`font-medium leading-tight ${
-                          columnCount > 1
-                            ? compact
-                              ? "whitespace-normal text-[7.5px] leading-[1.05] tracking-tight sm:text-[8.5px]"
-                              : "whitespace-normal text-[7.5px] leading-[1.05] tracking-tight sm:text-[9px] xl:truncate xl:text-[11px] xl:tracking-normal"
-                            : `truncate ${labelSize}`
+                          columnCount > 1 ? "cal-event-code-overlap" : `truncate ${labelSize}`
                         }`}
                         style={{ color: e.conflict ? "var(--destructive)" : e.color.text }}
                       >
                         {e.code}
                       </p>
                       {!compact && (
-                        <p className={`truncate text-[9px] leading-tight text-fog ${columnCount > 1 ? "hidden xl:block" : "hidden sm:block"}`}>
+                        <p className="cal-event-meta truncate text-[9px] leading-tight text-fog">
                           {e.type} · {e.location}
                         </p>
                       )}
