@@ -86,10 +86,11 @@ export default function PlannerTerms() {
               Drag courses to reorder or move terms · click a course for details
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-fog">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fog">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-green-400" /> Met</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> Needs grade</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-red-400" /> Missing</span>
+            <span><span className="font-mono text-mist">→N</span>: courses this unlocks</span>
             {hasProgram && !asideOpen && (
               <button
                 onClick={() => setAsideOpen(true)}
