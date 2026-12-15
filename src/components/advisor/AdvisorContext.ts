@@ -5,7 +5,6 @@ export type AdvisorPopup = {
   mode: AdvisorMode
   open: boolean
   setMode: (mode: AdvisorMode) => void
-  setOpen: (open: boolean) => void
 }
 
 /** Provided by MainPage so the sidebar, routes and launcher share one advisor state. */

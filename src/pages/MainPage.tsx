@@ -16,7 +16,6 @@ export default function MainPage() {
       mode: advisorMode,
       open: isAdvisorOpen(advisorMode),
       setMode: setAdvisorMode,
-      setOpen: (open: boolean) => setAdvisorMode(open ? "full" : "closed"),
     }),
     [advisorMode],
   )
