@@ -6,6 +6,7 @@ import ThemeToggle from "./components/ThemeToggle"
 // Route-level code splitting keeps the initial bundle small; each page loads
 // on demand behind the Suspense fallback below.
 const HomePage = lazy(() => import("./pages/HomePage"))
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"))
 const Login = lazy(() => import("./pages/login/Login"))
 const Register = lazy(() => import("./pages/login/Register"))
 const ForgotPassword = lazy(() => import("./pages/login/ForgotPassword"))
@@ -40,6 +41,7 @@ export default function App() {
       <Routes>
         {/* Public */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

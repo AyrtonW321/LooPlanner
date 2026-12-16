@@ -95,6 +95,11 @@ export default function Login() {
           Register here
         </Link>
       </p>
+      <p className="mt-3 text-center text-xs text-ash">
+        <Link to="/privacy" className="inline-flex min-h-7 items-center text-fog underline underline-offset-4 transition hover:text-gold">
+          Privacy
+        </Link>
+      </p>
     </AuthShell>
   )
 }

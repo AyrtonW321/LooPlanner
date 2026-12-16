@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { CalendarDays, GitBranch, ListChecks } from "lucide-react"
 import ConstellationCanvas from "../components/ConstellationCanvas"
-import { display, bodyLg, caption, primaryButton } from "../lib/ui"
+import { display, bodyLg, caption, primaryButton, textLink } from "../lib/ui"
 
 const FEATURES = [
   { label: "Requirements", detail: "Live degree audit against your program", Icon: ListChecks },
@@ -53,7 +53,13 @@ export default function HomePage() {
           ))}
         </div>
 
-        <p className="mt-10 text-caption text-muted-foreground dark:text-ash">Built for University of Waterloo students</p>
+        <footer className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-muted-foreground dark:text-ash">
+          <span>Built for University of Waterloo students</span>
+          <span aria-hidden="true">·</span>
+          <Link to="/privacy" className={`${textLink} inline-flex min-h-7 items-center`}>
+            Privacy
+          </Link>
+        </footer>
       </div>
     </div>
   )

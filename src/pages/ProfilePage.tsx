@@ -1,6 +1,7 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 import { useProfileMeta } from "../lib/data/profile"
-import { headingSm } from "../lib/ui"
+import { headingSm, textLink } from "../lib/ui"
 import AccountCard from "./profile/AccountCard"
 import AcademicSettingsCard from "./profile/AcademicSettingsCard"
 import type { RunAction } from "./profile/types"
@@ -53,6 +54,14 @@ export default function ProfilePage() {
         <AccountCard user={user} saving={saving} run={run} setError={setError} />
         <AcademicSettingsCard meta={meta} saving={saving} run={run} save={save} setError={setError} />
       </div>
+
+      <p className="text-xs text-fog">
+        Want to know what is stored or request data deletion? Read our{" "}
+        <Link to="/privacy" className={`${textLink} inline-flex min-h-7 items-center`}>
+          Privacy page
+        </Link>
+        .
+      </p>
     </div>
   )
 }

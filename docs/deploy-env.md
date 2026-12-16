@@ -19,6 +19,7 @@ Keep real keys, DSNs, and tokens in your hosting provider's environment variable
 | `VITE_SENTRY_DSN` | Prod | Sentry DSN for lazy-loaded web crash reporting (no-op when omitted or in emulator mode). |
 | `VITE_SENTRY_ENVIRONMENT` | Optional | Sentry environment tag (defaults to Vite mode, e.g. `production`). |
 | `VITE_APP_RELEASE` | Optional | Release tag sent with Sentry events (e.g. git SHA or semver). |
+| `VITE_PRIVACY_CONTACT_EMAIL` | Prod | Contact email displayed on `/privacy` for data-deletion requests (falls back to `PRIVACY_CONTACT_EMAIL`). |
 
 ### Server-side (`api/uw/[...path].ts` on Vercel — never `VITE_*`)
 
@@ -54,3 +55,8 @@ Because `uw-course-planner-b2e70` is on the free Firebase Spark plan (where Clou
 2. **Optional tags:** Set `VITE_SENTRY_ENVIRONMENT=production` and `VITE_APP_RELEASE` (e.g. `$VERCEL_GIT_COMMIT_SHA`) in Vercel so crashes map to deploys.
 3. **Privacy defaults already enabled in code:** Session replay is disabled, `tracesSampleRate` is `0.1`, request bodies/cookies/auth headers and email/name/grades/plan fields are scrubbed in `src/lib/monitoring.ts`, and only a SHA-256 hashed Firebase UID is attached.
 4. **Follow-up (not yet configured):** Upload Vite source maps to Sentry (`@sentry/vite-plugin` with `SENTRY_AUTH_TOKEN` in CI/Vercel) for readable production stack traces.
+
+## Privacy & Account Deletion Follow-ups (Task 4)
+
+1. **Set `VITE_PRIVACY_CONTACT_EMAIL`** in Vercel to your real contact email so `/privacy` renders a working `mailto:` link instead of the `PRIVACY_CONTACT_EMAIL` placeholder.
+2. **Follow-up (not yet implemented):** Add a self-serve "Delete account & data" button in `src/pages/profile/AccountCard.tsx` (removing `users/{uid}`, `avatars/{uid}/*`, and calling `deleteUser(user)` after recent-login re-auth) and update `/privacy` once it ships.
