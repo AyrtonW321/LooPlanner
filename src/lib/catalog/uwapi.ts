@@ -1,23 +1,24 @@
 /**
- * University of Waterloo Open Data API (v3) client.
- * -------------------------------------------------
- * Docs / key registration: https://openapi.data.uwaterloo.ca/
- * Auth: send the key in the `X-API-KEY` header. The API returns
- * `Access-Control-Allow-Origin: *`, so direct browser calls work.
+ * University of Waterloo Open Data API (v3) client via same-origin/serverless proxy.
+ * ----------------------------------------------------------------------------------
+ * Calls the configured proxy base URL (`VITE_UW_PROXY_URL`, e.g. `/api/uw` on Vercel),
+ * which holds `UWATERLOO_API_KEY` server-side and forwards only allowlisted GET paths.
+ * Each request attaches the signed-in user's Firebase ID token and (when App Check is
+ * enabled) a Firebase App Check token.
  *
- * The key lives in `VITE_UWATERLOO_API_KEY`. Like the Firebase config, a
- * VITE_-prefixed var is bundled into the client, so this key is public — it's a
- * free, rate-limited, read-only key, which is acceptable here. To fully hide it
- * later, move these calls behind a serverless proxy and drop the VITE_ prefix.
+ * When `VITE_UW_PROXY_URL` is omitted (local dev without proxy or CI), `hasUwApi()`
+ * returns false and `catalog.ts` falls back to the bundled mock catalog.
  */
 
-const BASE = "https://openapi.data.uwaterloo.ca/v3"
+import { getToken } from "firebase/app-check"
+import { appCheck, auth } from "../firebase"
+import { normalizeProxyBase } from "./uwProxyPath"
 
-const API_KEY = import.meta.env.VITE_UWATERLOO_API_KEY as string | undefined
+const PROXY_BASE = normalizeProxyBase(import.meta.env.VITE_UW_PROXY_URL as string | undefined)
 
-/** True when a key is configured, so callers can fall back to mock data. */
+/** True when a UW proxy URL is configured, so callers can fall back to mock data. */
 export function hasUwApi(): boolean {
-  return Boolean(API_KEY)
+  return Boolean(PROXY_BASE)
 }
 
 export class UwApiError extends Error {
@@ -30,24 +31,35 @@ export class UwApiError extends Error {
 }
 
 async function request<T>(path: string): Promise<T> {
-  if (!API_KEY) {
+  if (!PROXY_BASE) {
     throw new UwApiError(
-      "Missing VITE_UWATERLOO_API_KEY. Add your UW Open Data key to .env."
+      "Missing VITE_UW_PROXY_URL. Set the UW proxy URL (e.g. /api/uw) to load live catalog data."
     )
   }
 
-  const res = await fetch(`${BASE}${path}`, {
-    headers: {
-      "X-API-KEY": API_KEY,
-      Accept: "application/json",
-    },
-  })
+  await auth.authStateReady()
+  const user = auth.currentUser
+  if (!user) {
+    throw new UwApiError("Sign in required to load live catalog data.", 401)
+  }
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    Authorization: `Bearer ${await user.getIdToken()}`,
+  }
+
+  if (appCheck) {
+    const tokenResult = await getToken(appCheck, false)
+    headers["X-Firebase-AppCheck"] = tokenResult.token
+  }
+
+  const res = await fetch(`${PROXY_BASE}${path}`, { headers })
 
   if (!res.ok) {
     let detail = ""
     try {
       const body = await res.json()
-      detail = body?.Message ?? ""
+      detail = body?.Message ?? body?.error ?? ""
     } catch {
       /* ignore */
     }

@@ -182,7 +182,7 @@ export default function CoursesPage() {
           <h1 className={headingSm}>Courses</h1>
           <p className="mt-1 text-sm text-fog">
             {term ? term.name : "Loading term…"}
-            {!USE_API && " · sample data (no API key)"}
+            {!USE_API && " · sample data"}
           </p>
         </div>
       </div>

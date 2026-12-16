@@ -2,7 +2,7 @@
  * Catalog abstraction.
  * --------------------
  * One API for the UI to read courses, whether the data comes from the live UW
- * Open Data API (when a key is set) or the bundled mock catalog (fallback).
+ * Open Data proxy (when VITE_UW_PROXY_URL is set) or the bundled mock catalog.
  * All functions return the shared domain types from `courses.ts`.
  */
 
