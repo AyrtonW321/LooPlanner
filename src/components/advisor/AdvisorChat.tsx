@@ -3,7 +3,7 @@ import type { Content } from "firebase/ai"
 import { useAdvisorTools } from "../../lib/advisor/tools"
 import { runAdvisorTurn } from "../../lib/advisor/agent"
 import type { ChatMessage } from "../../lib/advisor/types"
-import { errorMessage } from "../../lib/errors"
+import { advisorErrorMessage } from "../../lib/appCheck"
 import { inputSurface, primaryButton } from "../../lib/ui"
 
 const STARTERS = [
@@ -73,7 +73,7 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
       setHistory(next)
       setMessages((m) => [...m, { role: "model", text: reply }])
     } catch (err) {
-      setError(errorMessage(err, "The advisor is unavailable right now."))
+      setError(advisorErrorMessage(err, "The advisor is unavailable right now."))
     } finally {
       setBusy(false)
     }
