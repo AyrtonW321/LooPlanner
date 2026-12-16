@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react"
+import { reportError } from "../lib/monitoring"
 import { cardSurface, primaryButton } from "../lib/ui"
 
 type Props = { children: ReactNode }
@@ -16,7 +17,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    // Hook a real error reporter (e.g. Sentry) in here later.
+    reportError(error, info.componentStack ?? undefined)
     console.error("Uncaught error:", error, info.componentStack)
   }
 

@@ -10,6 +10,7 @@ import {
 import { doc, onSnapshot, setDoc, type DocumentData } from "firebase/firestore"
 import { onAuthStateChanged, type User } from "firebase/auth"
 import { auth, db } from "../firebase"
+import { setMonitoringUser } from "../monitoring"
 
 /**
  * Single source of truth for the signed-in user's Firestore document.
@@ -43,6 +44,7 @@ export function UserDocProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
       setUser(u)
+      setMonitoringUser(u?.uid ?? null)
       setAuthLoading(false)
     })
   }, [])

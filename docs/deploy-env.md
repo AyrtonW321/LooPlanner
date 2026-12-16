@@ -16,6 +16,9 @@ Keep real keys, DSNs, and tokens in your hosting provider's environment variable
 | `VITE_RECAPTCHA_SITE_KEY` | Prod | reCAPTCHA Enterprise site key for Firebase App Check (no-op when omitted or in emulator mode) |
 | `VITE_APPCHECK_DEBUG_TOKEN` | Local only | Debug token (`true` or a registered UUID) for local runs against the real Firebase project. Never set in production. |
 | `VITE_UW_PROXY_URL` | Prod | Base URL for the UW Open Data proxy (set to `/api/uw` on Vercel). Omit to use the bundled mock catalog. |
+| `VITE_SENTRY_DSN` | Prod | Sentry DSN for lazy-loaded web crash reporting (no-op when omitted or in emulator mode). |
+| `VITE_SENTRY_ENVIRONMENT` | Optional | Sentry environment tag (defaults to Vite mode, e.g. `production`). |
+| `VITE_APP_RELEASE` | Optional | Release tag sent with Sentry events (e.g. git SHA or semver). |
 
 ### Server-side (`api/uw/[...path].ts` on Vercel — never `VITE_*`)
 
@@ -44,3 +47,10 @@ Because `uw-course-planner-b2e70` is on the free Firebase Spark plan (where Clou
 3. **Add server-only variables** (do NOT prefix with `VITE_`): `UWATERLOO_API_KEY`, `FIREBASE_PROJECT_ID=uw-course-planner-b2e70`, and `FIREBASE_PROJECT_NUMBER=990547949409`.
 4. **Authorized domains:** Add your Vercel domain (`*.vercel.app` or custom domain) under Firebase Console -> Authentication -> Settings -> Authorized domains, and allow it in your reCAPTCHA Enterprise key.
 5. **Rollout option:** If deploying before reCAPTCHA Enterprise is ready, set `UW_PROXY_ENFORCE_APP_CHECK=false` temporarily, then remove it once App Check is active.
+
+## Sentry Checklist (Task 3 — Error Reporting)
+
+1. **Create a React project in Sentry** (free Developer plan) and copy the DSN into `VITE_SENTRY_DSN`.
+2. **Optional tags:** Set `VITE_SENTRY_ENVIRONMENT=production` and `VITE_APP_RELEASE` (e.g. `$VERCEL_GIT_COMMIT_SHA`) in Vercel so crashes map to deploys.
+3. **Privacy defaults already enabled in code:** Session replay is disabled, `tracesSampleRate` is `0.1`, request bodies/cookies/auth headers and email/name/grades/plan fields are scrubbed in `src/lib/monitoring.ts`, and only a SHA-256 hashed Firebase UID is attached.
+4. **Follow-up (not yet configured):** Upload Vite source maps to Sentry (`@sentry/vite-plugin` with `SENTRY_AUTH_TOKEN` in CI/Vercel) for readable production stack traces.

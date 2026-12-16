@@ -4,7 +4,10 @@ import { BrowserRouter } from "react-router-dom"
 import App from "./App"
 import ErrorBoundary from "./components/ErrorBoundary"
 import { UserDocProvider } from "./lib/data/userDoc"
+import { initMonitoring } from "./lib/monitoring"
 import "./index.css"
+
+initMonitoring()
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
