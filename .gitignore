@@ -33,3 +33,6 @@ __pycache__/
 # Local visual review artifacts
 .ui-review/
 .playwright-cli/
+
+# Docs stay local, not on GitHub
+docs/
