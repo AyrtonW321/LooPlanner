@@ -154,6 +154,7 @@ export default defineConfig({
     },
   },
   build: {
+    sourcemap: "hidden",
     rollupOptions: {
       output: {
         // Split large third-party libs into their own long-cached chunks so

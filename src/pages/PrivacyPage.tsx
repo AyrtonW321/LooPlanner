@@ -103,8 +103,13 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-base font-medium text-bone">Deleting your data</h2>
             <p className="text-fog">
-              There is no in-app account deletion button yet. To delete your account and all stored
-              data, email{" "}
+              You can permanently delete your account and all stored data (profile, degree plan,
+              grades, timetable, saved schedules, and uploaded avatar) at any time from your{" "}
+              <Link to="/app/profile" className={textLink}>
+                Profile page
+              </Link>{" "}
+              using <strong className="font-medium text-bone">Delete account and data</strong>. If
+              you cannot sign in or need help, email{" "}
               {isPlaceholder ? (
                 <code className="font-mono text-xs text-bone">{CONTACT_EMAIL}</code>
               ) : (
@@ -112,7 +117,7 @@ export default function PrivacyPage() {
                   {CONTACT_EMAIL}
                 </a>
               )}{" "}
-              from the email address linked to your account and we will remove it.
+              from the email address linked to your account.
             </p>
           </section>
         </div>

@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from "react"
-import { updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } from "firebase/auth"
-import { doc, setDoc } from "firebase/firestore"
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
-import { db, storage } from "../../lib/firebase"
+import { useNavigate } from "react-router-dom"
+import { deleteUser, signOut, updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } from "firebase/auth"
+import { deleteDoc, doc, setDoc } from "firebase/firestore"
+import { deleteObject, getDownloadURL, listAll, ref, uploadBytes } from "firebase/storage"
+import { auth, db, storage } from "../../lib/firebase"
 import { authErrorMessage, errorCode } from "../../lib/errors"
+import { clearLocalAdvisorSession, emailMatchesConfirmation } from "../../lib/data/accountDelete"
 import { cardSurface, inputSurface, primaryButton, subtleButton } from "../../lib/ui"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog"
 import { EditableField } from "./ProfileFields"
 import type { RunAction } from "./types"
 import { useUnsavedWarning } from "./useUnsavedWarning"
@@ -33,6 +43,7 @@ export default function AccountCard({
   run: RunAction
   setError: (msg: string | null) => void
 }) {
+  const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [displayName, setDisplayName] = useState("")
   const [email, setEmail] = useState("")
@@ -42,6 +53,8 @@ export default function AccountCard({
   const [editName, setEditName] = useState(false)
   const [editEmail, setEditEmail] = useState(false)
   const [editPassword, setEditPassword] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [confirmEmail, setConfirmEmail] = useState("")
   useUnsavedWarning(editName || editEmail || editPassword)
 
   // Revoke the previous object URL whenever the preview changes or unmounts, so the
@@ -118,6 +131,37 @@ export default function AccountCard({
       setEditPassword(false)
       return "Password updated."
     }, (err) => recentLoginOr(err, "password", "Failed to update password."))
+
+  const canDelete = emailMatchesConfirmation(confirmEmail, user.email)
+
+  const handleDeleteAccount = () =>
+    run(async () => {
+      if (!canDelete) return null
+      // Delete user-owned Storage files and Firestore doc while still signed in (rules require auth.uid == uid).
+      const avatarFolder = ref(storage, `avatars/${user.uid}`)
+      try {
+        const listed = await listAll(avatarFolder)
+        await Promise.all(listed.items.map((item) => deleteObject(item)))
+      } catch (err) {
+        if (errorCode(err) !== "storage/object-not-found") throw err
+      }
+      await deleteDoc(doc(db, "users", user.uid))
+      await deleteUser(user)
+      clearLocalAdvisorSession()
+      try {
+        await signOut(auth)
+      } catch {
+        // User is already deleted; ignore signOut errors.
+      }
+      setDeleteOpen(false)
+      setConfirmEmail("")
+      navigate("/login", { replace: true })
+      return null
+    }, (err) => {
+      setDeleteOpen(false)
+      setConfirmEmail("")
+      return recentLoginOr(err, "account", "Couldn't delete your account. Try again.")
+    })
 
   return (
     <div className={`${cardSurface} p-6`}>
@@ -227,8 +271,92 @@ export default function AccountCard({
               </button>
             )}
           </form>
+
+          <div className="h-px bg-muted" />
+
+          <div className="space-y-2 pt-1">
+            <p className="text-xs font-medium uppercase tracking-wide text-red-400">Danger zone</p>
+            <p className="text-xs text-fog">
+              Permanently delete your account, saved plan, grades, timetable, and uploaded avatar.
+            </p>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setConfirmEmail("")
+                setDeleteOpen(true)
+              }}
+              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Delete account and data
+            </button>
+          </div>
         </div>
       </div>
+
+      <Dialog
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          if (saving) return
+          setDeleteOpen(open)
+          if (!open) setConfirmEmail("")
+        }}
+      >
+        <DialogContent className="border border-border bg-popover text-bone sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-bone">Delete account and data</DialogTitle>
+            <DialogDescription className="text-fog">
+              This permanently removes your account, degree plan, grades, timetable, saved
+              schedules, and uploaded profile pictures. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (canDelete && !saving) handleDeleteAccount()
+            }}
+          >
+            <div className="space-y-1.5">
+              <label htmlFor="delete-confirm-email" className="block text-xs font-medium text-fog">
+                Type <span className="font-mono text-bone">{user.email}</span> to confirm
+              </label>
+              <input
+                id="delete-confirm-email"
+                type="email"
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+                placeholder={user.email ?? ""}
+                disabled={saving}
+                autoComplete="off"
+                className={inputSurface}
+              />
+            </div>
+
+            <DialogFooter>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  setDeleteOpen(false)
+                  setConfirmEmail("")
+                }}
+                className={`${subtleButton} min-h-9 px-4 py-2 text-sm font-medium`}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!canDelete || saving}
+                className="min-h-9 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {saving ? "Deleting…" : "Delete permanently"}
+              </button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
