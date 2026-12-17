@@ -29,6 +29,7 @@ type Props = {
   locked: boolean
   isCurrent: boolean
   isDone: boolean
+  season?: string
   warnings?: TermWarningNote[]
   dnd: TermDrag
   menuKey: string | null
@@ -45,7 +46,7 @@ type Props = {
 }
 
 export default function StudyTermCard({
-  slot, courses, have, bestGrades, locked, isCurrent, isDone, warnings = [], dnd, menuKey, setMenuKey,
+  slot, courses, have, bestGrades, locked, isCurrent, isDone, season, warnings = [], dnd, menuKey, setMenuKey,
   adjacentUnlockedTerm, resolve, leadsTo, onOpen, onEditGrade, addCourse, removeCourse, moveCourse, toggleLock,
 }: Props) {
   const { drag, hover, setDrag, setHover, reset, drop } = dnd
@@ -76,6 +77,7 @@ export default function StudyTermCard({
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-2">
           <span className="font-mono text-sm font-bold text-bone">{slot.label}</span>
+          {season && <span className="text-xs text-ash">{season}</span>}
           {isCurrent && (
             <span className="rounded-full border border-gold/40 bg-gold/10 px-1.5 text-[10px] font-semibold text-gold">
               Current

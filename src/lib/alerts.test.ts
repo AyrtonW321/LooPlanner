@@ -104,6 +104,26 @@ describe("computeAlerts", () => {
     expect(alerts.some((a) => a.kind === "hard-stack")).toBe(true)
     expect(alerts.some((a) => a.kind === "same-term-prereq" && a.detail.includes("CS 246"))).toBe(true)
   })
+
+  it("emits season-mismatch alerts only for non-completed terms when outside usual seasons", () => {
+    const plan: DegreePlan = {
+      "1A": [{ ...c("CS 245"), grade: 80 }], // completed Spring: ignored
+      "2A": [c("CS 245")], // Winter: offered -> no warning
+      "3A": [c("CS 245")], // Spring: not in [Fall, Winter] -> warning
+    }
+    const alerts = computeAlerts({
+      plan,
+      completed: [],
+      currentTerm: "2A",
+      resolve: noPrereqs,
+      termSeasons: { "1A": "Spring", "2A": "Winter", "3A": "Spring" },
+      offered: { "CS 245": ["Fall", "Winter"] },
+    })
+    const seasonAlerts = alerts.filter((a) => a.kind === "season-mismatch")
+    expect(seasonAlerts).toHaveLength(1)
+    expect(seasonAlerts[0].term).toBe("3A")
+    expect(seasonAlerts[0].detail).toContain("last seen")
+  })
 })
 
 describe("badgeLabel", () => {

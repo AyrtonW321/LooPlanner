@@ -17,6 +17,7 @@ const KIND_DOT: Record<AlertKind, string> = {
   "heavy-term": "bg-amber-400",
   "hard-stack": "bg-amber-400",
   "same-term-prereq": "bg-amber-400",
+  "season-mismatch": "bg-amber-400",
 }
 
 export default function NotificationBell() {

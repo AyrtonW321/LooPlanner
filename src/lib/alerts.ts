@@ -6,9 +6,22 @@ import { useProfileMeta } from "./data/profile"
 import { usePrereqIndex } from "./prereq/usePrereq"
 import { statusForClauses, type PrereqClause } from "./prereq/requirements"
 import { useCourseRatings, type FlowRating } from "./catalog/uwflow"
+import {
+  computeTermSeasonWarnings,
+  deriveTermSeasons,
+  useOfferedSeasons,
+  type OfferedSeasonsMap,
+  type Season,
+} from "./catalog/offered"
+import { useCoopPlan } from "./data/coop"
 import { computeHaveBeforeTerm, computeTermLoadWarnings, type LoadWarningKind } from "./planLoad"
 
-export type AlertKind = "missing-grade" | "failed" | "prereq-grade" | LoadWarningKind
+export type AlertKind =
+  | "missing-grade"
+  | "failed"
+  | "prereq-grade"
+  | LoadWarningKind
+  | "season-mismatch"
 
 export type Alert = {
   id: string
@@ -25,14 +38,24 @@ type Params = {
   currentTerm: string
   resolve: (code: string) => PrereqClause[]
   ratings?: ReadonlyMap<string, FlowRating | null>
+  termSeasons?: Record<string, Season>
+  offered?: OfferedSeasonsMap
 }
 
 /**
  * Everything the student needs to account for, derived from their plan, grades,
  * and current term. Grades are only expected for terms already completed; load
- * warnings apply only to terms not yet completed.
+ * and season warnings apply only to terms not yet completed.
  */
-export function computeAlerts({ plan, completed, currentTerm, resolve, ratings }: Params): Alert[] {
+export function computeAlerts({
+  plan,
+  completed,
+  currentTerm,
+  resolve,
+  ratings,
+  termSeasons,
+  offered,
+}: Params): Alert[] {
   const alerts: Alert[] = []
   if (!currentTerm) return alerts // can't reason about completion without a current term
 
@@ -122,6 +145,25 @@ export function computeAlerts({ plan, completed, currentTerm, resolve, ratings }
         term: w.term,
       })
     }
+
+    if (termSeasons && offered) {
+      const seasonWarnings = computeTermSeasonWarnings({
+        term,
+        codes: list.map((c) => c.code),
+        termSeason: termSeasons[term],
+        offered,
+      })
+      for (const w of seasonWarnings) {
+        alerts.push({
+          id: w.id,
+          kind: w.kind,
+          title: w.title,
+          detail: w.detail,
+          to: "/app/planner",
+          term: w.term,
+        })
+      }
+    }
   }
 
   // De-dupe by id.
@@ -137,7 +179,9 @@ export function useAlerts(): Alert[] {
   const { plan } = useDegreePlan()
   const { completed } = useCompleted()
   const { meta } = useProfileMeta()
+  const { slots } = useCoopPlan()
   const { resolve } = usePrereqIndex()
+  const offered = useOfferedSeasons()
 
   const activeCodes = useMemo(() => {
     const done = new Set(completedTerms(meta?.currentTerm))
@@ -150,6 +194,10 @@ export function useAlerts(): Alert[] {
   }, [plan, meta?.currentTerm])
 
   const { ratings } = useCourseRatings(activeCodes)
+  const termSeasons = useMemo(
+    () => deriveTermSeasons(slots, meta?.gradTerm),
+    [slots, meta?.gradTerm]
+  )
 
   return useMemo(
     () =>
@@ -159,7 +207,9 @@ export function useAlerts(): Alert[] {
         currentTerm: meta?.currentTerm ?? "",
         resolve,
         ratings,
+        termSeasons,
+        offered,
       }),
-    [plan, completed, meta?.currentTerm, resolve, ratings]
+    [plan, completed, meta?.currentTerm, resolve, ratings, termSeasons, offered]
   )
 }

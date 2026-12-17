@@ -7,6 +7,7 @@ import { useProfileMeta } from "../../lib/data/profile"
 import { getProgramRequirements } from "../../lib/prereq/requirements"
 import { usePrereqIndex } from "../../lib/prereq/usePrereq"
 import { useCourseRatings } from "../../lib/catalog/uwflow"
+import { computeTermSeasonWarnings, deriveTermSeasons, useOfferedSeasons } from "../../lib/catalog/offered"
 import { computeTermLoadWarnings } from "../../lib/planLoad"
 import RequirementsAside from "./RequirementsAside"
 import StudyTermCard from "./terms/StudyTermCard"
@@ -37,6 +38,11 @@ export default function PlannerTerms() {
     return codes
   }, [studyTermLabels, doneTerms, plan])
   const { ratings } = useCourseRatings(activePlannedCodes)
+  const offered = useOfferedSeasons()
+  const termSeasons = useMemo(
+    () => deriveTermSeasons(slots, meta?.gradTerm),
+    [slots, meta?.gradTerm]
+  )
 
   // Close the course Info/Edit menu on Escape (the click-away backdrop is mouse-only).
   useEffect(() => {
@@ -127,16 +133,25 @@ export default function PlannerTerms() {
                 locked={lockedTerms.has(slot.label)}
                 isCurrent={slot.label === meta?.currentTerm}
                 isDone={doneTerms.has(slot.label)}
+                season={termSeasons[slot.label]}
                 warnings={
                   doneTerms.has(slot.label)
                     ? []
-                    : computeTermLoadWarnings({
-                        term: slot.label,
-                        codes: (plan[slot.label] ?? []).map((c) => c.code),
-                        haveBefore: haveBeforeSlot[slot.id] ?? new Set<string>(),
-                        resolve,
-                        ratings,
-                      })
+                    : [
+                        ...computeTermLoadWarnings({
+                          term: slot.label,
+                          codes: (plan[slot.label] ?? []).map((c) => c.code),
+                          haveBefore: haveBeforeSlot[slot.id] ?? new Set<string>(),
+                          resolve,
+                          ratings,
+                        }),
+                        ...computeTermSeasonWarnings({
+                          term: slot.label,
+                          codes: (plan[slot.label] ?? []).map((c) => c.code),
+                          termSeason: termSeasons[slot.label],
+                          offered,
+                        }),
+                      ]
                 }
                 dnd={dnd}
                 menuKey={menuKey}

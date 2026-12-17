@@ -4,11 +4,18 @@ import { useTimetable } from "../lib/schedule/timetable"
 import { useDegreePlan } from "../lib/data/degreePlan"
 import { useCompleted } from "../lib/data/completed"
 import { useProfileMeta } from "../lib/data/profile"
+import { useCoopPlan } from "../lib/data/coop"
 import { planStatus } from "../lib/data/planStatus"
 import { PREREQS } from "../lib/prereq/requirements"
 import { parsePrereqClauses } from "../lib/prereq/prereqParser"
 import { usePrereqIndex } from "../lib/prereq/usePrereq"
 import { useCourseRating } from "../lib/catalog/uwflow"
+import {
+  checkCourseSeasonMismatch,
+  deriveTermSeasons,
+  formatUsuallyOffered,
+  useOfferedSeasons,
+} from "../lib/catalog/offered"
 import { RatingCard } from "../components/CourseRating"
 import { cardSurface, headingSm, textLink } from "../lib/ui"
 import { useCourseInfo } from "./courseinfo/useCourseInfo"
@@ -28,11 +35,32 @@ export default function CourseInfoPage() {
   const { plan, addCourse } = useDegreePlan()
   const { codes: completedCodes } = useCompleted()
   const { meta } = useProfileMeta()
+  const { slots } = useCoopPlan()
+  const offered = useOfferedSeasons()
   const status = planStatus(decoded, plan, completedCodes, meta?.currentTerm)
   // A term the student picked applies to this course only; otherwise follow the plan.
   const planTerm = chosenTerm?.code === decoded ? chosenTerm.term : status.term
   const { leadsTo: leadsToIndex } = usePrereqIndex()
   const { rating } = useCourseRating(decoded)
+
+  const termSeasons = useMemo(
+    () => deriveTermSeasons(slots, meta?.gradTerm),
+    [slots, meta?.gradTerm]
+  )
+  const usuallyOffered = useMemo(
+    () => formatUsuallyOffered(offered[decoded]),
+    [offered, decoded]
+  )
+  const seasonNote = useMemo(() => {
+    const mismatch = checkCourseSeasonMismatch({
+      code: decoded,
+      term: planTerm,
+      termSeason: termSeasons[planTerm],
+      offered,
+    })
+    if (!mismatch) return null
+    return `Usually offered in ${mismatch.usualSeasons.join(", ")} (last seen). ${planTerm} is a ${mismatch.termSeason} term.`
+  }, [decoded, planTerm, termSeasons, offered])
 
   // Everything the student has completed or planned — used to colour prereqs.
   const have = useMemo(() => {
@@ -92,6 +120,11 @@ export default function CourseInfoPage() {
                 <span className="font-medium text-mist">Requirements:</span> {course.requirements}
               </p>
             )}
+            {usuallyOffered && (
+              <p className="mt-3 text-sm text-fog">
+                <span className="font-medium text-mist">Usually offered:</span> {usuallyOffered}
+              </p>
+            )}
             <Prerequisites clauses={clauses} have={have} />
             <LeadsTo codes={leadsTo} />
           </div>
@@ -133,6 +166,7 @@ export default function CourseInfoPage() {
             planTerm={planTerm}
             onTermChange={(term) => setChosenTerm({ code: decoded, term })}
             state={status.state}
+            seasonNote={seasonNote}
             onAdd={() => addCourse(planTerm, { code: course.code, name: course.name })}
             onOpenPlanner={() => navigate("/app/planner")}
           />
