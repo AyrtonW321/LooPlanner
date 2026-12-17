@@ -6,6 +6,8 @@ import { useAcademicRecord } from "../../lib/prereq/record"
 import { useProfileMeta } from "../../lib/data/profile"
 import { getProgramRequirements } from "../../lib/prereq/requirements"
 import { usePrereqIndex } from "../../lib/prereq/usePrereq"
+import { useCourseRatings } from "../../lib/catalog/uwflow"
+import { computeTermLoadWarnings } from "../../lib/planLoad"
 import RequirementsAside from "./RequirementsAside"
 import StudyTermCard from "./terms/StudyTermCard"
 import WorkTermCard from "./terms/WorkTermCard"
@@ -25,6 +27,16 @@ export default function PlannerTerms() {
 
   const doneTerms = useMemo(() => new Set(completedTerms(meta?.currentTerm)), [meta?.currentTerm])
   const studyTermLabels = useMemo(() => slots.filter((s) => s.type === "study").map((s) => s.label), [slots])
+
+  const activePlannedCodes = useMemo(() => {
+    const codes: string[] = []
+    for (const label of studyTermLabels) {
+      if (doneTerms.has(label)) continue
+      for (const c of plan[label] ?? []) codes.push(c.code)
+    }
+    return codes
+  }, [studyTermLabels, doneTerms, plan])
+  const { ratings } = useCourseRatings(activePlannedCodes)
 
   // Close the course Info/Edit menu on Escape (the click-away backdrop is mouse-only).
   useEffect(() => {
@@ -115,6 +127,17 @@ export default function PlannerTerms() {
                 locked={lockedTerms.has(slot.label)}
                 isCurrent={slot.label === meta?.currentTerm}
                 isDone={doneTerms.has(slot.label)}
+                warnings={
+                  doneTerms.has(slot.label)
+                    ? []
+                    : computeTermLoadWarnings({
+                        term: slot.label,
+                        codes: (plan[slot.label] ?? []).map((c) => c.code),
+                        haveBefore: haveBeforeSlot[slot.id] ?? new Set<string>(),
+                        resolve,
+                        ratings,
+                      })
+                }
                 dnd={dnd}
                 menuKey={menuKey}
                 setMenuKey={setMenuKey}

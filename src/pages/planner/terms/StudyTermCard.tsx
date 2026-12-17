@@ -10,6 +10,8 @@ import { cardSurface } from "../../../lib/ui"
 import CourseMenu from "./CourseMenu"
 import type { TermDrag } from "./useTermDrag"
 
+export type TermWarningNote = { id: string; detail: string }
+
 const STATUS_DOT: Record<PrereqStatus, string> = {
   met: "bg-green-400",
   grade: "bg-primary",
@@ -27,6 +29,7 @@ type Props = {
   locked: boolean
   isCurrent: boolean
   isDone: boolean
+  warnings?: TermWarningNote[]
   dnd: TermDrag
   menuKey: string | null
   setMenuKey: Dispatch<SetStateAction<string | null>>
@@ -42,7 +45,7 @@ type Props = {
 }
 
 export default function StudyTermCard({
-  slot, courses, have, bestGrades, locked, isCurrent, isDone, dnd, menuKey, setMenuKey,
+  slot, courses, have, bestGrades, locked, isCurrent, isDone, warnings = [], dnd, menuKey, setMenuKey,
   adjacentUnlockedTerm, resolve, leadsTo, onOpen, onEditGrade, addCourse, removeCourse, moveCourse, toggleLock,
 }: Props) {
   const { drag, hover, setDrag, setHover, reset, drop } = dnd
@@ -173,6 +176,17 @@ export default function StudyTermCard({
             )
           })}
           {indicator(courses.length)}
+        </ul>
+      )}
+
+      {warnings.length > 0 && (
+        <ul
+          aria-label={`Warnings for ${slot.label}`}
+          className="mt-2 space-y-1 rounded-lg border border-gold/30 bg-gold/10 px-2.5 py-2 text-xs text-alert-warn"
+        >
+          {warnings.map((w) => (
+            <li key={w.id}>{w.detail}</li>
+          ))}
         </ul>
       )}
 

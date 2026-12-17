@@ -14,6 +14,9 @@ const KIND_DOT: Record<AlertKind, string> = {
   "missing-grade": "bg-gold",
   failed: "bg-red-500",
   "prereq-grade": "bg-orange-400",
+  "heavy-term": "bg-amber-400",
+  "hard-stack": "bg-amber-400",
+  "same-term-prereq": "bg-amber-400",
 }
 
 export default function NotificationBell() {

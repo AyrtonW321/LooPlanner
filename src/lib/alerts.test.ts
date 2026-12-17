@@ -79,6 +79,31 @@ describe("computeAlerts", () => {
     const alerts = computeAlerts({ plan, completed, currentTerm: "2A", resolve })
     expect(alerts.some((alert) => alert.kind === "prereq-grade")).toBe(false)
   })
+
+  it("emits load warnings only for non-completed terms", () => {
+    const six = [c("A 101"), c("B 101"), c("C 101"), c("D 101"), c("E 101"), c("F 101")]
+    const plan: DegreePlan = {
+      "1A": six.map((x) => ({ ...x, grade: 80 })), // completed: no load warning
+      "2A": six, // current: heavy term warning
+    }
+    const alerts = computeAlerts({ plan, completed: [], currentTerm: "2A", resolve: noPrereqs })
+    expect(alerts.filter((a) => a.kind === "heavy-term").map((a) => a.term)).toEqual(["2A"])
+  })
+
+  it("emits stacked-hard and same-term-prereq alerts in computeAlerts", () => {
+    const plan: DegreePlan = {
+      "2A": [c("CS 136"), c("CS 246"), c("MATH 239")],
+    }
+    const resolve = (code: string): PrereqClause[] =>
+      code === "CS 246" ? [[[{ code: "CS 136" }]]] : []
+    const ratings = new Map([
+      ["CS 246", { liked: 0.7, useful: 0.9, easy: 0.3, filled: 100, comments: 10 }],
+      ["MATH 239", { liked: 0.6, useful: 0.8, easy: 0.25, filled: 80, comments: 8 }],
+    ])
+    const alerts = computeAlerts({ plan, completed: [], currentTerm: "2A", resolve, ratings })
+    expect(alerts.some((a) => a.kind === "hard-stack")).toBe(true)
+    expect(alerts.some((a) => a.kind === "same-term-prereq" && a.detail.includes("CS 246"))).toBe(true)
+  })
 })
 
 describe("badgeLabel", () => {

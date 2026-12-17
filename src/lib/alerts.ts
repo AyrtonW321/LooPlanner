@@ -5,8 +5,10 @@ import { deriveRecord } from "./prereq/record"
 import { useProfileMeta } from "./data/profile"
 import { usePrereqIndex } from "./prereq/usePrereq"
 import { statusForClauses, type PrereqClause } from "./prereq/requirements"
+import { useCourseRatings, type FlowRating } from "./catalog/uwflow"
+import { computeHaveBeforeTerm, computeTermLoadWarnings, type LoadWarningKind } from "./planLoad"
 
-export type AlertKind = "missing-grade" | "failed" | "prereq-grade"
+export type AlertKind = "missing-grade" | "failed" | "prereq-grade" | LoadWarningKind
 
 export type Alert = {
   id: string
@@ -14,6 +16,7 @@ export type Alert = {
   title: string
   detail: string
   to: string
+  term?: string
 }
 
 type Params = {
@@ -21,19 +24,22 @@ type Params = {
   completed: CompletedCourse[]
   currentTerm: string
   resolve: (code: string) => PrereqClause[]
+  ratings?: ReadonlyMap<string, FlowRating | null>
 }
 
 /**
  * Everything the student needs to account for, derived from their plan, grades,
- * and current term. Grades are only expected for terms already completed.
+ * and current term. Grades are only expected for terms already completed; load
+ * warnings apply only to terms not yet completed.
  */
-export function computeAlerts({ plan, completed, currentTerm, resolve }: Params): Alert[] {
+export function computeAlerts({ plan, completed, currentTerm, resolve, ratings }: Params): Alert[] {
   const alerts: Alert[] = []
   if (!currentTerm) return alerts // can't reason about completion without a current term
 
   const { passedCodes, failedCodes, bestGrades } = deriveRecord(plan, completed)
   const curIdx = ALL_TERM_IDS.indexOf(currentTerm)
   const done = completedTerms(currentTerm)
+  const doneSet = new Set(done)
 
   // (a) Missing grades: a course in an already-completed term with no grade.
   for (const t of done) {
@@ -92,6 +98,32 @@ export function computeAlerts({ plan, completed, currentTerm, resolve }: Params)
     }
   }
 
+  // (d) Term load warnings (heavy term, stacked hard courses, same-term prereqs)
+  // for terms that are not already completed.
+  const haveBeforeByTerm = computeHaveBeforeTerm(plan, passedCodes, failedCodes)
+  for (const term of ALL_TERM_IDS) {
+    if (doneSet.has(term)) continue
+    const list = plan[term] ?? []
+    if (list.length === 0) continue
+    const loadWarnings = computeTermLoadWarnings({
+      term,
+      codes: list.map((c) => c.code),
+      haveBefore: haveBeforeByTerm[term] ?? passedCodes,
+      resolve,
+      ratings,
+    })
+    for (const w of loadWarnings) {
+      alerts.push({
+        id: w.id,
+        kind: w.kind,
+        title: w.title,
+        detail: w.detail,
+        to: "/app/planner",
+        term: w.term,
+      })
+    }
+  }
+
   // De-dupe by id.
   const seen = new Set<string>()
   return alerts.filter((a) => (seen.has(a.id) ? false : (seen.add(a.id), true)))
@@ -107,8 +139,27 @@ export function useAlerts(): Alert[] {
   const { meta } = useProfileMeta()
   const { resolve } = usePrereqIndex()
 
+  const activeCodes = useMemo(() => {
+    const done = new Set(completedTerms(meta?.currentTerm))
+    const codes: string[] = []
+    for (const [term, list] of Object.entries(plan)) {
+      if (done.has(term)) continue
+      for (const c of list) codes.push(c.code)
+    }
+    return codes
+  }, [plan, meta?.currentTerm])
+
+  const { ratings } = useCourseRatings(activeCodes)
+
   return useMemo(
-    () => computeAlerts({ plan, completed, currentTerm: meta?.currentTerm ?? "", resolve }),
-    [plan, completed, meta?.currentTerm, resolve]
+    () =>
+      computeAlerts({
+        plan,
+        completed,
+        currentTerm: meta?.currentTerm ?? "",
+        resolve,
+        ratings,
+      }),
+    [plan, completed, meta?.currentTerm, resolve, ratings]
   )
 }
