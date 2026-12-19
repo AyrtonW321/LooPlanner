@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { deleteUser, signOut, updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } from "firebase/auth"
-import { deleteDoc, doc, setDoc } from "firebase/firestore"
-import { deleteObject, getDownloadURL, listAll, ref, uploadBytes } from "firebase/storage"
-import { auth, db, storage } from "../../lib/firebase"
+import { updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } from "firebase/auth"
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
+import { storage } from "../../lib/firebase"
 import { authErrorMessage, errorCode } from "../../lib/errors"
-import { clearLocalAdvisorSession, emailMatchesConfirmation } from "../../lib/data/accountDelete"
+import { deleteAccountAndData, emailMatchesConfirmation } from "../../lib/data/accountDelete"
+import { useUserDoc } from "../../lib/data/userDoc"
 import { cardSurface, inputSurface, primaryButton, subtleButton } from "../../lib/ui"
 import {
   Dialog,
@@ -27,9 +27,9 @@ async function uploadAvatar(uid: string, file: File) {
   return getDownloadURL(storageRef)
 }
 
-const recentLoginOr = (err: unknown, what: string, fallback: string) =>
+const recentLoginOr = (err: unknown, action: string, fallback: string) =>
   errorCode(err) === "auth/requires-recent-login"
-    ? `For security, log out and back in, then change your ${what} again.`
+    ? `For security, log out and back in, then ${action} again.`
     : authErrorMessage(err, fallback) ?? fallback
 
 export default function AccountCard({
@@ -44,6 +44,7 @@ export default function AccountCard({
   setError: (msg: string | null) => void
 }) {
   const navigate = useNavigate()
+  const { update: updateUserDoc, setWritesSuspended } = useUserDoc()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [displayName, setDisplayName] = useState("")
   const [email, setEmail] = useState("")
@@ -95,14 +96,10 @@ export default function AccountCard({
       }
       if (Object.keys(updates).length > 0) {
         await updateProfile(user, updates)
-        await setDoc(
-          doc(db, "users", user.uid),
-          {
-            displayName: updates.displayName ?? user.displayName,
-            photoURL: updates.photoURL ?? user.photoURL,
-          },
-          { merge: true }
-        )
+        await updateUserDoc({
+          displayName: updates.displayName ?? user.displayName,
+          photoURL: updates.photoURL ?? user.photoURL,
+        })
         if (updates.photoURL) setPhotoPreview(updates.photoURL)
       }
       setPhotoFile(null)
@@ -121,7 +118,7 @@ export default function AccountCard({
       await verifyBeforeUpdateEmail(user, nextEmail)
       setEditEmail(false)
       return "Verification email sent. Click the link to finish changing your email."
-    }, (err) => recentLoginOr(err, "email", "Failed to update email."))
+    }, (err) => recentLoginOr(err, "change your email", "Failed to update email."))
 
   const savePassword = () =>
     run(async () => {
@@ -130,29 +127,17 @@ export default function AccountCard({
       setNewPassword("")
       setEditPassword(false)
       return "Password updated."
-    }, (err) => recentLoginOr(err, "password", "Failed to update password."))
+    }, (err) => recentLoginOr(err, "change your password", "Failed to update password."))
 
   const canDelete = emailMatchesConfirmation(confirmEmail, user.email)
 
   const handleDeleteAccount = () =>
     run(async () => {
       if (!canDelete) return null
-      // Delete user-owned Storage files and Firestore doc while still signed in (rules require auth.uid == uid).
-      const avatarFolder = ref(storage, `avatars/${user.uid}`)
-      try {
-        const listed = await listAll(avatarFolder)
-        await Promise.all(listed.items.map((item) => deleteObject(item)))
-      } catch (err) {
-        if (errorCode(err) !== "storage/object-not-found") throw err
-      }
-      await deleteDoc(doc(db, "users", user.uid))
-      await deleteUser(user)
-      clearLocalAdvisorSession()
-      try {
-        await signOut(auth)
-      } catch {
-        // User is already deleted; ignore signOut errors.
-      }
+      await deleteAccountAndData(user, {
+        beforeDelete: () => setWritesSuspended(true),
+        onAbort: () => setWritesSuspended(false),
+      })
       setDeleteOpen(false)
       setConfirmEmail("")
       navigate("/login", { replace: true })
@@ -160,7 +145,7 @@ export default function AccountCard({
     }, (err) => {
       setDeleteOpen(false)
       setConfirmEmail("")
-      return recentLoginOr(err, "account", "Couldn't delete your account. Try again.")
+      return recentLoginOr(err, "delete your account", "Couldn't delete your account. Try again.")
     })
 
   return (

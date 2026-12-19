@@ -4,13 +4,15 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
-import { doc, onSnapshot, setDoc, type DocumentData } from "firebase/firestore"
+import { onSnapshot, setDoc, type DocumentData } from "firebase/firestore"
 import { onAuthStateChanged, type User } from "firebase/auth"
-import { auth, db } from "../firebase"
+import { auth } from "../firebase"
 import { setMonitoringUser } from "../monitoring"
+import { userDocRef } from "./userDocRef"
 
 /**
  * Single source of truth for the signed-in user's Firestore document.
@@ -30,6 +32,8 @@ type UserDocContextValue = {
   loading: boolean
   /** Merge a partial into the user document (optimistic + persisted). */
   update: (partial: Record<string, unknown>) => Promise<void>
+  /** Temporarily suppress writes (e.g. while deleting the user document). */
+  setWritesSuspended: (suspended: boolean) => void
 }
 
 const UserDocContext = createContext<UserDocContextValue | null>(null)
@@ -40,6 +44,11 @@ export function UserDocProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<DocumentData | null>(null)
   const [docLoading, setDocLoading] = useState(true)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const writesSuspendedRef = useRef(false)
+
+  const setWritesSuspended = useCallback((suspended: boolean) => {
+    writesSuspendedRef.current = suspended
+  }, [])
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
@@ -52,13 +61,14 @@ export function UserDocProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading) return
     if (!user) {
+      writesSuspendedRef.current = false
       setData(null)
       setDocLoading(false)
       return
     }
     setDocLoading(true)
     const unsub = onSnapshot(
-      doc(db, "users", user.uid),
+      userDocRef(user.uid),
       (snap) => {
         setData(snap.exists() ? snap.data() : {})
         setDocLoading(false)
@@ -73,12 +83,12 @@ export function UserDocProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(
     async (partial: Record<string, unknown>) => {
-      if (!user) return
+      if (!user || writesSuspendedRef.current) return
       // Optimistic local merge; onSnapshot confirms with the server value.
       const prevData = data
       setData((prev) => ({ ...(prev ?? {}), ...partial }))
       try {
-        await setDoc(doc(db, "users", user.uid), partial, { merge: true })
+        await setDoc(userDocRef(user.uid), partial, { merge: true })
       } catch (err) {
         // Roll back the optimistic merge so the UI doesn't show unsaved changes as saved.
         setData(prevData)
@@ -90,8 +100,8 @@ export function UserDocProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<UserDocContextValue>(
-    () => ({ user, authLoading, data, loading: authLoading || docLoading, update }),
-    [user, authLoading, data, docLoading, update]
+    () => ({ user, authLoading, data, loading: authLoading || docLoading, update, setWritesSuspended }),
+    [user, authLoading, data, docLoading, update, setWritesSuspended]
   )
 
   return (
