@@ -8,7 +8,8 @@ import { useAlerts } from "../alerts"
 import { usePrereqIndex } from "../prereq/usePrereq"
 import { getCourseWithSections, getTermInfo, listAllCourses } from "../catalog/catalog"
 import { getRatings } from "../catalog/uwflow"
-import { formatPrereqClause, getProgramRequirements, statusForClauses } from "../prereq/requirements"
+import { getProgramRequirements, PREREQS } from "../prereq/requirements"
+import { evaluateAdvisorEligibility } from "./eligibility"
 import type { ToolExecutor } from "./types"
 
 export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
@@ -46,7 +47,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: "check_eligibility",
     description:
-      "Whether the student meets a course's prerequisites, based on their passed courses and grades. Returns met | grade | missing plus the prerequisite structure.",
+      "Whether the student meets a course's prerequisites, based on their passed courses and grades. Returns met | grade | missing | unknown plus the prerequisite structure. If status is unknown, tell the student you could not verify prerequisites.",
     parameters: Schema.object({ properties: { code: Schema.string() } }),
   },
   {
@@ -62,7 +63,7 @@ export function useAdvisorTools(): { declarations: FunctionDeclaration[]; execut
   const { plan } = useDegreePlan()
   const { completed } = useCompleted()
   const { passedCodes, failedCodes, bestGrades } = useAcademicRecord()
-  const { resolve } = usePrereqIndex()
+  const { ready: prereqReady, failed: prereqFailed, resolve } = usePrereqIndex()
   const alerts = useAlerts()
 
   const execute = useCallback<ToolExecutor>(
@@ -126,13 +127,15 @@ export function useAdvisorTools(): { declarations: FunctionDeclaration[]; execut
 
         case "check_eligibility": {
           const code = String(args.code ?? "")
-          const clauses = resolve(code)
-          const status = statusForClauses(clauses, passedCodes, bestGrades)
-          return {
+          return evaluateAdvisorEligibility({
             code,
-            status,
-            prerequisites: clauses.map((clause) => formatPrereqClause(clause)),
-          }
+            indexReady: prereqReady,
+            indexFailed: prereqFailed,
+            clauses: resolve(code),
+            hasHandRule: Object.hasOwn(PREREQS, code),
+            passedCodes,
+            bestGrades,
+          })
         }
 
         case "get_requirements": {
@@ -166,7 +169,7 @@ export function useAdvisorTools(): { declarations: FunctionDeclaration[]; execut
           return { error: `Unknown tool: ${name}` }
       }
     },
-    [meta, plan, completed, passedCodes, failedCodes, bestGrades, resolve, alerts]
+    [meta, plan, completed, passedCodes, failedCodes, bestGrades, prereqReady, prereqFailed, resolve, alerts]
   )
 
   return { declarations: TOOL_DECLARATIONS, execute }

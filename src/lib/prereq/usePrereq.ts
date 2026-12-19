@@ -19,6 +19,7 @@ let cache: { term: string; index: PrereqIndex } | null = null
  */
 export function usePrereqIndex() {
   const [index, setIndex] = useState<PrereqIndex | null>(cache?.index ?? null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (cache) {
@@ -35,14 +36,19 @@ export function usePrereqIndex() {
         .then(({ t, courses }) => {
           const idx = buildPrereqIndex(courses)
           cache = { term: t.termCode, index: idx }
-          if (alive) setIndex(idx)
+          if (alive) {
+            setIndex(idx)
+            setFailed(false)
+          }
         })
         .catch(() => {
           // A transient network blip shouldn't disable the parsed index for the whole
-          // session — retry once before settling on the hand-curated fallback.
+          // session — retry once before marking the index failed.
           if (alive && !retried) {
             retried = true
             retryTimer = setTimeout(load, 3000)
+          } else if (alive) {
+            setFailed(true)
           }
         })
     }
@@ -63,5 +69,5 @@ export function usePrereqIndex() {
     [index]
   )
 
-  return { ready: !!index, resolve, leadsTo }
+  return { ready: !!index, failed, resolve, leadsTo }
 }

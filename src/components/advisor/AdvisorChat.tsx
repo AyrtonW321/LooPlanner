@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import type { Content } from "firebase/ai"
 import { useAdvisorTools } from "../../lib/advisor/tools"
 import { runAdvisorTurn } from "../../lib/advisor/agent"
+import { MAX_ADVISOR_HISTORY_MESSAGES, trimAdvisorHistory } from "../../lib/advisor/history"
 import type { ChatMessage } from "../../lib/advisor/types"
 import { advisorErrorMessage } from "../../lib/appCheck"
 import { inputSurface, primaryButton } from "../../lib/ui"
@@ -22,7 +23,9 @@ function loadSession(): { messages: ChatMessage[]; history: Content[] } {
     const raw = sessionStorage.getItem(SESSION_KEY)
     if (!raw) return { messages: [], history: [] }
     const parsed = JSON.parse(raw)
-    return { messages: parsed.messages ?? [], history: parsed.history ?? [] }
+    const messages = Array.isArray(parsed.messages) ? (parsed.messages as ChatMessage[]).slice(-MAX_ADVISOR_HISTORY_MESSAGES) : []
+    const history = Array.isArray(parsed.history) ? trimAdvisorHistory(parsed.history as Content[]) : []
+    return { messages, history }
   } catch {
     return { messages: [], history: [] }
   }
@@ -50,7 +53,13 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ messages, history }))
+      sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          messages: messages.slice(-MAX_ADVISOR_HISTORY_MESSAGES),
+          history: trimAdvisorHistory(history),
+        }),
+      )
     } catch {
       // sessionStorage unavailable (e.g. private browsing quota) — chat just won't survive a refresh.
     }

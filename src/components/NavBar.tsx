@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom"
 import { signOut, type User } from "firebase/auth"
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, Sparkles } from "lucide-react"
 import { auth } from "../lib/firebase"
+import { clearLocalAdvisorSession } from "../lib/data/accountDelete"
 import ThemeToggle from "./ThemeToggle"
 import { textLink } from "../lib/ui"
 import NotificationBell from "./NotificationBell"
@@ -28,7 +29,14 @@ export default function NavBar({ user }: { user: User }) {
   const title = current?.label || "Profile settings"
 
   async function logout() {
-    try { await signOut(auth); navigate("/") } catch { setLogoutError(true) }
+    try {
+      clearLocalAdvisorSession()
+      setAdvisorMode("closed")
+      await signOut(auth)
+      navigate("/")
+    } catch {
+      setLogoutError(true)
+    }
   }
 
   const navigation = (

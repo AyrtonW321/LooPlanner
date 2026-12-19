@@ -5,6 +5,7 @@ import {
   type Part,
 } from "firebase/ai"
 import { ai } from "../firebase"
+import { trimAdvisorHistory } from "./history"
 import { SYSTEM_INSTRUCTION } from "./systemPrompt"
 import type { ToolExecutor } from "./types"
 
@@ -39,13 +40,16 @@ export async function runAdvisorTurn({
     tools: [{ functionDeclarations: declarations }],
   })
 
-  const chat = genModel.startChat({ history })
+  const chat = genModel.startChat({ history: trimAdvisorHistory(history) })
   let result = await chat.sendMessage(userText)
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const calls = result.response.functionCalls() ?? []
     if (calls.length === 0) {
-      return { text: result.response.text() || "…", history: await chat.getHistory() }
+      return {
+        text: result.response.text() || "…",
+        history: trimAdvisorHistory(await chat.getHistory()),
+      }
     }
 
     const parts: Part[] = []
@@ -64,6 +68,6 @@ export async function runAdvisorTurn({
 
   return {
     text: "I did a lot of digging but couldn't wrap that up — try narrowing the question.",
-    history: await chat.getHistory(),
+    history: trimAdvisorHistory(await chat.getHistory()),
   }
 }
