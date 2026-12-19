@@ -1,11 +1,7 @@
-export type AdvisorMode = "closed" | "popup" | "full"
+export type AdvisorMode = "closed" | "popup"
 
 export function isAdvisorOpen(mode: AdvisorMode): boolean {
-  return mode !== "closed"
-}
-
-export function isAdvisorFullScreen(mode: AdvisorMode): boolean {
-  return mode === "full"
+  return mode === "popup"
 }
 
 /** Round floating button toggles the mini popup on and off. */
@@ -13,12 +9,12 @@ export function toggleAdvisorPopup(mode: AdvisorMode): AdvisorMode {
   return mode === "closed" ? "popup" : "closed"
 }
 
-/** Expand button promotes the mini popup to full screen. */
-export function expandAdvisorMode(mode: AdvisorMode): AdvisorMode {
-  return mode === "popup" ? "full" : mode
+/** True when the user is already on the dedicated /app/advisor page. */
+export function isAdvisorRoute(pathname: string): boolean {
+  return pathname === "/app/advisor" || pathname.startsWith("/app/advisor/")
 }
 
-/** Floating launcher must not be clickable while the advisor is full screen. */
-export function isLauncherInteractive(mode: AdvisorMode): boolean {
-  return mode !== "full"
+/** Floating bottom-right launcher is hidden on /app/advisor. */
+export function showAdvisorLauncher(pathname: string): boolean {
+  return !isAdvisorRoute(pathname)
 }

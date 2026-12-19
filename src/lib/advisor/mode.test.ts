@@ -1,38 +1,30 @@
 import { describe, expect, it } from "vitest"
 import {
-  expandAdvisorMode,
-  isAdvisorFullScreen,
   isAdvisorOpen,
-  isLauncherInteractive,
+  isAdvisorRoute,
+  showAdvisorLauncher,
   toggleAdvisorPopup,
 } from "./mode"
 
 describe("advisor mode transitions", () => {
-  it("reports open and full-screen states accurately", () => {
+  it("reports open state accurately", () => {
     expect(isAdvisorOpen("closed")).toBe(false)
     expect(isAdvisorOpen("popup")).toBe(true)
-    expect(isAdvisorOpen("full")).toBe(true)
-
-    expect(isAdvisorFullScreen("closed")).toBe(false)
-    expect(isAdvisorFullScreen("popup")).toBe(false)
-    expect(isAdvisorFullScreen("full")).toBe(true)
   })
 
   it("toggles between closed and popup from the launcher", () => {
     expect(toggleAdvisorPopup("closed")).toBe("popup")
     expect(toggleAdvisorPopup("popup")).toBe("closed")
-    expect(toggleAdvisorPopup("full")).toBe("closed")
   })
 
-  it("expands popup to full screen without affecting other modes", () => {
-    expect(expandAdvisorMode("popup")).toBe("full")
-    expect(expandAdvisorMode("full")).toBe("full")
-    expect(expandAdvisorMode("closed")).toBe("closed")
-  })
+  it("hides the floating launcher on /app/advisor routes only", () => {
+    expect(isAdvisorRoute("/app/advisor")).toBe(true)
+    expect(isAdvisorRoute("/app/advisor/123")).toBe(true)
+    expect(isAdvisorRoute("/app/advisory")).toBe(false)
+    expect(isAdvisorRoute("/app/courses")).toBe(false)
 
-  it("disables the floating launcher only while full screen", () => {
-    expect(isLauncherInteractive("closed")).toBe(true)
-    expect(isLauncherInteractive("popup")).toBe(true)
-    expect(isLauncherInteractive("full")).toBe(false)
+    expect(showAdvisorLauncher("/app/advisor")).toBe(false)
+    expect(showAdvisorLauncher("/app")).toBe(true)
+    expect(showAdvisorLauncher("/app/planner")).toBe(true)
   })
 })

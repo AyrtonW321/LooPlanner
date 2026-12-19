@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import type { Content } from "firebase/ai"
-import { useAdvisorTools } from "../../lib/advisor/tools"
-import { runAdvisorTurn } from "../../lib/advisor/agent"
-import { MAX_ADVISOR_HISTORY_MESSAGES, trimAdvisorHistory } from "../../lib/advisor/history"
-import type { ChatMessage } from "../../lib/advisor/types"
-import { advisorErrorMessage } from "../../lib/appCheck"
+import { useAdvisorPopup } from "./AdvisorContext"
+import RecommendedCourses from "./RecommendedCourses"
 import { inputSurface, primaryButton } from "../../lib/ui"
 
 const STARTERS = [
@@ -14,81 +10,35 @@ const STARTERS = [
   "Do I meet the prerequisites for AMATH 449?",
 ]
 
-// Chat is ephemeral by design (not part of the user's Firestore doc), but a refresh
-// shouldn't silently discard the conversation — keep it in sessionStorage instead.
-const SESSION_KEY = "advisor-chat"
-
-function loadSession(): { messages: ChatMessage[]; history: Content[] } {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY)
-    if (!raw) return { messages: [], history: [] }
-    const parsed = JSON.parse(raw)
-    const messages = Array.isArray(parsed.messages) ? (parsed.messages as ChatMessage[]).slice(-MAX_ADVISOR_HISTORY_MESSAGES) : []
-    const history = Array.isArray(parsed.history) ? trimAdvisorHistory(parsed.history as Content[]) : []
-    return { messages, history }
-  } catch {
-    return { messages: [], history: [] }
-  }
-}
-
-/** Advisor conversation body; the launcher supplies the popup or full-screen frame. `active` focuses the composer. */
-export default function AdvisorChat({ active, fullScreen = false }: { active: boolean; fullScreen?: boolean }) {
-  const { declarations, execute } = useAdvisorTools()
-  const [session] = useState(loadSession)
-  const [messages, setMessages] = useState<ChatMessage[]>(session.messages)
-  const [history, setHistory] = useState<Content[]>(session.history)
+/** Shared advisor conversation transcript + composer used by both /app/advisor and the mini popup. */
+export default function AdvisorChat({
+  active,
+  variant = "popup",
+}: {
+  active: boolean
+  variant?: "popup" | "page"
+}) {
+  const { messages, busy, error, send } = useAdvisorPopup()
   const [input, setInput] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const endRef = useRef<HTMLDivElement | null>(null)
   const composerRef = useRef<HTMLTextAreaElement | null>(null)
 
   useEffect(() => {
     if (active) composerRef.current?.focus()
-  }, [active, fullScreen])
+  }, [active, variant])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, busy])
 
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({
-          messages: messages.slice(-MAX_ADVISOR_HISTORY_MESSAGES),
-          history: trimAdvisorHistory(history),
-        }),
-      )
-    } catch {
-      // sessionStorage unavailable (e.g. private browsing quota) — chat just won't survive a refresh.
-    }
-  }, [messages, history])
-
-  const send = async (text: string) => {
-    const q = text.trim()
+  const submit = () => {
+    const q = input.trim()
     if (!q || busy) return
     setInput("")
-    setError(null)
-    setMessages((m) => [...m, { role: "user", text: q }])
-    setBusy(true)
-    try {
-      const { text: reply, history: next } = await runAdvisorTurn({
-        history,
-        userText: q,
-        declarations,
-        execute,
-      })
-      setHistory(next)
-      setMessages((m) => [...m, { role: "model", text: reply }])
-    } catch (err) {
-      setError(advisorErrorMessage(err, "The advisor is unavailable right now."))
-    } finally {
-      setBusy(false)
-    }
+    void send(q)
   }
 
-  const contentWidth = fullScreen ? "mx-auto w-full max-w-3xl" : "w-full"
+  const contentWidth = variant === "page" ? "mx-auto w-full max-w-3xl" : "w-full"
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -97,7 +47,7 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
         <div className={`h-full ${contentWidth}`}>
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-              <p className="max-w-xs text-sm text-fog">
+              <p className="max-w-sm text-sm text-fog">
                 I can reason over your plan, grades, requirements, and real course content. Try one of
                 these:
               </p>
@@ -105,7 +55,8 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
                 {STARTERS.map((s) => (
                   <button
                     key={s}
-                    onClick={() => send(s)}
+                    type="button"
+                    onClick={() => void send(s)}
                     className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs text-fog transition hover:border-gold/30 hover:text-gold"
                   >
                     {s}
@@ -119,7 +70,10 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
           ) : (
             <ul role="log" aria-live="polite" aria-relevant="additions" className="space-y-3">
               {messages.map((m, i) => (
-                <li key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+                <li
+                  key={i}
+                  className={m.role === "user" ? "flex justify-end" : "flex flex-col items-start"}
+                >
                   <div
                     className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm ${
                       m.role === "user"
@@ -129,6 +83,7 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
                   >
                     {m.text}
                   </div>
+                  {m.role === "model" && <RecommendedCourses text={m.text} />}
                 </li>
               ))}
               {busy && (
@@ -159,7 +114,7 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          send(input)
+          submit()
         }}
         className="border-t border-border p-3"
       >
@@ -172,7 +127,7 @@ export default function AdvisorChat({ active, fullScreen = false }: { active: bo
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault()
-                send(input)
+                submit()
               }
             }}
             rows={1}

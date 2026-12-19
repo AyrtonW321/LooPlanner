@@ -1,25 +1,14 @@
-import { useMemo, useState } from "react"
 import { Outlet, Navigate } from "react-router-dom"
 import NavBar from "../components/NavBar"
 import { AppShellSkeleton } from "../components/PageSkeletons"
 import AdvisorLauncher from "../components/advisor/AdvisorLauncher"
+import { AdvisorProvider } from "../components/advisor/AdvisorProvider"
 import ConstellationCanvas from "../components/ConstellationCanvas"
-import { AdvisorContext } from "../components/advisor/AdvisorContext"
-import { isAdvisorOpen, type AdvisorMode } from "../lib/advisor/mode"
 import { useProfileMeta } from "../lib/data/profile"
 import { pageContainer } from "../lib/ui"
 
 export default function MainPage() {
   const { user, loading, complete } = useProfileMeta()
-  const [advisorMode, setAdvisorMode] = useState<AdvisorMode>("closed")
-  const advisor = useMemo(
-    () => ({
-      mode: advisorMode,
-      open: isAdvisorOpen(advisorMode),
-      setMode: setAdvisorMode,
-    }),
-    [advisorMode],
-  )
 
   if (loading) {
     return <AppShellSkeleton />
@@ -35,7 +24,7 @@ export default function MainPage() {
   }
 
   return (
-    <AdvisorContext.Provider value={advisor}>
+    <AdvisorProvider>
       <div className="workspace-shell relative min-h-screen bg-background dark:bg-void">
         <ConstellationCanvas />
         <a href="#main-content" className="skip-link">Skip to content</a>
@@ -47,6 +36,6 @@ export default function MainPage() {
         </div>
         <AdvisorLauncher />
       </div>
-    </AdvisorContext.Provider>
+    </AdvisorProvider>
   )
 }

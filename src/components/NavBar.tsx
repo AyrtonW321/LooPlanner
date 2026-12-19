@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { to: "/app/courses", label: "Course catalog", icon: BookOpen },
   { to: "/app/planner", label: "Degree planner", icon: GraduationCap },
   { to: "/app/timetable", label: "Timetable", icon: CalendarDays },
+  { to: "/app/advisor", label: "Academic advisor", icon: Sparkles },
 ]
 
 export default function NavBar({ user }: { user: User }) {
@@ -23,7 +24,7 @@ export default function NavBar({ user }: { user: User }) {
   const [logoutError, setLogoutError] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { mode: advisorMode, setMode: setAdvisorMode } = useAdvisorPopup()
+  const { resetLocal } = useAdvisorPopup()
   const displayName = user.displayName || user.email?.split("@")[0] || "Student"
   const current = NAV_LINKS.find((link) => link.to === "/app" ? pathname === link.to : pathname.startsWith(link.to))
   const title = current?.label || "Profile settings"
@@ -31,7 +32,7 @@ export default function NavBar({ user }: { user: User }) {
   async function logout() {
     try {
       clearLocalAdvisorSession()
-      setAdvisorMode("closed")
+      resetLocal()
       await signOut(auth)
       navigate("/")
     } catch {
@@ -52,14 +53,6 @@ export default function NavBar({ user }: { user: User }) {
             <Icon size={18} aria-hidden="true" /><span>{label}</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
           </NavLink>
         ))}
-        <button
-          type="button"
-          className="workspace-nav-link w-full"
-          aria-expanded={advisorMode === "full"}
-          onClick={() => { setMobileOpen(false); setAdvisorMode("full") }}
-        >
-          <Sparkles size={18} aria-hidden="true" /><span>Academic advisor</span><ChevronRight size={14} className="nav-chevron" aria-hidden="true" />
-        </button>
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-note"><GraduationCap size={22} /><p>A little planning.<br /><strong>A clearer path ahead.</strong></p><Link to="/app/planner" className={textLink} onClick={() => setMobileOpen(false)}>Make room for what’s next <ArrowUpRight size={14} /></Link></div>
