@@ -262,30 +262,9 @@ export const COURSES: Course[] = [
 ]
 
 const COURSE_BY_CODE = new Map(COURSES.map((c) => [c.code, c]))
-const SECTION_INDEX = new Map<string, { course: Course; section: Section }>()
-for (const course of COURSES) {
-  for (const section of course.sections) {
-    SECTION_INDEX.set(section.id, { course, section })
-  }
-}
 
 export function getCourse(code: string): Course | undefined {
   return COURSE_BY_CODE.get(code)
-}
-
-export function getSection(id: string) {
-  return SECTION_INDEX.get(id)
-}
-
-export function searchCourses(query: string): Course[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return COURSES
-  return COURSES.filter(
-    (c) =>
-      c.code.toLowerCase().includes(q) ||
-      c.name.toLowerCase().includes(q) ||
-      c.subject.toLowerCase().includes(q)
-  )
 }
 
 export const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const

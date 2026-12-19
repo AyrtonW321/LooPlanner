@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select"
-import { labelText } from "../lib/ui"
+import { labelText, popoverSurface } from "../lib/ui"
 
 type SelectMenuProps = {
   label: string
@@ -32,7 +32,7 @@ export default function SelectMenu({
         <SelectTrigger aria-label={label} className="h-auto w-full rounded-[var(--radius-input)] border-border bg-card px-4 py-2.5 text-sm text-bone data-placeholder:text-ash">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent className="glass-pop rounded-[var(--radius-input)]">
+        <SelectContent className={popoverSurface}>
           <SelectGroup>{options.map((opt) => (
             <SelectItem key={opt} value={opt} className="text-sm text-mist data-highlighted:bg-muted data-highlighted:text-gold">
               {opt}

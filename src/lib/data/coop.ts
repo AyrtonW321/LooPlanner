@@ -28,12 +28,6 @@ export type CoopPlan = {
   onlineCourses: Record<string, PlannedCourse[]>
 }
 
-/** The active ordered slots: custom if present, else the template's. */
-export function effectiveSlots(plan: CoopPlan, faculty?: string, program?: string, coop?: "yes" | "no"): CoopSlot[] {
-  const { sequences } = getProgramSequences(faculty, program)
-  return slotsForPlan(plan, sequences, defaultSequenceId(coop, faculty, program))
-}
-
 export function useCoopPlan() {
   const { data, loading, update } = useUserDoc()
   const { meta } = useProfileMeta()

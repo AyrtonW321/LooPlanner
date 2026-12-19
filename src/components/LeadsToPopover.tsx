@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
+import { popoverSurface } from "../lib/ui"
 
 type Props = {
   codes: string[]
@@ -24,7 +25,7 @@ export default function LeadsToPopover({ codes }: Props) {
       >
         →{codes.length}
       </PopoverTrigger>
-      <PopoverContent align="start" className="glass-pop w-auto min-w-[8rem] rounded-[var(--radius-input)] p-0">
+      <PopoverContent align="start" className={`${popoverSurface} w-auto min-w-[8rem] p-0`}>
         <p className="border-b border-border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-ash">
           Leads to
         </p>

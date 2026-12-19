@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command"
-import { cn, labelText } from "../lib/ui"
+import { cn, labelText, popoverSurface } from "../lib/ui"
 
 export type ComboOption = { value: string; label: string }
 
@@ -47,7 +47,7 @@ export default function Combobox({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="glass-pop w-(--anchor-width) rounded-[var(--radius-input)] p-0"
+          className={`${popoverSurface} w-(--anchor-width) p-0`}
         >
           <Command>
             <CommandInput placeholder={placeholder} />

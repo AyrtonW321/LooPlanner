@@ -135,8 +135,6 @@ function buildSequence({ id, label, terms }: SequenceDefinition): CoopSequence {
 
 const mathSequences = DEFINITIONS.filter((item) => item.faculty === "Mathematics").map(buildSequence)
 
-export const ALL_PROGRAM_SEQUENCES = [...DEFINITIONS.map(buildSequence), regularSequence]
-
 export const COOP_SEQUENCES: CoopSequence[] = [
   ...mathSequences.slice(0, 4),
   regularSequence,

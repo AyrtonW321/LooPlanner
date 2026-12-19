@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { PROGRAMS_BY_FACULTY } from "./profile"
 import {
-  ALL_PROGRAM_SEQUENCES,
   COOP_SEQUENCES,
   defaultSequenceId,
   getProgramSequences,
@@ -11,8 +11,12 @@ import {
 
 describe("program co-op sequences", () => {
   it("assigns eight study terms to every listed sequence", () => {
-    for (const sequence of ALL_PROGRAM_SEQUENCES) {
-      expect(sequence.slots.filter((slot) => slot.type === "study"), sequence.id).toHaveLength(8)
+    for (const [faculty, programs] of Object.entries(PROGRAMS_BY_FACULTY)) {
+      for (const program of programs) {
+        for (const sequence of getProgramSequences(faculty, program).sequences) {
+          expect(sequence.slots.filter((slot) => slot.type === "study"), `${faculty}/${program}/${sequence.id}`).toHaveLength(8)
+        }
+      }
     }
   })
 

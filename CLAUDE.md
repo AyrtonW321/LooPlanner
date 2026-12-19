@@ -25,19 +25,23 @@ configuration steps — without being asked.
 - `npm run test` — `vitest run` (all tests, single pass)
 - Single test file: `npx vitest run src/lib/alerts.test.ts`
 - `npm run doctor` — `react-doctor` diagnostics (lint/a11y/bundle/architecture)
-- `npm run emulators` + `npm run dev:emulator` — local Firebase emulators (`demo-uw-planner`, never touches prod); smoke-test steps and seeding in `docs/smoke-test.md`
+- `npm run emulators` + `npm run dev:emulator` — local Firebase emulators (`demo-uw-planner`, never touches prod). Start `npm run emulators`, then `vite --mode emulator --port 5174` with `VITE_FIREBASE_API_KEY=fake` (and `VITE_UW_PROXY_URL=/api/uw` to exercise the local proxy fixtures), sign in with a seeded emulator account, and verify screens in both 1440px and 375px viewports.
 
 Tests live next to the module they cover (`foo.ts` / `foo.test.ts`) under `src/lib/`.
 
 ### File layout and naming
 
-- `src/lib/` is grouped by domain: `data/` (Firestore slices), `catalog/` (UW API + cache), `prereq/` (parsing, requirements, record), `schedule/` (timetable, conflicts, ics, Quest import). `firebase`, `errors`, `ui`, `utils`, `alerts` and `advisor/` stay at the top level.
+- `src/lib/` is grouped by domain: `data/` (Firestore slices), `catalog/` (UW API + cache + offering seasons), `prereq/` (parsing, requirements, record, degree audit), `schedule/` (timetable, conflicts, plan load, ics, Quest import). `firebase`, `errors`, `ui`, `utils`, `alerts`, `appCheck`, `monitoring`, and `advisor/` stay at the top level.
 - `.tsx` files are PascalCase, `.ts` files camelCase; `src/components/ui/` (shadcn) stays lowercase.
 - Big pages stay at their route path; pieces extracted from them live in a sibling folder named after the page (e.g. `pages/TimetablePage.tsx` + `pages/timetable/`).
 
 ## Architecture
 
-React + TypeScript + Vite SPA (Tailwind v4, CSS-first config in `src/index.css`, no `tailwind.config.*`) with Firebase (Auth, Firestore, Storage, AI Logic) as the only backend — there is no custom server.
+React + TypeScript + Vite SPA (Tailwind v4, CSS-first config in `src/index.css`, no `tailwind.config.*`) hosted on **Vercel** (`vercel.json` rewrites non-`/api/*` routes to `/index.html`), paired with:
+
+- **Firebase** (Auth, Firestore, Storage, AI Logic, App Check via reCAPTCHA Enterprise on the free Spark plan — no Cloud Functions). App Check is initialized in `src/lib/firebase.ts` via `src/lib/appCheck.ts` (disabled in emulator mode; debug tokens honored only in Vite `DEV`).
+- **Vercel serverless UW Open Data proxy** (`api/uw/[...path].ts`, `api/_lib/firebaseJwt.ts`): keeps `UWATERLOO_API_KEY` strictly server-side, validates an allowlist (`src/lib/catalog/uwProxyPath.ts`), verifies Firebase Auth ID tokens (RS256 against Google JWKS with key-rotation refresh; emulator tokens rejected when `VERCEL_ENV=production`) and App Check JWTs, applies best-effort per-uid rate limiting (`60 req/min`), caps its in-memory cache at 500 entries (plus 5-minute 404 caching), and enforces a 10-second upstream timeout. `vite.config.ts` mirrors this route for `vite --mode emulator`.
+- **Sentry web monitoring** (`src/lib/monitoring.ts`, `src/lib/sentryClient.ts`): lazy-loaded when `VITE_SENTRY_DSN` is set outside emulator mode, with PII scrubbing, hashed user IDs, session replay off, and `build.sourcemap: "hidden"` in `vite.config.ts`.
 
 ### Single-document data model (the load-bearing pattern)
 

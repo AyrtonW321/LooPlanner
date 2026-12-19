@@ -3,7 +3,6 @@ export { cn } from "./utils"
 /** Shared page canvas — same token everywhere; glass panels and the
  * constellation backdrop are what differentiate marketing from /app. */
 export const voidBg = "bg-void min-h-screen"
-export const appBg = voidBg
 
 /** Shared full-bleed container. Fluid width, soft cap, responsive gutters. */
 export const pageContainer = "w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8"
@@ -11,6 +10,9 @@ export const pageContainer = "w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8
 /** Solid theme-aware card — the professional tier: flat tint, one specular edge,
  * hairline border. 12px radius (down from the old 24px). */
 export const cardSurface = "glass rounded-[var(--radius-card)]"
+
+/** Floating menu/popover surface — elevated glass panel with input radius. */
+export const popoverSurface = "glass-pop rounded-[var(--radius-input)]"
 
 /** Flat input surface — no blur (legibility over material for typed text),
  * 8px radius, gold focus ring. */
@@ -33,8 +35,6 @@ export const primaryButton =
  * comes from scale and tracking, never from bold. */
 export const display =
   "font-heading text-[44px] sm:text-[56px] lg:text-display font-normal leading-[1.1] tracking-[-0.022em] text-bone"
-export const headingLg =
-  "font-heading text-[36px] sm:text-heading-lg font-normal leading-[1.1] tracking-[-0.022em] text-bone"
 export const heading = "font-heading text-heading font-normal leading-[1.15] tracking-[-0.022em] text-bone"
 export const headingSm = "font-heading text-[28px] sm:text-heading-sm font-medium leading-[1.2] tracking-[-0.011em] text-bone"
 export const subheading = "font-heading text-subheading font-normal leading-[1.25] text-bone"
@@ -43,8 +43,5 @@ export const bodyLg = "text-body-lg leading-relaxed text-mist"
 export const body = "text-body leading-relaxed text-fog"
 export const caption = "text-caption text-fog"
 export const eyebrow = "text-eyebrow font-medium uppercase tracking-[0.08em] text-gold"
-
-/** Course code treatment (CS 135, MATH 137, ...). */
-export const courseCode = "font-mono text-bone"
 
 export const labelText = "block text-xs font-medium uppercase tracking-wide text-fog"

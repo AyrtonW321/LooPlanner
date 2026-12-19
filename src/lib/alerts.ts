@@ -14,7 +14,7 @@ import {
   type Season,
 } from "./catalog/offered"
 import { useCoopPlan } from "./data/coop"
-import { computeHaveBeforeTerm, computeTermLoadWarnings, type LoadWarningKind } from "./planLoad"
+import { computeHaveBeforeTerm, computeTermLoadWarnings, type LoadWarningKind } from "./schedule/planLoad"
 
 export type AlertKind =
   | "missing-grade"

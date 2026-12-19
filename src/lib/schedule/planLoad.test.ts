@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import type { FlowRating } from "./catalog/uwflow"
-import type { PrereqClause } from "./prereq/requirements"
+import type { FlowRating } from "../catalog/uwflow"
+import type { PrereqClause } from "../prereq/requirements"
 import {
   computeHaveBeforeTerm,
   computeTermLoadWarnings,

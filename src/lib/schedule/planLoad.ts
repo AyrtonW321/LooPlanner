@@ -1,6 +1,6 @@
-import { ALL_TERM_IDS, type DegreePlan } from "./data/degreePlan"
-import type { FlowRating } from "./catalog/uwflow"
-import type { PrereqClause } from "./prereq/requirements"
+import { ALL_TERM_IDS, type DegreePlan } from "../data/degreePlan"
+import type { FlowRating } from "../catalog/uwflow"
+import type { PrereqClause } from "../prereq/requirements"
 
 /** More than this many courses in a single study term triggers a heavy-term warning. */
 export const MAX_RECOMMENDED_COURSES = 5

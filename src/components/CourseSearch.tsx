@@ -3,6 +3,7 @@ import { getTermInfo, listAllCourses } from "../lib/catalog/catalog"
 import type { Course } from "../lib/catalog/courses"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "./ui/command"
+import { popoverSurface } from "../lib/ui"
 
 type Props = {
   placeholder?: string
@@ -70,7 +71,7 @@ export default function CourseSearch({ placeholder = "Add course…", onPick }: 
       />
       <PopoverContent
         align="start"
-        className="glass-pop w-(--anchor-width) rounded-[var(--radius-input)] p-0"
+        className={`${popoverSurface} w-(--anchor-width) p-0`}
       >
         <Command shouldFilter={false}>
           <CommandList>
