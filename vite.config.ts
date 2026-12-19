@@ -1,5 +1,5 @@
 import path from "node:path"
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig, loadEnv, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { resolveAllowedUwPath } from "./src/lib/catalog/uwProxyPath"
@@ -212,14 +212,17 @@ const EMULATOR_UW_FIXTURES: Record<string, unknown> = {
   ],
 }
 
-/** Local emulator middleware that mirrors api/uw/[...path].ts for `vite --mode emulator`. */
-function emulatorUwProxyPlugin(): Plugin {
+/** Local dev & emulator middleware mirroring api/uw/[...path].ts for `vite` / `vite --mode emulator`. */
+function localUwProxyPlugin(): Plugin {
   return {
-    name: "emulator-uw-proxy",
+    name: "local-uw-proxy",
     apply: "serve",
     configureServer(server) {
+      const env = loadEnv(server.config.mode, server.config.root, "")
+      const isEmulator = server.config.mode === "emulator" || env.VITE_USE_EMULATOR === "true"
+
       server.middlewares.use("/api/uw", async (req, res, next) => {
-        if (server.config.mode !== "emulator") return next()
+        if (server.config.mode !== "emulator" && server.config.mode !== "development") return next()
         if (req.method !== "GET") {
           res.statusCode = 405
           res.setHeader("Allow", "GET")
@@ -238,8 +241,14 @@ function emulatorUwProxyPlugin(): Plugin {
 
         const authHeader = String(req.headers.authorization ?? "")
         const token = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() ?? ""
+        const projectId = isEmulator
+          ? "demo-uw-planner"
+          : (env.FIREBASE_PROJECT_ID || env.VITE_FIREBASE_PROJECT_ID || "").trim()
+        const emulatorHost = isEmulator ? "127.0.0.1:9099" : undefined
         const verified = token
-          ? await verifyFirebaseIdToken(token, "demo-uw-planner", "127.0.0.1:9099", "development")
+          ? await verifyFirebaseIdToken(token, projectId, emulatorHost, "development").catch(() => ({
+              ok: false as const,
+            }))
           : { ok: false as const }
         if (!verified.ok) {
           res.statusCode = 401
@@ -248,15 +257,30 @@ function emulatorUwProxyPlugin(): Plugin {
           return
         }
 
-        const apiKey = process.env.UWATERLOO_API_KEY?.trim()
+        // Read key server-side from .env/process.env (prefer UWATERLOO_API_KEY; fall back to legacy VITE_ name in local dev).
+        const apiKey = (env.UWATERLOO_API_KEY || env.VITE_UWATERLOO_API_KEY || "").trim()
         if (apiKey) {
-          const upstream = await fetch(`https://openapi.data.uwaterloo.ca/v3${allowed.path}`, {
-            headers: { "X-API-KEY": apiKey, Accept: "application/json" },
-          })
-          res.statusCode = upstream.status
-          res.setHeader("Content-Type", upstream.headers.get("content-type") ?? "application/json; charset=utf-8")
-          if (upstream.ok) res.setHeader("Cache-Control", allowed.cacheControl)
-          res.end(await upstream.text())
+          try {
+            const upstream = await fetch(`https://openapi.data.uwaterloo.ca/v3${allowed.path}`, {
+              headers: { "X-API-KEY": apiKey, Accept: "application/json" },
+              signal: AbortSignal.timeout(10_000),
+            })
+            res.statusCode = upstream.status
+            res.setHeader("Content-Type", upstream.headers.get("content-type") ?? "application/json; charset=utf-8")
+            if (upstream.ok) res.setHeader("Cache-Control", allowed.cacheControl)
+            res.end(await upstream.text())
+          } catch {
+            res.statusCode = 502
+            res.setHeader("Content-Type", "application/json; charset=utf-8")
+            res.end(JSON.stringify({ error: "Catalog service unavailable." }))
+          }
+          return
+        }
+
+        if (!isEmulator) {
+          res.statusCode = 500
+          res.setHeader("Content-Type", "application/json; charset=utf-8")
+          res.end(JSON.stringify({ error: "UWATERLOO_API_KEY is not set in local .env." }))
           return
         }
 
@@ -271,7 +295,7 @@ function emulatorUwProxyPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), emulatorUwProxyPlugin()],
+  plugins: [react(), tailwindcss(), localUwProxyPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
