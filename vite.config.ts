@@ -238,8 +238,10 @@ function emulatorUwProxyPlugin(): Plugin {
 
         const authHeader = String(req.headers.authorization ?? "")
         const token = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() ?? ""
-        const ok = token ? await verifyFirebaseIdToken(token, "demo-uw-planner", "127.0.0.1:9099") : false
-        if (!ok) {
+        const verified = token
+          ? await verifyFirebaseIdToken(token, "demo-uw-planner", "127.0.0.1:9099", "development")
+          : { ok: false as const }
+        if (!verified.ok) {
           res.statusCode = 401
           res.setHeader("Content-Type", "application/json; charset=utf-8")
           res.end(JSON.stringify({ error: "Sign in required." }))

@@ -22,5 +22,10 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "api/**/*.ts", "src/lib/catalog/uwProxyPath.ts"]
+  "include": [
+    "vite.config.ts",
+    "api/**/*.ts",
+    "src/lib/catalog/uwProxyPath.ts",
+    "src/lib/catalog/uwProxyGuard.ts"
+  ]
 }
