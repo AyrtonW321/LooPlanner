@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import { useProfileMeta } from "../lib/data/profile"
 import { headingSm, textLink } from "../lib/ui"
+import { CardsPageSkeleton } from "../components/PageSkeletons"
 import AccountCard from "./profile/AccountCard"
 import AcademicSettingsCard from "./profile/AcademicSettingsCard"
 import type { RunAction } from "./profile/types"
@@ -13,11 +14,7 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null)
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
+    return <CardsPageSkeleton cols={2} cards={2} />
   }
   if (!user) return <div className="text-bone">Not signed in.</div>
 

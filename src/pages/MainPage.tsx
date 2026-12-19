@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { Outlet, Navigate } from "react-router-dom"
 import NavBar from "../components/NavBar"
+import { AppShellSkeleton } from "../components/PageSkeletons"
 import AdvisorLauncher from "../components/advisor/AdvisorLauncher"
 import ConstellationCanvas from "../components/ConstellationCanvas"
 import { AdvisorContext } from "../components/advisor/AdvisorContext"
@@ -21,14 +22,7 @@ export default function MainPage() {
   )
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-void text-ash">
-        <div className="flex items-center gap-3">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-          <span className="text-sm">Loading…</span>
-        </div>
-      </div>
-    )
+    return <AppShellSkeleton />
   }
 
   if (!user) {

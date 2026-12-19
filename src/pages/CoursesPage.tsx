@@ -15,6 +15,7 @@ import { sortCourses, type CourseSortKey, type SortDirection } from "../lib/cata
 import { useTimetable } from "../lib/schedule/timetable"
 import { useCourseRatings, type FlowRating } from "../lib/catalog/uwflow"
 import { RatingBadges } from "../components/CourseRating"
+import { CoursesListSkeleton } from "../components/PageSkeletons"
 import SampleDataBanner from "../components/SampleDataBanner"
 import { cardSurface, headingSm, inputSurface, textLink } from "../lib/ui"
 
@@ -265,12 +266,8 @@ export default function CoursesPage() {
         </div>
       )}
 
-      {loading ? (
-        <div className="flex justify-center py-16 text-fog" role="status" aria-live="polite">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-        </div>
-      ) : needsAllRatings && ratingsLoading ? (
-        <p className="py-12 text-center text-sm text-fog" role="status" aria-live="polite">Loading ratings…</p>
+      {loading || (needsAllRatings && ratingsLoading) ? (
+        <CoursesListSkeleton listView={listView} />
       ) : (
         <>
           <p className="text-xs text-ash">

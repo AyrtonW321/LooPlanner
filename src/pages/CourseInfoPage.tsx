@@ -17,6 +17,7 @@ import {
   useOfferedSeasons,
 } from "../lib/catalog/offered"
 import { RatingCard } from "../components/CourseRating"
+import { CourseInfoSkeleton } from "../components/PageSkeletons"
 import SampleDataBanner from "../components/SampleDataBanner"
 import { cardSurface, headingSm, textLink } from "../lib/ui"
 import { useCourseInfo } from "./courseinfo/useCourseInfo"
@@ -80,11 +81,7 @@ export default function CourseInfoPage() {
   const leadsTo = useMemo(() => leadsToIndex(decoded), [decoded, leadsToIndex])
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
+    return <CourseInfoSkeleton />
   }
 
   if (!course) {

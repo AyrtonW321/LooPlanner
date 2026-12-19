@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import CourseSearch from "../../components/CourseSearch"
+import { CardsPageSkeleton } from "../../components/PageSkeletons"
 import { useCoopPlan } from "../../lib/data/coop"
 import { cardSurface, inputSurface, subtleButton } from "../../lib/ui"
 
@@ -24,11 +25,7 @@ export default function CoopPage() {
   const [dragIndex, setDragIndex] = useState<number | null>(null)
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
+    return <CardsPageSkeleton cols={1} cards={3} />
   }
 
   const workSlots = slots.filter((s) => s.type === "work")

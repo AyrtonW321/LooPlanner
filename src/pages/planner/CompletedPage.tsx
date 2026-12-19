@@ -6,6 +6,7 @@ import { useDegreePlan } from "../../lib/data/degreePlan"
 import { useProfileMeta } from "../../lib/data/profile"
 import { isFailing, parseTranscript, useCompleted, type CompletedCourse } from "../../lib/data/completed"
 import { cardSurface, inputSurface, primaryButton, subtleButton, textLink } from "../../lib/ui"
+import { CardsPageSkeleton } from "../../components/PageSkeletons"
 
 function GradeBadge({ grade }: { grade: number | null | undefined }) {
   if (grade === undefined)
@@ -39,11 +40,7 @@ export default function CompletedPage() {
   )
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
+    return <CardsPageSkeleton cols={1} cards={2} />
   }
 
   const gradeCls =

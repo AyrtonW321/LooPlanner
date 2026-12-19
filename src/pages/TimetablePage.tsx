@@ -15,6 +15,7 @@ import { buildICS, downloadICS } from "../lib/schedule/ics"
 import { getCourseWithSections, getTermInfo } from "../lib/catalog/catalog"
 import type { Section } from "../lib/catalog/courses"
 import SelectMenu from "../components/SelectMenu"
+import { TimetableSkeleton } from "../components/PageSkeletons"
 import WeekCalendar from "../components/WeekCalendar"
 import { cardSurface, primaryButton, subtleButton, inputSurface, textLink } from "../lib/ui"
 import { sectionToEntry } from "./timetable/format"
@@ -138,11 +139,7 @@ export default function TimetablePage() {
   const hasExpandedPanel = showImport || showSave || Boolean(suggestions)
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
+    return <TimetableSkeleton />
   }
 
   return (

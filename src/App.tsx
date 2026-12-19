@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import { useLocation } from "react-router-dom"
 import ThemeToggle from "./components/ThemeToggle"
+import { AppShellSkeleton, CenteredCardSkeleton } from "./components/PageSkeletons"
 
 // Route-level code splitting keeps the initial bundle small; each page loads
 // on demand behind the Suspense fallback below.
@@ -24,20 +25,17 @@ const MyDegree = lazy(() => import("./pages/planner/MyDegree"))
 const CompletedPage = lazy(() => import("./pages/planner/CompletedPage"))
 const CoopPage = lazy(() => import("./pages/planner/CoopPage"))
 
-function PageFallback() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-void text-fog">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/[0.1] border-t-gold" />
-    </div>
-  )
+function PageFallback({ isApp }: { isApp: boolean }) {
+  return isApp ? <AppShellSkeleton /> : <CenteredCardSkeleton />
 }
 
 export default function App() {
   const { pathname } = useLocation()
+  const isApp = pathname.startsWith("/app")
   return (
     <>
-    {!pathname.startsWith("/app") && <div className="public-theme-toggle"><ThemeToggle /></div>}
-    <Suspense fallback={<PageFallback />}>
+    {!isApp && <div className="public-theme-toggle"><ThemeToggle /></div>}
+    <Suspense fallback={<PageFallback isApp={isApp} />}>
       <Routes>
         {/* Public */}
         <Route path="/" element={<HomePage />} />

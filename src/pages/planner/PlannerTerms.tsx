@@ -9,6 +9,7 @@ import { usePrereqIndex } from "../../lib/prereq/usePrereq"
 import { useCourseRatings } from "../../lib/catalog/uwflow"
 import { computeTermSeasonWarnings, deriveTermSeasons, useOfferedSeasons } from "../../lib/catalog/offered"
 import { computeTermLoadWarnings } from "../../lib/schedule/planLoad"
+import { PlannerSkeleton } from "../../components/PageSkeletons"
 import RequirementsAside from "./RequirementsAside"
 import StudyTermCard from "./terms/StudyTermCard"
 import WorkTermCard from "./terms/WorkTermCard"
@@ -78,11 +79,7 @@ export default function PlannerTerms() {
   }, [slots, plan, coop.plan.onlineCourses, passedCodes, failedCodes])
 
   if (loading || coop.loading) {
-    return (
-      <div className="flex justify-center py-20 text-fog">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
+    return <PlannerSkeleton />
   }
 
   const open = (code: string) => navigate(`/app/courses/${encodeURIComponent(code)}`)

@@ -21,6 +21,7 @@ import {
   WelcomeStep,
 } from "./onboarding/OnboardingSteps"
 import { cardSurface, eyebrow, headingSm, primaryButton, subtleButton } from "../../lib/ui"
+import { CenteredCardSkeleton } from "../../components/PageSkeletons"
 
 export default function Onboarding() {
   const navigate = useNavigate()
@@ -61,13 +62,7 @@ export default function Onboarding() {
   const setSeqId = (id: string) => setSequenceChoice({ key: sequenceKey, id })
 
   // Gate: wait for load, bounce out if not signed in or already onboarded.
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-ash dark:bg-void">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-gold" />
-      </div>
-    )
-  }
+  if (loading) return <CenteredCardSkeleton />
   if (!user) return <Navigate to="/login" replace />
   // If they already finished onboarding (e.g. came here by accident), skip.
   if (complete && isProfileComplete(meta)) return <Navigate to="/app" replace />
