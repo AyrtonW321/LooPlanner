@@ -21,7 +21,7 @@ export function isFailing(grade: number | null): boolean {
 }
 
 export function useCompleted() {
-  const { data, loading, update } = useUserDoc()
+  const { data, loading, error, update } = useUserDoc()
 
   const completed = useMemo<CompletedCourse[]>(
     () => (Array.isArray(data?.completed) ? (data!.completed as CompletedCourse[]) : []),
@@ -49,31 +49,48 @@ export function useCompleted() {
   )
 
   const persist = useCallback(
-    (next: CompletedCourse[]) => update({ completed: next }),
+    (next: CompletedCourse[]) => {
+      // UserDocProvider refuses writes on listener error and surfaces the reload toast.
+      void update({ completed: next }).catch(() => {})
+    },
     [update]
   )
 
   // Add or update (same code overwrites).
   const add = useCallback(
     (course: CompletedCourse) => {
+      if (error) {
+        persist(completed)
+        return
+      }
       const exists = completed.some((c) => c.code === course.code)
       persist(exists ? completed.map((c) => (c.code === course.code ? course : c)) : [...completed, course])
     },
-    [completed, persist]
+    [completed, error, persist]
   )
 
   const remove = useCallback(
-    (code: string) => persist(completed.filter((c) => c.code !== code)),
-    [completed, persist]
+    (code: string) => {
+      if (error) {
+        persist(completed)
+        return
+      }
+      persist(completed.filter((c) => c.code !== code))
+    },
+    [completed, error, persist]
   )
 
   const addMany = useCallback(
     (list: CompletedCourse[]) => {
+      if (error) {
+        persist(completed)
+        return
+      }
       const map = new Map(completed.map((c) => [c.code, c]))
       for (const c of list) map.set(c.code, c)
       persist([...map.values()])
     },
-    [completed, persist]
+    [completed, error, persist]
   )
 
   return { completed, codes, grades, byCode, passedCodes, failedCodes, loading, add, remove, addMany }

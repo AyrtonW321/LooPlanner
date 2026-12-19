@@ -84,7 +84,7 @@ export function movePlanned(
 }
 
 export function useDegreePlan() {
-  const { data, loading, update } = useUserDoc()
+  const { data, loading, error, update } = useUserDoc()
 
   const plan = useMemo<DegreePlan>(
     () => (data?.degreePlan as DegreePlan) ?? {},
@@ -96,27 +96,46 @@ export function useDegreePlan() {
     [data]
   )
 
-  const save = useCallback((next: DegreePlan) => update({ degreePlan: next }), [update])
+  const save = useCallback(
+    (next: DegreePlan) => {
+      // UserDocProvider refuses writes on listener error and surfaces the reload toast.
+      void update({ degreePlan: next }).catch(() => {})
+    },
+    [update]
+  )
 
   const addCourse = useCallback(
     (termId: string, course: PlannedCourse) => {
+      if (error) {
+        save(plan)
+        return
+      }
       if (lockedTerms.has(termId)) return // locked term — no additions
       const list = plan[termId] ?? []
       if (list.some((c) => c.code === course.code)) return
       save({ ...plan, [termId]: [...list, course] })
     },
-    [plan, save, lockedTerms]
+    [plan, error, save, lockedTerms]
   )
 
   const removeCourse = useCallback(
-    (termId: string, code: string) =>
-      save({ ...plan, [termId]: (plan[termId] ?? []).filter((c) => c.code !== code) }),
-    [plan, save]
+    (termId: string, code: string) => {
+      if (error) {
+        save(plan)
+        return
+      }
+      save({ ...plan, [termId]: (plan[termId] ?? []).filter((c) => c.code !== code) })
+    },
+    [plan, error, save]
   )
 
   /** Set the grade for one occurrence (term + code). undefined clears it. */
   const setGrade = useCallback(
     (termId: string, code: string, grade: number | null | undefined) => {
+      if (error) {
+        save(plan)
+        return
+      }
       const next = (plan[termId] ?? []).map((c) => {
         if (c.code !== code) return c
         if (grade === undefined) {
@@ -128,27 +147,35 @@ export function useDegreePlan() {
       })
       save({ ...plan, [termId]: next })
     },
-    [plan, save]
+    [plan, error, save]
   )
 
   /** Move a course to a target term at a specific index (drag and drop). */
   const moveCourse = useCallback(
     (fromTerm: string, toTerm: string, code: string, index?: number) => {
+      if (error) {
+        save(plan)
+        return
+      }
       if (lockedTerms.has(toTerm) && toTerm !== fromTerm) return
       const next = movePlanned(plan, fromTerm, toTerm, code, index)
       if (next !== plan) save(next)
     },
-    [plan, save, lockedTerms]
+    [plan, error, save, lockedTerms]
   )
 
   const toggleLock = useCallback(
     (termId: string) => {
+      if (error) {
+        void update({ lockedTerms: [...lockedTerms] }).catch(() => {})
+        return
+      }
       const next = new Set(lockedTerms)
       if (next.has(termId)) next.delete(termId)
       else next.add(termId)
-      update({ lockedTerms: [...next] })
+      void update({ lockedTerms: [...next] }).catch(() => {})
     },
-    [lockedTerms, update]
+    [lockedTerms, error, update]
   )
 
   const totalCourses = Object.values(plan).reduce((n, list) => n + list.length, 0)
