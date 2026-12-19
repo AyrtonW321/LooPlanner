@@ -45,11 +45,12 @@ describe("resolveAppCheckConfig", () => {
     })
   })
 
-  it("supports boolean 'true' or explicit debug token string for local prod runs", () => {
+  it("honors debugToken only when isDev is true and ignores it in production", () => {
     expect(
       resolveAppCheckConfig({
         siteKey: "6Le-real-key",
         debugToken: "true",
+        isDev: true,
       }).debugToken,
     ).toBe(true)
 
@@ -57,8 +58,24 @@ describe("resolveAppCheckConfig", () => {
       resolveAppCheckConfig({
         siteKey: "6Le-real-key",
         debugToken: "11111111-2222-3333-4444-555555555555",
+        isDev: true,
       }).debugToken,
     ).toBe("11111111-2222-3333-4444-555555555555")
+
+    expect(
+      resolveAppCheckConfig({
+        siteKey: "6Le-real-key",
+        debugToken: "11111111-2222-3333-4444-555555555555",
+        isDev: false,
+      }).debugToken,
+    ).toBeNull()
+
+    expect(
+      resolveAppCheckConfig({
+        siteKey: "6Le-real-key",
+        debugToken: "true",
+      }).debugToken,
+    ).toBeNull()
   })
 })
 

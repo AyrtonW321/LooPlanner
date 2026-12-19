@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom"
+import SampleDataBanner from "../../components/SampleDataBanner"
 
 const TABS = [
   { to: "/app/planner", label: "Planner", end: true },
@@ -22,6 +23,8 @@ export default function PlannerLayout() {
           </NavLink>
         ))}
       </nav>
+
+      <SampleDataBanner />
 
       <div className="min-w-0">
         <Outlet />

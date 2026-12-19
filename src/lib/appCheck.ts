@@ -4,6 +4,8 @@ export type AppCheckEnv = {
   useEmulator?: string | boolean
   siteKey?: string
   debugToken?: string
+  /** Only honor debugToken in Vite dev mode; never allow it in production builds. */
+  isDev?: boolean
 }
 
 export type AppCheckConfig = {
@@ -21,7 +23,7 @@ export type AppCheckConfig = {
 export function resolveAppCheckConfig(env: AppCheckEnv): AppCheckConfig {
   const emulator = env.useEmulator === true || env.useEmulator === "true"
   const siteKey = env.siteKey?.trim() || null
-  const rawDebug = env.debugToken?.trim() || ""
+  const rawDebug = env.isDev ? env.debugToken?.trim() || "" : ""
   const debugToken = rawDebug === "" ? null : rawDebug === "true" ? true : rawDebug
 
   if (emulator || !siteKey) {

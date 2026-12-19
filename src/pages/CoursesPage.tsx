@@ -15,6 +15,7 @@ import { sortCourses, type CourseSortKey, type SortDirection } from "../lib/cata
 import { useTimetable } from "../lib/schedule/timetable"
 import { useCourseRatings, type FlowRating } from "../lib/catalog/uwflow"
 import { RatingBadges } from "../components/CourseRating"
+import SampleDataBanner from "../components/SampleDataBanner"
 import { cardSurface, headingSm, inputSurface, textLink } from "../lib/ui"
 
 const PAGE_SIZE = 60
@@ -177,6 +178,7 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-6">
+      <SampleDataBanner />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className={headingSm}>Courses</h1>

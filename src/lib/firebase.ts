@@ -27,8 +27,11 @@ const app = initializeApp(firebaseConfig)
 // Initialise App Check BEFORE getAI() so AI Logic attaches App Check tokens.
 const appCheckConfig = resolveAppCheckConfig({
   useEmulator,
+  isDev: import.meta.env.DEV,
   siteKey: import.meta.env.VITE_RECAPTCHA_SITE_KEY as string | undefined,
-  debugToken: import.meta.env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined,
+  debugToken: import.meta.env.DEV
+    ? (import.meta.env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined)
+    : undefined,
 })
 
 export let appCheck: AppCheck | null = null

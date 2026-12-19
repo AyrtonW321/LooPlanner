@@ -29,20 +29,6 @@ export type SeasonWarning = {
 
 const CACHE_KEY = "offered:v1"
 
-/** Deterministic offerings for the bundled mock catalog when no UW proxy URL is configured. */
-export const MOCK_OFFERED_SEASONS: OfferedSeasonsMap = {
-  "CS 136": ["Winter", "Spring"],
-  "CS 136L": ["Winter", "Spring"],
-  "CS 245": ["Fall", "Winter"],
-  "CS 246": ["Fall", "Winter", "Spring"],
-  "MATH 237": ["Fall", "Winter", "Spring"],
-  "MATH 239": ["Fall", "Winter"],
-  "STAT 230": ["Fall", "Winter", "Spring"],
-  "CO 250": ["Fall", "Winter"],
-  "AMATH 250": ["Fall", "Winter"],
-  "ENGL 109": ["Fall", "Winter", "Spring"],
-}
-
 /** Extract the UW calendar season from a term's 4-digit code or display name. */
 export function seasonFromTerm(term: Pick<UwTerm, "termCode" | "name">): Season | null {
   const code = term.termCode?.trim() ?? ""
@@ -237,7 +223,7 @@ let memCache: OfferedSeasonsMap | null = null
 let inflight: Promise<OfferedSeasonsMap> | null = null
 
 function readSyncCache(): OfferedSeasonsMap | null {
-  if (!USE_API) return MOCK_OFFERED_SEASONS
+  if (!USE_API) return {}
   if (memCache) return memCache
   const persisted = cacheGet<OfferedSeasonsMap>(CACHE_KEY, WEEK)
   if (persisted) {

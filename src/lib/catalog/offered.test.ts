@@ -5,6 +5,7 @@ import {
   computeTermSeasonWarnings,
   deriveTermSeasons,
   formatUsuallyOffered,
+  loadOfferedSeasons,
   pickLatestThreeTerms,
   reduceOfferedSeasons,
   seasonFromTerm,
@@ -160,5 +161,9 @@ describe("season mismatch warnings", () => {
     expect(
       computeTermSeasonWarnings({ term: "3A", codes: ["CS 245", "CS 246"], termSeason: "Spring", offered })
     ).toHaveLength(1)
+  })
+
+  it("returns an empty offering map when the live UW API is not configured", async () => {
+    await expect(loadOfferedSeasons()).resolves.toEqual({})
   })
 })

@@ -17,6 +17,7 @@ import {
   useOfferedSeasons,
 } from "../lib/catalog/offered"
 import { RatingCard } from "../components/CourseRating"
+import SampleDataBanner from "../components/SampleDataBanner"
 import { cardSurface, headingSm, textLink } from "../lib/ui"
 import { useCourseInfo } from "./courseinfo/useCourseInfo"
 import { LeadsTo, Prerequisites } from "./courseinfo/CourseRequirements"
@@ -101,6 +102,7 @@ export default function CourseInfoPage() {
 
   return (
     <div className="space-y-6">
+      <SampleDataBanner />
       <Link to="/app/courses" className={`${textLink} inline-flex min-h-7 items-center text-sm`}>
         ← Back to courses
       </Link>

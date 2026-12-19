@@ -24,6 +24,7 @@ import {
   type UwCourse,
 } from "./uwapi"
 import { cacheGet, cacheSet, DAY, WEEK } from "./cache"
+import { isScheduleNotFoundError } from "./catalogMode"
 import { uniqueSubjects } from "./subjects"
 
 export const USE_API = hasUwApi()
@@ -235,8 +236,10 @@ export async function getCourseWithSections(
   try {
     const schedules = await getClassSchedules(termCode, subject, catalog)
     sections = mapSchedule(schedules)
-  } catch {
-    // No schedule yet (e.g. future term) — show the course without sections.
+  } catch (err) {
+    // Only swallow 404 (no schedule published for this term yet); let auth,
+    // App Check, rate-limit, and network errors surface to the page.
+    if (!isScheduleNotFoundError(err)) throw err
   }
 
   if (!meta) return undefined
