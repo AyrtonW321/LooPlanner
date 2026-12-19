@@ -9,13 +9,28 @@ const PREFIX = "uwcp:"
 
 type Entry<T> = { t: number; v: T }
 
-export function cacheGet<T>(key: string, maxAgeMs: number): T | null {
+export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">
+
+function defaultStorage(): StorageLike | null {
   try {
-    const raw = localStorage.getItem(PREFIX + key)
+    return typeof localStorage !== "undefined" ? localStorage : null
+  } catch {
+    return null
+  }
+}
+
+export function cacheGet<T>(
+  key: string,
+  maxAgeMs: number,
+  storage: StorageLike | null = defaultStorage(),
+): T | null {
+  if (!storage) return null
+  try {
+    const raw = storage.getItem(PREFIX + key)
     if (!raw) return null
     const entry = JSON.parse(raw) as Entry<T>
     if (Date.now() - entry.t > maxAgeMs) {
-      localStorage.removeItem(PREFIX + key)
+      storage.removeItem(PREFIX + key)
       return null
     }
     return entry.v
@@ -24,18 +39,66 @@ export function cacheGet<T>(key: string, maxAgeMs: number): T | null {
   }
 }
 
-export function cacheSet<T>(key: string, value: T): void {
-  try {
-    localStorage.setItem(PREFIX + key, JSON.stringify({ t: Date.now(), v: value }))
-  } catch {
-    // Quota exceeded or unavailable — clear our namespace and give up quietly.
+/**
+ * Pick the oldest cached `uwcp:` keys to evict when storage is full.
+ * Always leaves at least one other entry intact when multiple entries exist
+ * so a single large write never wipes the entire cache namespace.
+ */
+export function selectOldestCacheKeys(
+  entries: { key: string; timestamp: number }[],
+  excludeKey: string,
+): string[] {
+  const candidates = entries
+    .filter((e) => e.key.startsWith(PREFIX) && e.key !== excludeKey)
+    .sort((a, b) => a.timestamp - b.timestamp)
+  if (candidates.length === 0) return []
+  // Evict oldest quarter (at least 1, never all when > 1 candidate exists).
+  const dropCount =
+    candidates.length === 1
+      ? 1
+      : Math.min(candidates.length - 1, Math.max(1, Math.ceil(candidates.length / 4)))
+  return candidates.slice(0, dropCount).map((e) => e.key)
+}
+
+function listNamespaceEntries(storage: StorageLike): { key: string; timestamp: number }[] {
+  const entries: { key: string; timestamp: number }[] = []
+  for (let i = 0; i < storage.length; i++) {
+    const k = storage.key(i)
+    if (!k?.startsWith(PREFIX)) continue
+    let timestamp = -Infinity
     try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i)
-        if (k?.startsWith(PREFIX)) localStorage.removeItem(k)
+      const raw = storage.getItem(k)
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<Entry<unknown>>
+        if (typeof parsed.t === "number" && Number.isFinite(parsed.t)) timestamp = parsed.t
       }
     } catch {
-      /* ignore */
+      // Unparseable entries get -Infinity so they are evicted first.
+    }
+    entries.push({ key: k, timestamp })
+  }
+  return entries
+}
+
+export function cacheSet<T>(
+  key: string,
+  value: T,
+  storage: StorageLike | null = defaultStorage(),
+): void {
+  if (!storage) return
+  const fullKey = PREFIX + key
+  const payload = JSON.stringify({ t: Date.now(), v: value })
+  try {
+    storage.setItem(fullKey, payload)
+  } catch {
+    // Quota exceeded: remove the oldest entries first and retry the write once.
+    try {
+      const toEvict = selectOldestCacheKeys(listNamespaceEntries(storage), fullKey)
+      if (toEvict.length === 0) return
+      for (const oldKey of toEvict) storage.removeItem(oldKey)
+      storage.setItem(fullKey, payload)
+    } catch {
+      // Still doesn't fit or storage unavailable — give up quietly without wiping the rest.
     }
   }
 }

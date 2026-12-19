@@ -4,7 +4,13 @@ import { useTimetable, type TimetableEntry } from "../lib/schedule/timetable"
 import { ALL_TERM_IDS } from "../lib/data/degreePlan"
 import { useProfileMeta } from "../lib/data/profile"
 import { useSchedules } from "../lib/schedule/schedules"
-import { findConflicts, entriesConflict, conflictFreeCombos, type ChosenSection } from "../lib/schedule/conflicts"
+import {
+  findConflicts,
+  entriesConflict,
+  conflictFreeCombos,
+  type ChosenSection,
+  type ComboSearchResult,
+} from "../lib/schedule/conflicts"
 import { buildICS, downloadICS } from "../lib/schedule/ics"
 import { getCourseWithSections, getTermInfo } from "../lib/catalog/catalog"
 import type { Section } from "../lib/catalog/courses"
@@ -39,7 +45,7 @@ export default function TimetablePage() {
   const [showImport, setShowImport] = useState(false)
   const [compareId, setCompareId] = useState("")
   const [suggesting, setSuggesting] = useState(false)
-  const [suggestions, setSuggestions] = useState<ChosenSection[][] | null>(null)
+  const [suggestions, setSuggestions] = useState<ComboSearchResult | null>(null)
   const [suggestTermCode, setSuggestTermCode] = useState("")
   const [swap, setSwap] = useState<SwapState | null>(null)
   const [swapLoading, setSwapLoading] = useState(false)

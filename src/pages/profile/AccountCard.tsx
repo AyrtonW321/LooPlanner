@@ -20,6 +20,7 @@ import type { RunAction } from "./types"
 import { useUnsavedWarning } from "./useUnsavedWarning"
 
 const DEFAULT_AVATAR = "/default.jpg"
+const ALLOWED_AVATAR_TYPES = new Set(["image/png", "image/jpeg", "image/webp"])
 
 async function uploadAvatar(uid: string, file: File) {
   const storageRef = ref(storage, `avatars/${uid}/${Date.now()}_${file.name}`)
@@ -70,8 +71,8 @@ export default function AccountCard({
   const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith("image/")) {
-      setError("Please upload an image file.")
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      setError("Please upload a PNG, JPEG, or WebP image.")
       return
     }
     setPhotoFile(file)
@@ -171,7 +172,7 @@ export default function AccountCard({
             </button>
           </div>
           <label htmlFor="profile-picture-upload" className="sr-only">Profile picture upload</label>
-          <input id="profile-picture-upload" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onPhotoChange} aria-label="Profile picture upload" />
+          <input id="profile-picture-upload" ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onPhotoChange} aria-label="Profile picture upload" />
           <p className="mt-3 text-center text-xs text-ash">{user.email}</p>
         </div>
 
