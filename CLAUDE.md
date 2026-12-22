@@ -83,5 +83,5 @@ All routes are `React.lazy`-loaded. Everything under `/app` is nested inside `Ma
 ## Execution Rules
 - Parallel workers are allowed (main thread, Sonnet/Haiku subagents, Codex), but each owns a disjoint list of files for the phase; no two workers edit the same file.
 - Workers never run git checkout/switch/stash/reset/add/commit/push. Only the main thread commits, after the gate (`npm run build`, `npm run test`, `npm run lint`, emulator smoke test) passes.
-- Keep terminal/build command output clean: run `tsc -b` or `vitest` only when necessary or explicitly requested.
+- Always run the full gate above before a commit. Between commits, run only the checks the change needs. Keep output short: show failures and a one-line summary, not full logs.
 - Scope changes to specific components/pages rather than whole-repo refactors in a single prompt.
