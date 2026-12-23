@@ -23,10 +23,10 @@ export default function PrivacyPage() {
         </Link>
 
         <header className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-[0.1em] text-gold">UW Course Planner</p>
+          <p className="text-xs font-medium uppercase tracking-[0.1em] text-gold">LooPlanner</p>
           <h1 className={headingSm}>Privacy</h1>
           <p className="text-sm leading-relaxed text-fog">
-            UW Course Planner is an independent student project, not affiliated with the University of
+            LooPlanner is an independent student project, not affiliated with the University of
             Waterloo. We do not sell your data, run ads, or share your information with marketers.
           </p>
         </header>

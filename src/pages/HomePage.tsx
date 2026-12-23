@@ -17,16 +17,16 @@ export default function HomePage() {
       <div className="relative z-10 max-w-2xl py-24">
         <p className="flex items-center gap-2.5 text-[14px] font-semibold uppercase tracking-[0.12em] text-gold sm:text-[15px]">
           <span className="brand-mark text-foreground dark:text-bone" aria-hidden="true">
-            W<span>.</span>
+            L<span>.</span>
           </span>
-          University of Waterloo
+          LooPlanner
         </p>
         <h1 className={`${display} mt-4 font-semibold text-foreground dark:text-bone`}>
           Plan your degree with <span className="text-gold">clarity.</span>
         </h1>
         <p className={`${bodyLg} mt-6 max-w-md text-muted-foreground dark:text-mist`}>
           Track requirements, build your timetable, and see exactly what unlocks what — every term,
-          mapped against the real course catalog.
+          mapped against the real Waterloo course catalog.
         </p>
 
         <div className="glass mt-10 flex flex-wrap items-center gap-6 rounded-2xl p-6">

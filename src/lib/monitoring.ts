@@ -22,7 +22,7 @@ export function resolveMonitoringConfig(env: MonitoringEnv): MonitoringConfig {
   const emulator = env.useEmulator === true || env.useEmulator === "true"
   const dsn = env.dsn?.trim() || null
   const environment = env.environment?.trim() || "production"
-  const release = env.release?.trim() || "uw-course-planner@0.0.0"
+  const release = env.release?.trim() || "looplanner@0.0.0"
 
   if (emulator || !dsn) {
     return {
