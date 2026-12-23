@@ -19,7 +19,7 @@ export default function AuthShell({
       <ConstellationCanvas />
 
       <div className={`${cardSurface} relative z-10 w-full max-w-sm p-8`}>
-        <p className={eyebrow}>UW Course Planner</p>
+        <p className={eyebrow}>LooPlanner</p>
         <h1 className={`${headingSm} mt-3`}>{title}</h1>
         <p className="mt-2 text-sm text-ash">{subtitle}</p>
 

@@ -43,8 +43,8 @@ export default function NavBar({ user }: { user: User }) {
   const navigation = (
     <>
       <Link to="/app" className="workspace-brand" onClick={() => setMobileOpen(false)}>
-        <span className="brand-mark">W<span>.</span></span>
-        <span>UW Planner<small>Your degree, thoughtfully planned.</small></span>
+        <span className="brand-mark">L<span>.</span></span>
+        <span>LooPlanner<small>Your degree, thoughtfully planned.</small></span>
       </Link>
       <div className="sidebar-label">WORKSPACE</div>
       <nav className="workspace-nav" aria-label="Main navigation">

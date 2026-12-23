@@ -39,7 +39,7 @@ export function buildICS(entries: TimetableEntry[], calName: string, weeks = 13)
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//UW Course Planner//EN",
+    "PRODID:-//LooPlanner//EN",
     "CALSCALE:GREGORIAN",
     `X-WR-CALNAME:${escapeText(calName)}`,
   ]

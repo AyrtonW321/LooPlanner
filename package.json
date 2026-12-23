@@ -1,5 +1,5 @@
 {
-  "name": "course-planner",
+  "name": "looplanner",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -53,12 +53,12 @@
   "main": "eslint.config.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AyrtonW321/uw-course-planner.git"
+    "url": "git+https://github.com/AyrtonW321/LooPlanner.git"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/AyrtonW321/uw-course-planner/issues"
+    "url": "https://github.com/AyrtonW321/LooPlanner/issues"
   },
-  "homepage": "https://github.com/AyrtonW321/uw-course-planner#readme"
+  "homepage": "https://github.com/AyrtonW321/LooPlanner#readme"
 }

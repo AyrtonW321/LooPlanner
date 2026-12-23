@@ -248,7 +248,7 @@
 .workspace-sidebar { position: fixed; inset: 0 auto 0 0; width: 244px; z-index: 40; display: none; flex-direction: column; padding: 30px 18px 16px; background: var(--sidebar); border-right: 1px solid var(--border); }
 .workspace-brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 28px; color: var(--foreground); font-size: 17px; font-weight: 650; letter-spacing: -.4px; }
 .workspace-brand small { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; letter-spacing: 0; color: var(--muted-foreground); }
-.brand-mark { font-size: 29px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+.brand-mark { font-size: 29px; font-weight: 800; letter-spacing: 0; line-height: 1; }
 .brand-mark > span { color: #d4a017; }
 .sidebar-label { color: var(--text-subtle); font-size: 10px; letter-spacing: .12em; font-weight: 600; padding: 10px 13px 14px; }
 .workspace-nav { display: flex; flex-direction: column; gap: 5px; }
